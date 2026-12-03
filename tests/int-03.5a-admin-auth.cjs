@@ -44,7 +44,7 @@ function integrated(request, store = {}) {
 }
 async function main() {
     let failures = 0;
-    const expected = [...Array.from({length:22},(_,i)=>'P'+String(i+1).padStart(2,'0')), 'P34','P35','P37','P38','P39','P40','LOGIN_UNEXPECTED_200'];
+    const expected = [...Array.from({length:48},(_,i)=>'P'+String(i+1).padStart(2,'0')), 'LOGIN_UNEXPECTED_200'];
     const seen = new Set();
     const watchdog = setTimeout(() => { console.error('FALLO: tiempo límite de la suite; pruebas iniciadas: ' + [...seen].join(', ')); process.exit(1); }, 15000);
     async function test(id, fn) {
@@ -141,6 +141,51 @@ async function main() {
         bad=false; await form.submit(); assert.equal(e.session.isBlocked('admin'),false); assert.equal(e.redirects.at(-1),'/admin/dashboard_admin.html');
         for(const status of [400,401,403,429]) {const x=integrated(()=>({ok:false,type:'http',status})); await x.session.login('admin',{}); assert.equal(x.session.isBlocked('admin'),false);}
     });
+    // DOM simplificado basado en INT-02.3, con sesión y guard reales.
+    function page(script, request, store = {}) {
+        const e=integrated(request,store);
+        function element() { return {children:[],style:{},classList:{add(){}},value:'',textContent:'',hidden:false,disabled:false,
+            addEventListener(n,f){this[n]=f},appendChild(x){this.children.push(x);return x},replaceChildren(...x){this.children=x}}; }
+        e.document.getElementById=id=>e.nodes[id] ||= element();
+        e.document.querySelector=id=>e.nodes[id] ||= element();
+        e.document.createElement=()=>element(); e.document.createTextNode=t=>({textContent:t});
+        Object.assign(e.ctx,{confirm:()=>true,alert:()=>{},fetch:async()=>({ok:true}),console});
+        e.window.location.hash=''; e.window.open=()=>{};
+        vm.runInContext(read(script),e.ctx); return e;
+    }
+    const reply = p => p.includes('action=session') ? validSession('admin') :
+        p.includes('action=get') ? {ok:true,data:{data:{course_id:'iot',json_data:{titulo:'IoT'}}}} :
+        p.includes('courses') ? {ok:true,data:{data:[],message:'ok'}} :
+        p.includes('messages/list') ? {ok:true,data:[]} :
+        p.includes('messages/') ? {ok:true,data:{success:true}} : {ok:true,data:{data:[]}};
+    async function authorized(script, request=reply) { const e=page(script,request); e.start(); await e.guard.ready(); await tick(); return e; }
+    async function pendingPage(script,hash='') {
+        const gate=deferred(), e=page(script,p=>p.includes('action=session')?gate.promise:reply(p));
+        e.window.location.hash=hash; e.start(); await tick();
+        assert.deepEqual(e.calls.map(x=>x[0]),['/admin/login?action=session']);
+        gate.resolve(validSession('admin')); await e.guard.ready(); await tick(); return e;
+    }
+    await test('P23',async()=>{const e=page('admin/js/dashboard_admin.js',reply,{'logueado-admin':'false','admin-username':'fake'}); e.start(); await e.guard.ready(); await tick(); assert.equal(e.nodes['usuario-admin'].textContent,'alice'); assert.equal(e.nodes['admin-name'].textContent,'alice')});
+    await test('P24',()=>{for(const name of ['dashboard','messages','courses','stats']) {const html=read('admin/'+name+'_admin.html'); assert.doesNotMatch(html, /function\s+cerrarSesionAdmin\s*\(/); assert.ok(html.includes('/admin/js/logout_admin.js'));}});
+    await test('P25',async()=>{const e=await pendingPage('admin/js/messages_admin.js'); assert.ok(e.calls.some(x=>x[0]==='/admin/messages/list'))});
+    await test('P26',async()=>{const e=await authorized('admin/js/messages_admin.js'); await e.ctx.marcarLeido(1); await e.ctx.eliminarMensaje(1); for(const path of ['/admin/messages/list','/admin/messages/mark-read','/admin/messages/delete']) {const c=e.calls.find(x=>x[0]===path); assert.ok(c,path); assert.equal(c[1].credentials,'include'); if(!path.endsWith('list')) assert.equal(c[1].method,'POST')}});
+    await test('P27',async()=>{const e=await pendingPage('admin/js/courses_admin.js'); assert.ok(e.calls.some(x=>x[0].includes('action=list')))});
+    await test('P28',async()=>{const e=await pendingPage('admin/js/courses_admin.js','#iot'); assert.ok(e.calls.some(x=>x[0].includes('action=get&course_id=iot')))});
+    await test('P29',async()=>{const e=await authorized('admin/js/courses_admin.js'); await e.ctx.seleccionarCurso('iot'); for(const action of ['list','get']) {const c=e.calls.find(x=>x[0].includes('action='+action)); assert.ok(c); assert.equal(c[1].credentials,'include')}});
+    async function writes() {const e=await authorized('admin/js/courses_admin.js',p=>p.includes('action=session')||p.includes('action=get')?reply(p):p.includes('courses')?{ok:true,data:{data:[{course_id:'iot'}],message:'ok'}}:reply(p)); await e.ctx.seleccionarCurso('iot'); await e.ctx.guardarCambiosJson(); await e.ctx.handleFileUpload({target:{files:[{text:async()=>'{}'}],value:'x'}}); return e.calls.filter(x=>x[1].method==='POST'&&x[0].includes('courses'));}
+    await test('P30',async()=>{const c=await writes(); assert.deepEqual(c.map(x=>x[0]),['/admin/courses','/admin/courses_upload']); for(const x of c) assert.equal(x[1].credentials,'include')});
+    await test('P31',async()=>{const c=await writes(); assert.equal(c.length,2); for(const x of c) assert.equal(Object.hasOwn(JSON.parse(x[1].body),'updated_by'),false)});
+    await test('P32',async()=>{const e=await pendingPage('admin/js/stats_admin.js'); assert.equal(e.calls.filter(x=>x[0].startsWith('/admin/stats')).length,9)});
+    await test('P33',async()=>{const e=await authorized('admin/js/stats_admin.js'); const c=e.calls.filter(x=>x[0].startsWith('/admin/stats?view=')); assert.equal(c.length,9); assert.equal(new Set(c.map(x=>x[0])).size,9); for(const x of c) assert.equal(x[1].credentials,'include')});
+    await test('P36',async()=>{const e=await authorized('admin/js/messages_admin.js',p=>p.includes('session')?validSession('admin'):{ok:false,type:'http',status:503}); assert.match(e.nodes['messages-status'].textContent,/HTTP/); assert.equal(e.guard.isAuthorized(),true); assert.equal(e.redirects.length,0); assert.equal(e.nodes.all.hidden,false)});
+    await test('P41',()=>{const e=page('admin/js/messages_admin.js',reply); const attack='<img src=x onerror=alert(1)>'; e.ctx.renderizarTabla([{id:1,name:attack,email:attack,subject:attack,message:attack,created_at:'2024-01-01'}]); const row=e.nodes['messages-container'].children[0].children[1].children[0]; for(const cell of row.children.slice(1,5)) assert.equal(cell.textContent,attack); assert.equal(row.children[4].children.length,0)});
+    await test('P42',()=>{for(const name of ['dashboard','messages','courses','stats']) {const html=read('admin/'+name+'_admin.html'); assert.match(html,/<div\s+id="all"\s+hidden/); assert.match(html,/#all\[hidden\][\s\S]*?display:\s*none\s*!important/); const scripts=['/js/api_client.js','/js/auth_session.js','/js/auth_guard.js','/admin/js/logout_admin.js','/admin/js/'+name+'_admin.js']; let prev=-1; for(const script of scripts) {const pos=html.indexOf('<script src="'+script+'" defer>'); assert.ok(pos>prev,script); prev=pos} assert.match(html,/id="auth-guard-status"/);}});
+    await test('P43',()=>{const dash=read('admin/dashboard_admin.html'); for(const name of ['messages','courses','stats']) {assert.ok(dash.includes('/admin/'+name+'_admin.html')); assert.ok(read('admin/'+name+'_admin.html').includes('/admin/dashboard_admin.html'))} assert.ok(read('admin/js/login_admin.js').includes('/admin/dashboard_admin.html')); assert.ok(read('admin/js/logout_admin.js').includes('/admin/login_admin.html'))});
+    await test('P44',async()=>{const src=read('tests/int-02.1-resiliencia.cjs').split('(async () => {')[0]; const c={require,console,AbortController,setTimeout,clearTimeout,URLSearchParams}; vm.createContext(c); vm.runInContext(src+'\nthis.harness=harness; this.response=response;',c); for(const course of ['iot','logica','micropython']) {const calls=[]; const h=c.harness(course,async(u,o)=>{calls.push([u,o]);return c.response(200,JSON.stringify({message:'Usuario registrado con éxito'}))}); await h.submit('register-form'); assert.equal(calls.length,1); assert.ok(calls[0][0].endsWith('/register')); assert.equal(calls[0][1].credentials,'same-origin')}});
+    await test('P45',async()=>{const store={'progreso_local_iot':'{"lesson":3}','progreso_local_logica':'saved'}; const e=integrated(()=>({ok:true,data:{local:true,remoteRevoked:true}}),store); await e.logout()(); assert.equal(store.progreso_local_iot,'{"lesson":3}'); assert.equal(store.progreso_local_logica,'saved')});
+    await test('P46',async()=>{const e=page('admin/js/courses_admin.js',p=>p.includes('session')?validSession('admin'):{ok:false,type:'http',status:404}); e.start(); await e.guard.ready(); await tick(); await e.ctx.seleccionarCurso('missing'); await e.ctx.guardarCambiosJson(); await e.ctx.handleFileUpload({target:{files:[{text:async()=>'{}'}]}}); assert.equal(e.calls.filter(x=>x[1].method==='POST').length,0); assert.equal(e.nodes['btn-guardar-json'].disabled,true)});
+    await test('P47',()=>{for(const file of ['package.json','admin/package.json']) if(fs.existsSync(file)) {const manifest=JSON.parse(read(file)); assert.deepEqual(Object.keys(manifest.dependencies||{}),[])} });
+    await test('P48',()=>{for(const file of ['js/api_client.js','js/auth_session.js','js/auth_guard.js',...['dashboard','messages','courses','stats','login','logout'].map(n=>'admin/js/'+n+'_admin.js')]) assert.doesNotMatch(read(file),/https?:\/\/[^\s"']*vercel\.app/i,file)});
     await test('P34', async () => { const e=environment(good); e.handlers['doc:DOMContentLoaded'](); await e.guard.ready(); e.win.QuynzaAPI.request=async()=>({ok:false,type:'http',status:401}); await e.guard.request('/admin/x'); assert.equal(e.nodes.all.hidden,true); assert.equal(e.redirects.length,1); await e.guard.request('/admin/x'); assert.equal(e.redirects.length,1); });
     await test('P35', async () => { const e=environment(good); e.handlers['doc:DOMContentLoaded'](); await e.guard.ready(); e.win.QuynzaAPI.request=async()=>({ok:false,type:'http',status:403}); await e.guard.request('/admin/x'); assert.equal(e.nodes.all.hidden,true); assert.equal(e.redirects.length,0); });
     await test('P37', async () => { let finish; const e=environment(good); e.handlers['doc:DOMContentLoaded'](); await e.guard.ready(); e.win.QuynzaAPI.request=()=>new Promise(r=>finish=r); const p=e.guard.request('/admin/x'); e.guard.block(); finish({ok:true,data:{}}); assert.equal((await p).type,'blocked'); });
@@ -155,7 +200,6 @@ async function main() {
     clearTimeout(watchdog);
     const missing=expected.filter(id=>!seen.has(id));
     if (missing.length || seen.size !== expected.length) { failures++; console.error('FALLO: pruebas omitidas: '+missing.join(', ')); }
-    console.log('Pendientes (20): P23–P33, P36 y P41–P48. INT-03.5A sigue incompleta.');
-    if (process.argv.slice(2).length !== 1 || process.argv[2] !== '--r1.3a' || failures) process.exitCode=1;
+    if (failures) process.exitCode=1;
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

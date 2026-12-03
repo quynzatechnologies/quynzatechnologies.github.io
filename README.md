@@ -91,3 +91,9 @@ anteriores con simuladores cooperativos; no verifican el orden real de Set-Cooki
 el comportamiento entre navegadores o clientes externos, ni la entrega efectiva
 de eventos y bloqueos entre pestañas reales. Las operaciones ya enviadas tampoco
 se deshacen. Esas validaciones permanecen pendientes en navegador real.
+
+### INT-03.5B.1 — servicios académicos compartidos
+
+Los servicios requieren `QuynzaAuthGuard` autorizado con rol `student` antes de cargar datos o iniciar progreso. INT-03.5B.2 debe incorporar y esperar la sesión y el guard en cada página académica antes de ejecutar sus loaders, y gestionar una inicialización sin estado cuando la sesión deja de estar vigente. Esta etapa intermedia no es desplegable.
+
+La estructura se solicita con `academic-get`; el progreso usa `/progreso?action=obtener` y `guardar` con el identificador textual de la identidad verificada. El almacenamiento local usa `progreso_local_v2:<id codificado>:<curso codificado>`. Las claves históricas sin propietario permanecen intactas para revisión en INT-04. Los permisos por producto, incluidos caché y fallback, quedan pendientes para INT-06.

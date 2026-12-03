@@ -23,7 +23,14 @@
 (function (window) {
   "use strict";
 
-  const LOCAL_KEY_PREFIX = "progreso_local_";
+  const LOCAL_KEY_PREFIX = "progreso_local_v2:";
+  const initializing = {};
+  function identity() {
+    const g = window.QuynzaAuthGuard;
+    const i = g && g.isAuthorized() && g.identity();
+    return i && i.role === "student" && typeof i.user?.id === "string" && i.user.id ? i : null;
+  }
+  function current(st) { return !!st && identity() === st.identity && state[st.courseId] === st; }
 
   /**
    * Estructura interna por curso:
@@ -40,15 +47,15 @@
   // ----------------------------------------------------------
   // Helpers
   // ----------------------------------------------------------
-  function getLocalKey(courseId) {
-    return LOCAL_KEY_PREFIX + courseId;
+  function getLocalKey(courseId, id) {
+    return LOCAL_KEY_PREFIX + encodeURIComponent(id) + ":" + encodeURIComponent(courseId);
   }
 
   let localReadFailed = false;
 
-  function loadLocal(courseId) {
+  function loadLocal(courseId, id) {
     try {
-      const raw = localStorage.getItem(getLocalKey(courseId));
+      const raw = localStorage.getItem(getLocalKey(courseId, id));
       if (!raw) return null;
       return JSON.parse(raw);
     } catch {
@@ -58,13 +65,14 @@
   }
 
   function saveLocal(courseId, st) {
+    if (!current(st)) return;
     const minimal = {
       ultima_leccion: st.ultima_leccion,
       completadas: [...st.completadas],
       registros: st.registros,
     };
     try {
-      localStorage.setItem(getLocalKey(courseId), JSON.stringify(minimal));
+      localStorage.setItem(getLocalKey(courseId, st.identity.user.id), JSON.stringify(minimal));
     } catch (_) {
       st.localStorageFailed = true;
       showNotice(st);
@@ -98,7 +106,7 @@
 
     const registros = {};
     if (local?.registros) Object.assign(registros, local.registros);
-    if (remote?.registros) Object.assign(registros, remote.registros);
+    if (Array.isArray(remote?.registros)) remote.registros.forEach(row => { registros[row.leccion_id] = row; });
 
     const ultima_leccion = remote?.ultima_leccion || local?.ultima_leccion || null;
 
@@ -114,30 +122,35 @@
   // Inicializar estado del curso
   // ----------------------------------------------------------
   async function init(courseId, estructuraJSON) {
+    const session = identity();
+    if (!session) return null;
+    const token = {};
+    initializing[courseId] = token;
+    delete state[courseId];
     const allLessons = extractAllLessonsFromJSON(estructuraJSON);
     localReadFailed = false;
-    const local = loadLocal(courseId);
-
+    const local = loadLocal(courseId, session.user.id);
+    const storageFailed = localReadFailed;
+    if (identity() !== session || initializing[courseId] !== token) return null;
     let remote = null;
     let readFailed = false;
-    let loggedIn = false;
     try {
-      loggedIn = ProgresoAPI.isLoggedIn(courseId);
-      if (loggedIn) {
-        const res = await ProgresoAPI.obtenerProgreso(courseId);
-        if (res.ok) remote = res.data;
-        else if (res.reason !== "NO_USER") readFailed = true;
-      }
+      const res = await ProgresoAPI.obtenerProgreso(courseId);
+      if (res.ok) remote = res.data;
+      else readFailed = true;
     } catch (_) { readFailed = true; }
+    if (identity() !== session || initializing[courseId] !== token) return null;
 
     const merged = mergeProgress(remote, local, allLessons);
 
     state[courseId] = {
       ready: true,
+      identity: session,
+      courseId,
       remoteReadFailed: readFailed,
       syncUnconfirmed: readFailed,
-      localStorageFailed: localReadFailed,
-      loggedIn,
+      localStorageFailed: storageFailed,
+      loggedIn: true,
       ultima_leccion: merged.ultima_leccion,
       completadas: merged.completadas,
       registros: merged.registros,
@@ -155,7 +168,7 @@
   // ----------------------------------------------------------
   async function onLessonChange(courseId, lessonId) {
     const st = state[courseId];
-    if (!st?.ready) return;
+    if (!st?.ready || !current(st)) return;
 
     st.ultima_leccion = lessonId;
 
@@ -185,7 +198,7 @@
   // ----------------------------------------------------------
   async function marcarComoCompletado(courseId, lessonId) {
     const st = state[courseId];
-    if (!st?.ready) return;
+    if (!st?.ready || !current(st)) return;
 
     st.completadas.add(lessonId);
 
@@ -211,12 +224,13 @@
   }
 
   function getState(courseId) {
-    return state[courseId] || null;
+    const st = state[courseId];
+    return current(st) ? st : null;
   }
 
   async function toggleCompletado(courseId, lessonId) {
     const st = state[courseId];
-    if (!st?.ready) return;
+    if (!st?.ready || !current(st)) return;
 
     const isCompleted = st.completadas.has(lessonId);
 
@@ -274,11 +288,12 @@
   }
 
   async function sync(courseId, st, payload) {
-    if (!st.loggedIn) return { ok: false, reason: "NO_USER" };
+    if (!current(st)) return { ok: false, reason: "SESSION_ERROR" };
     if (st.remoteReadFailed) return { ok: false, reason: "READ_FAILED" };
     let result;
     try { result = await ProgresoAPI.guardarProgreso(courseId, payload); }
     catch (_) { result = { ok: false, reason: "NETWORK_ERROR" }; }
+    if (!current(st)) return { ok: false, reason: "SESSION_ERROR" };
     if (!result.ok && result.reason !== "NO_USER") {
       st.syncUnconfirmed = true;
       showNotice(st);

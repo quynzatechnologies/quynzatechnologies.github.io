@@ -12,22 +12,33 @@
       data.estructura.some(n => n.id === "inicio");
   }
   async function load(courseId, localUrl, timeout = 5000) {
+    const guard = window.QuynzaAuthGuard;
+    const identity = guard && guard.isAuthorized() && guard.identity();
+    const current = () => !!identity && identity.role === "student" &&
+      typeof identity.user?.id === "string" && !!identity.user.id &&
+      guard.isAuthorized() && guard.identity() === identity;
+    const denied = () => ({ ok: false, source: null, data: null });
+    if (!current()) return denied();
     const key = "course_json_" + courseId;
     try {
       const cached = JSON.parse(sessionStorage.getItem(key));
-      if (valid(cached)) return { ok: true, source: "cache", data: cached };
+      if (valid(cached)) return current() ? { ok: true, source: "cache", data: cached } : denied();
     } catch (_) { /* La caché es opcional. */ }
+    if (!current()) return denied();
     let remote;
     try {
-      remote = await window.QuynzaAPI.request(
-        "/admin/courses?action=get&course_id=" + encodeURIComponent(courseId), { timeout }
+      remote = await guard.request(
+        "/admin/courses?action=academic-get&course_id=" + encodeURIComponent(courseId), { timeout }
       );
     } catch (_) { remote = null; }
+    if (!current() || (remote?.status >= 400 && remote.status < 500) ||
+        ["blocked", "superseded", "busy", "locks-unavailable", "storage"].includes(remote?.type)) return denied();
     const data = remote?.ok && remote.data?.data?.json_data;
     if (valid(data)) {
       try { sessionStorage.setItem(key, JSON.stringify(data)); } catch (_) { /* opcional */ }
-      return { ok: true, source: "backend", data };
+      return current() ? { ok: true, source: "backend", data } : denied();
     }
+    if (!current()) return denied();
     const controller = new AbortController();
     let timer;
     try {
@@ -41,7 +52,7 @@
       })();
       const local = await Promise.race([operation, deadline]);
       // El fallback no se guarda: la próxima recarga vuelve a consultar el backend.
-      if (valid(local)) return { ok: true, source: "static", data: local };
+      if (valid(local) && current()) return { ok: true, source: "static", data: local };
     } catch (_) { /* Ninguna fuente disponible. */ }
     finally { clearTimeout(timer); }
     return { ok: false, source: null, data: null };

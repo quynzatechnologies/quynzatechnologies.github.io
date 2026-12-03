@@ -60,6 +60,10 @@
 
     // Solo se muestran mensajes conocidos, nunca texto arbitrario del servidor.
     function errorMessage(result, registration) {
+        if (result.type === "busy") return "Hay otra operación de sesión en curso. Inténtelo nuevamente.";
+        if (result.type === "locks-unavailable") return "Este navegador no permite coordinar la sesión.";
+        if (result.type === "storage") return "No se puede acceder al almacenamiento necesario para la sesión.";
+        if (result.type === "blocked" || result.type === "superseded") return "La sesión cambió o ya no está disponible. Inicie sesión nuevamente.";
         if (result.confirmationFailed) return "No se pudo confirmar la sesión. Inténtelo más tarde.";
         if (result.type === "timeout") return registration
             ? "Se agotó el tiempo de espera. No pudo confirmarse el resultado del registro."

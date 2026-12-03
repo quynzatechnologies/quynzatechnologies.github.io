@@ -44,6 +44,26 @@ compartida de `logout()` se establece dentro del bloqueo exclusivo. La función
 `block()` existente también puede establecerla de inmediato.
 
 La coordinación es cooperativa entre contextos del mismo origen y no demuestra
-por sí sola el orden efectivo de las cookies en un navegador real. La integración
-de los bloqueos con las solicitudes de negocio de `auth_guard.js` queda pendiente
-para R1.2; no se garantiza todavía la coordinación completa entre páginas.
+por sí sola el orden efectivo de las cookies en un navegador real.
+
+## INT-03.5A-R1.2: coordinación del guard
+
+`QuynzaSession.withSharedSession(role, operation)` utiliza el bloqueo compartido
+del mismo rol. `generation(role)` devuelve una señal de invalidación por rol;
+la consulta de sesión la comprueba dentro del bloqueo y la incorpora al resultado
+frontend. Login y logout actualizan esa señal en localStorage antes de su solicitud.
+No contiene credenciales ni identifica o autoriza usuarios.
+
+El guard coordina las solicitudes administrativas con el mismo bloqueo y verifica
+el contexto antes y después de cada respuesta. Los cambios de generación o señal
+negativa invalidan la página, incluso si el evento storage llega tarde. Una página
+invalidada debe volver a entrar mediante una carga completa. En pagehide se oculta
+y al volver desde bfcache se recarga para verificar la sesión de nuevo. Si falla el
+almacenamiento, se impiden los cambios remotos de identidad y se bloquea el acceso.
+
+Se requieren Web Locks, localStorage accesible y crypto.randomUUID en un contexto
+seguro compatible. La coordinación es cooperativa entre páginas del mismo origen:
+no garantiza el comportamiento de clientes externos, solicitudes remotas inciertas
+ni cambios de cookies fuera de ella, ni deshace operaciones ya enviadas. Siguen
+pendientes la validación en navegadores reales, los loaders y el logout académicos,
+la migración del progreso y los casos restantes de la suite administrativa.

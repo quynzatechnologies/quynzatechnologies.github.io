@@ -2,7 +2,7 @@
 const read=p=>fs.readFileSync(p,'utf8'), exp='2030-01-01T00:00:00Z', user={id:'90071992547409931234',username:'alice'};
 const good=(role='student')=>({ok:true,status:200,data:{role,user,expiresAt:exp}});
 const login=(role='student')=>({ok:true,status:200,data:role==='student'?{message:'Login correcto',user,expiresAt:exp}:{success:true,admin:true,username:'alice',expiresAt:exp}});
-function env(fn){const calls=[];const store={};const window={navigator:{locks:{request:(_n,_o,callback)=>callback({})}},localStorage:{getItem:k=>store[k] ?? null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]},QuynzaAPI:{request:async(p,o)=>{calls.push([p,o]);return fn(p,o,calls.length);}}};vm.runInNewContext(read('js/auth_session.js'),{window,Date,Number,Object,TypeError,JSON});return {session:window.QuynzaSession,calls};}
+function env(fn){const calls=[];const store={};const window={crypto:require('node:crypto'),navigator:{locks:{request:(_n,_o,callback)=>callback({})}},localStorage:{getItem:k=>store[k] ?? null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]},QuynzaAPI:{request:async(p,o)=>{calls.push([p,o]);return fn(p,o,calls.length);}}};vm.runInNewContext(read('js/auth_session.js'),{window,Date,Number,Object,TypeError,JSON});return {session:window.QuynzaSession,calls};}
 function api(fetch){const window={};vm.runInNewContext(read('js/api_client.js'),{window,fetch,AbortController,setTimeout,clearTimeout,Promise,JSON,Number,TextDecoder});return window.QuynzaAPI;}
 
 function formEnv(course, initial, loginResult) {

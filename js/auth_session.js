@@ -18,8 +18,15 @@
     }
     function blockShared(role) {
         blockLocal(role);
-        try { window.localStorage.setItem(lockPrefix + role, Date.now() + "-" + Math.random()); return true; }
+        try { const value = Date.now() + "-" + Math.random(); window.localStorage.setItem(lockPrefix + role, value); return window.localStorage.getItem(lockPrefix + role) === value; }
         catch (_) { return false; }
+    }
+    function ensureSharedBlock(role) {
+        blockLocal(role);
+        try {
+            if (window.localStorage.getItem(lockPrefix + role) !== null) return true;
+        } catch (_) { return false; }
+        return blockShared(role);
     }
     // Un logout rechazado conserva la restricción de esta ventana sin alterar
     // la señal compartida mientras otro contexto mantiene el bloqueo exclusivo.
@@ -27,11 +34,35 @@
         identities[role] = null;
         if (!(window.name || "").includes(marker(role))) window.name = (window.name || "") + marker(role);
     }
+    const generationPrefix = "quynza-session-generation-";
+    function generation(role) {
+        path(role);
+        try { return { ok: true, value: window.localStorage.getItem(generationPrefix + role) || "initial" }; }
+        catch (_) { return { ok: false, type: "storage" }; }
+    }
+    function advanceGeneration(role) {
+        try {
+            const crypto = window.crypto;
+            if (!crypto || typeof crypto.randomUUID !== "function") return false;
+            const value = crypto.randomUUID();
+            if (!value || value === "initial") return false;
+            window.localStorage.setItem(generationPrefix + role, value);
+            return window.localStorage.getItem(generationPrefix + role) === value;
+        } catch (_) { return false; }
+    }
+    function withSharedSession(role, operation) { path(role); return coordinate(role, "shared", operation); }
     function coordinate(role, mode, operation) {
         const locks = window.navigator && window.navigator.locks;
         if (!locks || typeof locks.request !== "function") return Promise.resolve({ ok: false, type: "locks-unavailable" });
-        return locks.request("quynza-session-" + role, { mode, ifAvailable: true },
-            lock => lock ? operation() : { ok: false, type: "busy" });
+        let entered = false;
+        try {
+            return Promise.resolve(locks.request("quynza-session-" + role, { mode, ifAvailable: true },
+                lock => { entered = true; return lock ? operation() : { ok: false, type: "busy" }; }))
+                .catch(error => { if (entered) throw error; return { ok: false, type: "locks-unavailable" }; });
+        } catch (error) {
+            if (entered) throw error;
+            return Promise.resolve({ ok: false, type: "locks-unavailable" });
+        }
     }
     function unblock(role) {
         try {
@@ -72,7 +103,13 @@
         path(role);
         return coordinate(role, "shared", async () => {
             const version = ++versions[role]; identities[role] = null;
+            const before = generation(role);
+            if (!before.ok) return before;
             const result = await verify(role, version);
+            const after = generation(role);
+            if (!after.ok) return after;
+            if (before.value !== after.value) return { ok: false, type: "superseded" };
+            if (result.ok) result.generation = before.value;
             if (version !== versions[role]) return { ok: false, type: "superseded" };
             if (result.ok) identities[role] = { ...result, user: { ...result.user } };
             return result;
@@ -85,22 +122,26 @@
             let initialBlock;
             try { initialBlock = window.localStorage.getItem(lockPrefix + role); }
             catch (_) { return { ok: false, type: "storage" }; }
+            if (!advanceGeneration(role)) return { ok: false, type: "storage" };
             const result = await window.QuynzaAPI.request(endpoint, {
                 method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username: credentials.username, password: credentials.password })
         });
         if (version !== versions[role]) return { ok: false, type: "superseded" };
-        if (!result.ok) return result;
+        if (!result.ok) {
+            if (result.type === "network" || result.type === "timeout" || result.status >= 500) blockShared(role);
+            return result;
+        }
         const data = result.data;
         const valid = validDate(data.expiresAt) && (role === "student"
             ? data.message === "Login correcto" && validUser(data.user)
             : data.success === true && data.admin === true && typeof data.username === "string" && !!data.username.trim());
-        if (!valid) return { ok: false, type: "unexpected", status: result.status };
+        if (!valid) { blockShared(role); return { ok: false, type: "unexpected", status: result.status }; }
         const confirmed = await verify(role, version);
         if (version !== versions[role]) return { ok: false, type: "superseded" };
-        if (!confirmed.ok) return { ...confirmed, confirmationFailed: true };
+        if (!confirmed.ok) { blockShared(role); return { ...confirmed, confirmationFailed: true }; }
         if (confirmed.user.username !== (role === "student" ? data.user.username : data.username) ||
-            (role === "student" && confirmed.user.id !== data.user.id)) return { ok: false, type: "unexpected" };
+            (role === "student" && confirmed.user.id !== data.user.id)) { blockShared(role); return { ok: false, type: "unexpected" }; }
         // No retirar una señal compartida establecida durante este login.
         try {
             if (window.localStorage.getItem(lockPrefix + role) !== initialBlock) return { ok: false, type: "superseded" };
@@ -113,7 +154,7 @@
     async function logout(role) {
         const endpoint = path(role), version = ++versions[role]; blockLocal(role);
         return coordinate(role, "exclusive", async () => {
-            blockShared(role);
+            if (!ensureSharedBlock(role) || !advanceGeneration(role)) return { ok: false, type: "storage", remoteRevoked: false };
             const result = await window.QuynzaAPI.request(endpoint + "?action=logout", { method: "POST", credentials: "include" });
             if (version !== versions[role]) return { ok: false, type: "superseded" };
             if (result.ok && result.data.local === true && (result.data.remoteRevoked === true || result.data.remoteRevoked === null))
@@ -132,5 +173,5 @@
         ++versions[role];
         identities[role] = null;
     }
-    window.QuynzaSession = { login, getSession, logout, identity, isBlocked, block, invalidate };
+    window.QuynzaSession = { login, getSession, logout, identity, isBlocked, block, invalidate, generation, withSharedSession };
 })(window);

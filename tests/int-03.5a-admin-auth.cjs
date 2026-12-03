@@ -9,7 +9,7 @@ function environment(result) {
         nodes[id] = { hidden: id === 'all', textContent: '', addEventListener(n, f) { this[n] = f; } };
     const doc = { documentElement: { dataset: {} }, getElementById: id => nodes[id], addEventListener: (n, f) => { handlers['doc:' + n] = f; } };
     let blocked = false;
-    const session = { getSession: async () => { calls.push('session'); return result(); }, isBlocked: () => blocked, invalidate() {} };
+    const session = { generation: () => ({ok:true,value:'initial'}), withSharedSession: (_role, operation) => operation(), getSession: async () => { calls.push('session'); return result(); }, isBlocked: () => blocked, invalidate() {} };
     const win = { QuynzaSession: session, QuynzaAPI: { request: async (path, opts) => { calls.push([path, opts]); return {ok:true,data:{}}; } }, location: { replace: v => redirects.push(v) }, addEventListener: (n, f) => { handlers[n] = f; } };
     vm.runInNewContext(read('js/auth_guard.js'), {window: win, document: doc, Promise});
     return {guard: win.QuynzaAuthGuard, win, nodes, calls, handlers, redirects, block: () => { blocked = true; }};
@@ -17,7 +17,7 @@ function environment(result) {
 async function main() {
     let failures = 0;
     async function test(id, fn) { try { await fn(); console.log(id + ' OK'); } catch (e) { failures++; console.error(id + ' FALLO', e); } }
-    const good = () => ({ok:true, role:'admin', user:{id:'1', username:'verified'}});
+    const good = () => ({ok:true, generation:'initial', role:'admin', user:{id:'1', username:'verified'}});
     await test('P01', () => { const e=environment(good); assert.equal(e.nodes.all.hidden,true); });
     await test('P02', async () => { let done; const e=environment(()=>new Promise(r=>done=r)); e.handlers['doc:DOMContentLoaded'](); e.guard.check(); assert.equal(e.calls.length,1); done(good()); await tick(); });
     await test('P03', async () => { const e=environment(good); e.handlers['doc:DOMContentLoaded'](); await e.guard.ready(); assert.equal(e.nodes.all.hidden,false); });

@@ -23,7 +23,7 @@ function coordinator() {
 }
 function setup(request, locks = coordinator(), storage = {}) {
   const calls = [];
-  const window = {name:'', navigator: locks ? {locks} : {}, localStorage:{getItem:k=>storage[k] ?? null,setItem:(k,v)=>storage[k]=v,removeItem:k=>delete storage[k]}, QuynzaAPI:{request:(...args)=>{calls.push(args); return request(...args);}}};
+  const window = {crypto:require('node:crypto'),name:'', navigator: locks ? {locks} : {}, localStorage:{getItem:k=>storage[k] ?? null,setItem:(k,v)=>storage[k]=v,removeItem:k=>delete storage[k]}, QuynzaAPI:{request:(...args)=>{calls.push(args); return request(...args);}}};
   vm.runInNewContext(source,{window});
   return {s:window.QuynzaSession,calls,window};
 }

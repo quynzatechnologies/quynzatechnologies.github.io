@@ -67,3 +67,11 @@ no garantiza el comportamiento de clientes externos, solicitudes remotas inciert
 ni cambios de cookies fuera de ella, ni deshace operaciones ya enviadas. Siguen
 pendientes la validación en navegadores reales, los loaders y el logout académicos,
 la migración del progreso y los casos restantes de la suite administrativa.
+
+## INT-03.5A-R1.3A: validación parcial administrativa
+
+Se cubren 28 de los 48 casos administrativos y una prueba adicional del login
+con respuesta inesperada HTTP 200, que conserva un bloqueo negativo hasta un
+nuevo login confirmado. Ejecutar `node tests/int-03.5a-admin-auth.cjs --r1.3a`
+para validar este alcance parcial. La ejecución sin argumentos sigue indicando
+que la suite está incompleta; quedan P23–P33, P36 y P41–P48 para R1.3B.

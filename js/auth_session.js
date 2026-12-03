@@ -129,7 +129,7 @@
         });
         if (version !== versions[role]) return { ok: false, type: "superseded" };
         if (!result.ok) {
-            if (result.type === "network" || result.type === "timeout" || result.status >= 500) blockShared(role);
+            if (result.type === "network" || result.type === "timeout" || result.type === "unexpected" || result.status >= 500) blockShared(role);
             return result;
         }
         const data = result.data;

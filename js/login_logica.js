@@ -1,5 +1,9 @@
 $(document).ready(function () {
 
+    const logout = new URLSearchParams(window.location.search).get("logout");
+    if (logout === "confirmed") alert("Sesión académica cerrada.");
+    else if (logout === "uncertain") alert("No se pudo confirmar el cierre remoto de la sesión académica. Inicia sesión para continuar.");
+
     let submitted = false;
     QuynzaSession.getSession("student").then(result => {
         if (submitted) return;

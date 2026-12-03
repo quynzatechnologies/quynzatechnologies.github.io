@@ -24,8 +24,18 @@ let ORDER = [];
 /* ============================================================
    INICIALIZACIÓN
    ============================================================ */
+function authorizedStudent() {
+    const guard = window.QuynzaAuthGuard;
+    const identity = guard.isAuthorized() && guard.identity();
+    return identity && identity.role === "student" ? identity : null;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+    await QuynzaAuthGuard.ready();
+    const identity = authorizedStudent();
+    if (!identity) return;
     const result = await QuynzaCourseData.load("iot", "/products/curso_iot/contenido/curso_iot.json");
+    if (authorizedStudent() !== identity) return;
     if (!result.ok) {
         const message = document.createElement("p");
         message.className = "alert alert-warning";
@@ -33,36 +43,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("content").appendChild(message);
         return;
     }
+    const progreso = await ProgresoState.init("iot", result.data.estructura);
+    if (authorizedStudent() !== identity || !progreso) return;
     COURSE_DATA = result.data;
     buildMappings();
     buildSidebar();
-
-    // 1. Inicializar progreso (mezcla backend + local)
-    const progreso = await ProgresoState.init("iot", COURSE_DATA.estructura);
-
-    // 2. Marcar en el menú ✔ completadas
     highlightCompletedLessons("iot");
-
-    // 3. Cargar última lección vista si existe
+    const el = document.getElementById("usuario-curso");
+    if (el) el.textContent = "👤 " + identity.user.username;
     if (progreso.ultima_leccion && ID_TO_NODE[progreso.ultima_leccion]) {
         loadLesson(progreso.ultima_leccion, false);
     } else {
         loadInitialLesson();
-    }
-
-    // 4. Mostrar nombre de usuario en el curso
-    const el = document.getElementById("usuario-curso");
-    if (!el) return;
-
-    // Detectar curso automáticamente
-    let username = null;
-
-    if (localStorage.getItem("logueado-iot") === "true") {
-        username = localStorage.getItem("iot_username");
-    }
-
-    if (username) {
-        el.textContent = "👤 " + username;
     }
 });
 
@@ -163,18 +155,23 @@ function onMenuClick(e) {
    5. Cargar content.html dinámico
    ============================================================ */
 async function loadLesson(lessonId, pushState = true, anchorId = null) {
+    const identity = authorizedStudent();
+    if (!identity) return;
     const lesson = ID_TO_NODE[lessonId];
     if (!lesson) return console.error("Lección no encontrada:", lessonId);
 
     try {
         const html = await fetch(`/products/curso_iot/contenido/${lesson.archivo}`)
-            .then(r => r.text());
+            .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+        if (authorizedStudent() !== identity) return;
         document.getElementById("content").innerHTML = html;
         insertCompletionButton("iot", lessonId); // Insertar botón "Marcar completado / No completado"
     } catch (error) {
+        if (authorizedStudent() !== identity) return;
         console.error("Error cargando archivo HTML:", error);
         document.getElementById("content").innerHTML =
             "<p>Error cargando contenido.</p>";
+        return;
     }
 
     // Actualizar título H1
@@ -207,6 +204,7 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     // --------------------------------------------------------
     // Registrar progreso (última visita) + sincronizar backend
     // --------------------------------------------------------
+    if (!authorizedStudent()) return;
     ProgresoState.onLessonChange("iot", lessonId);
 
     // --------------------------------------------------------
@@ -241,6 +239,7 @@ function insertCompletionButton(courseId, lessonId) {
     }
 
     btn.addEventListener("click", () => {
+        if (!authorizedStudent()) return;
         toggleCompletionState(courseId, lessonId);
 
         // Recargar botón para reflejar estado nuevo
@@ -254,7 +253,7 @@ function insertCompletionButton(courseId, lessonId) {
 }
 
 function toggleCompletionState(courseId, lessonId) {
-    ProgresoState.toggleCompletado(courseId, lessonId);
+    if (authorizedStudent()) ProgresoState.toggleCompletado(courseId, lessonId);
 }
 
 

@@ -13,8 +13,18 @@ let ORDER = [];
 /* ============================================================
    INICIALIZACIÓN
    ============================================================ */
+function authorizedStudent() {
+    const guard = window.QuynzaAuthGuard;
+    const identity = guard.isAuthorized() && guard.identity();
+    return identity && identity.role === "student" ? identity : null;
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+    await QuynzaAuthGuard.ready();
+    const identity = authorizedStudent();
+    if (!identity) return;
     const result = await QuynzaCourseData.load("micropython", "/products/curso_micropython/contenido/curso_micropython.json");
+    if (authorizedStudent() !== identity) return;
     if (!result.ok) {
         const message = document.createElement("p");
         message.className = "alert alert-warning";
@@ -22,36 +32,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("content").appendChild(message);
         return;
     }
+    const progreso = await ProgresoState.init("micropython", result.data.estructura);
+    if (authorizedStudent() !== identity || !progreso) return;
     COURSE_DATA = result.data;
     buildMappings();
     buildSidebar();
-
-    // 1. Inicializar progreso del curso MicroPython
-    const progreso = await ProgresoState.init("micropython", COURSE_DATA.estructura);
-
-    // 2. Mostrar ✔ de completadas en el menú
     highlightCompletedLessons("micropython");
-
-    // 3. Cargar última lección vista si existe
+    const el = document.getElementById("usuario-curso");
+    if (el) el.textContent = "👤 " + identity.user.username;
     if (progreso.ultima_leccion && ID_TO_NODE[progreso.ultima_leccion]) {
         loadLesson(progreso.ultima_leccion, false);
     } else {
         loadInitialLesson();
-    }
-
-    // 4. Mostrar nombre de usuario en el curso
-    const el = document.getElementById("usuario-curso");
-    if (!el) return;
-
-    // Detectar curso automáticamente
-    let username = null;
-
-    if (localStorage.getItem("logueado-micropython") === "true") {
-        username = localStorage.getItem("micropython_username");
-    }
-
-    if (username) {
-        el.textContent = "👤 " + username;
     }
 });
 
@@ -152,17 +144,22 @@ function onMenuClick(e) {
    5. Cargar lección content.html dinámicamente
    ============================================================ */
 async function loadLesson(lessonId, pushState = true, anchorId = null) {
+    const identity = authorizedStudent();
+    if (!identity) return;
     const lesson = ID_TO_NODE[lessonId];
     if (!lesson) return console.error("Lección no encontrada:", lessonId);
 
     try {
         const html = await fetch(`/products/curso_micropython/contenido/${lesson.archivo}`)
-            .then(r => r.text());
+            .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
+        if (authorizedStudent() !== identity) return;
         document.getElementById("content").innerHTML = html;
         insertCompletionButton("micropython", lessonId);
     } catch (err) {
+        if (authorizedStudent() !== identity) return;
         console.error("Error cargando archivo:", err);
         document.getElementById("content").innerHTML = "<p>Error cargando contenido.</p>";
+        return;
     }
 
     // Actualizar encabezado H1
@@ -194,6 +191,7 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     }
 
     // Registrar progreso
+    if (!authorizedStudent()) return;
     ProgresoState.onLessonChange("micropython", lessonId);
 
     // Actualizar ✔ completadas
@@ -226,6 +224,7 @@ function insertCompletionButton(courseId, lessonId) {
     }
 
     btn.addEventListener("click", () => {
+        if (!authorizedStudent()) return;
         toggleCompletionState(courseId, lessonId);
         insertCompletionButton(courseId, lessonId);
         highlightCompletedLessons(courseId);
@@ -235,7 +234,7 @@ function insertCompletionButton(courseId, lessonId) {
 }
 
 function toggleCompletionState(courseId, lessonId) {
-    ProgresoState.toggleCompletado(courseId, lessonId);
+    if (authorizedStudent()) ProgresoState.toggleCompletado(courseId, lessonId);
 }
 
 

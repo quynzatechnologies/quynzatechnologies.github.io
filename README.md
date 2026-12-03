@@ -1,13 +1,13 @@
-# Integración de sesiones: INT-03.4
+# Integración de sesiones y cierre del frontend: INT-03.6A
 
 El cliente apunta a https://api.quynza.co/api, pendiente de configuración. El registro sigue siendo público y no crea sesión. El servicio QuynzaSession ofrece login(role, credentials), getSession(role), logout(role) e identity(role); admite student y admin. La identidad en memoria es informativa: la autorización requiere una consulta reciente al backend. No se guardan contraseñas ni tokens. La sesión student es compartida por los tres cursos, sin derechos por producto.
 
-El login solo se confirma después de consultar la sesión y comparar la identidad. Logout distingue revocación confirmada, ausencia de sesión utilizable y revocación no confirmada. Un timeout o error de red no confirma que el navegador haya recibido la eliminación de la cookie. En INT-03.5 la interfaz debe impedir redirecciones automáticas que reabran una sesión cuyo logout no se pudo confirmar.
+El login solo se confirma después de consultar la sesión y comparar la identidad. Logout distingue revocación confirmada, ausencia de sesión utilizable y revocación no confirmada. Un timeout o error de red no confirma que el navegador haya recibido la eliminación de la cookie. La interfaz impide redirecciones automáticas que reabran una sesión cuyo logout no se pudo confirmar.
 
-Este estado no es desplegable. INT-03.5 debe integrar guards, botones de logout, loaders, administración y acceso protegido con cookies. Los guards y el progreso todavía dependen de localStorage, de modo que la navegación completa posterior al login no está integrada. INT-04 debe separar y migrar de forma segura el progreso local por estudiante antes de activar la plataforma. La configuración de dominio, CORS, cookies y migraciones sigue pendiente; no se han verificado cookies en un navegador real.
+La integración administrativa y académica está completada en el frontend: las páginas usan sesiones verificadas y guard, y los cursos comparten logout académico. El progreso local se separa por identificador de estudiante y curso; INT-04 mantiene pendiente la revisión de las claves históricas sin propietario y la reconciliación del progreso. La configuración y validación productiva de dominio, CORS, cookies y migraciones siguen pendientes. Este resultado no implica que la plataforma esté lista para producción.
 
 Las expectativas de INT-02.1 se adaptaron a la nueva URL, al login seguido de consulta y a la ausencia de flags persistentes; se conservan las pruebas de errores, registro, concurrencia y timeouts. El interceptor opcional de INT-02.2 ahora reconoce la nueva URL.
-# INT-03.5A: trabajo en curso
+# INT-03.5A: integración administrativa
 
 El guard visual `QuynzaAuthGuard` ofrece `ready()`, `check()`, `request(path, options)`,
 `block()`, `identity()` e `isAuthorized()`. Las páginas administrativas empiezan con
@@ -28,9 +28,9 @@ orden en que el navegador recibe cabeceras `Set-Cookie`.
 
 Las tablas estadísticas construyen las celdas mediante `textContent`. La protección
 visual no protege criptográficamente los archivos estáticos: la autorización efectiva
-corresponde al backend. INT-03.5B sigue pendiente para los loaders y logout académicos.
+corresponde al backend. Los loaders y el logout académicos se integraron en INT-03.5B.
 El límite de respuesta de 2 MiB requiere validación posterior con datos reales. La
-suite INT-03.5A cubre los 48 casos y queda pendiente su auditoría final.
+suite INT-03.5A cubre los 48 casos y un caso adicional de respuesta inesperada.
 
 \n
 ## INT-03.5A-R1.1: coordinación del servicio de sesiones
@@ -65,8 +65,8 @@ Se requieren Web Locks, localStorage accesible y crypto.randomUUID en un context
 seguro compatible. La coordinación es cooperativa entre páginas del mismo origen:
 no garantiza el comportamiento de clientes externos, solicitudes remotas inciertas
 ni cambios de cookies fuera de ella, ni deshace operaciones ya enviadas. Siguen
-pendientes la validación en navegadores reales, los loaders y el logout académicos,
-la migración del progreso y la auditoría final administrativa.
+pendientes la validación productiva en navegadores reales y la revisión y reconciliación
+del progreso histórico en INT-04.
 
 ## INT-03.5A-R1.3B: cierre de pruebas administrativas
 
@@ -94,6 +94,14 @@ se deshacen. Esas validaciones permanecen pendientes en navegador real.
 
 ### INT-03.5B.1 — servicios académicos compartidos
 
-Los servicios requieren `QuynzaAuthGuard` autorizado con rol `student` antes de cargar datos o iniciar progreso. INT-03.5B.2 debe incorporar y esperar la sesión y el guard en cada página académica antes de ejecutar sus loaders, y gestionar una inicialización sin estado cuando la sesión deja de estar vigente. Esta etapa intermedia no es desplegable.
+Los servicios requieren `QuynzaAuthGuard` autorizado con rol `student` antes de cargar datos o iniciar progreso. INT-03.5B.2 incorporó la sesión y el guard a las páginas académicas y hace que sus loaders esperen una sesión válida y detengan la inicialización si deja de estar vigente. INT-03.6A adapta también la página de ejercicios de MicroPython al guard y al logout compartido.
 
 La estructura se solicita con `academic-get`; el progreso usa `/progreso?action=obtener` y `guardar` con el identificador textual de la identidad verificada. El almacenamiento local usa `progreso_local_v2:<id codificado>:<curso codificado>`. Las claves históricas sin propietario permanecen intactas para revisión en INT-04. Los permisos por producto, incluidos caché y fallback, quedan pendientes para INT-06.
+
+## INT-03.6A: validación local y límites
+
+Las regresiones automatizadas INT-03.5B.2, INT-03.5B.1, INT-03.5A, INT-03.5A-R1.2, INT-03.5A-R1.1, INT-03.4 e INT-02.3 pasaron; INT-02.3 incluye INT-02.1 e INT-02.2. La ejecución adicional de INT-02.2 con Edge no pasó para IoT, Lógica ni MicroPython: las páginas permanecieron comprobando la sesión y no se observó ninguna llamada `fetch`. No se ha determinado si la causa es la temporización del navegador de prueba o la aplicación, por lo que no se acredita el desbloqueo ni la inicialización en Edge.
+
+Los fragmentos curriculares conservan comprobaciones históricas de `logueado-*`: los loaders las insertan mediante `innerHTML`, donde esos scripts no se ejecutan, pero pueden ejecutarse al abrir los archivos directamente. Los flags históricos no autorizan las páginas integradas; se conservan pruebas negativas. Los archivos estáticos no quedan protegidos de acceso directo por el guard visual.
+
+Durante la activación controlada quedan por comprobar las cookies reales de `api.quynza.co`, CORS productivo, la revocación efectiva en Supabase, la coordinación real de `Set-Cookie` entre pestañas y la disponibilidad de las librerías CDN. Una prueba local de Edge con backend simulado no demuestra estas propiedades.

@@ -39,8 +39,26 @@ async function edgeChecks() {
         const course = url.pathname.match(/curso_(iot|logica|micropython)/)[1];
         let html = data.toString('utf8');
         html = html.replace(/<script[^>]*src="(?:\/\/|https?:)[^" ]*"[^>]*><\/script>/g, '');
-        html = html.replace(/<script[^>]*src="\/js\/(?:load_html_created|logout_[^"]+|sidebar_nav|skulpt_runner)\.js"[^>]*><\/script>/g, '');
-        const shim = '<script>const nativeFetch=window.fetch;window.fetch=(url,opts)=>{if(!String(url).includes("api.quynza.co")) return nativeFetch(url,opts);const session=String(url).includes("/login?action=session");return Promise.resolve(new Response(JSON.stringify(session?{role:"student",user:{id:"test",username:"test"},expiresAt:"2099-01-01T00:00:00Z"}:{error:"offline"}),{status:session?200:503,headers:{"Content-Type":"application/json"}}));};</script>';
+        html = html.replace(/<script[^>]*src="\/js\/(?:load_html_created|sidebar_nav|skulpt_runner)\.js"[^>]*><\/script>/g, '');
+        const shim = `<script>
+          const nativeFetch=window.fetch, calls=[], errors=[];
+          window.addEventListener('error',e=>errors.push(e.message));
+          window.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
+          window.fetch=(url,opts)=>{
+            const target=new URL(typeof url==='string'?url:url.url,location.href);
+            if(target.origin===location.origin) { calls.push(target.pathname); return nativeFetch(url,opts); }
+            if(target.origin!=='https://api.quynza.co') { errors.push('Unexpected external fetch'); return Promise.reject(Error('External fetch blocked')); }
+            calls.push(target.pathname+target.search);
+            const session=target.pathname==='/api/login' && target.search==='?action=session';
+            return Promise.resolve(new Response(JSON.stringify(session?{role:'student',user:{id:'test',username:'test'},expiresAt:'2099-01-01T00:00:00Z'}:{error:'offline'}),{status:session?200:503,headers:{'Content-Type':'application/json'}}));
+          };
+          document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
+            const all=document.getElementById('all'), content=document.getElementById('content');
+            const probe=document.createElement('div'); probe.id='edge-probe';
+            probe.dataset.result=JSON.stringify({visible:!all.hidden && getComputedStyle(all).display!=='none', guard:document.getElementById('auth-guard-status').hidden, lesson:!!content.querySelector('h1') && content.textContent.includes('Visión general del curso'), notice:document.getElementById('progreso-aviso')?.textContent.includes('sincronización'), calls, errors});
+            document.body.appendChild(probe);
+          },1500));
+        </script>`;
         html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">'+shim);
         data = Buffer.from(html);
         res.setHeader('Content-Type','text/html; charset=utf-8');
@@ -50,6 +68,7 @@ async function edgeChecks() {
     } catch (_) { res.writeHead(404).end(); }
   });
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  let failures = 0;
   try {
     for (const course of ['iot','logica','micropython']) {
       const profile = fs.mkdtempSync(path.join(os.tmpdir(),'quynza-edge-'));
@@ -60,17 +79,31 @@ async function edgeChecks() {
           const timer=setTimeout(()=>{child.kill();reject(Error('Edge timeout'));},30000);
           child.on('error',reject); child.on('close',code=>{clearTimeout(timer);code===0?resolve(out):reject(Error(err));});
         });
-        assert.match(result,/id="progreso-aviso"/);
-        assert.match(result,/class="sidebar"/);
-        assert.match(result,/id="btn-completar"/);
+        const probe = result.match(/id="edge-probe" data-result="([^"]+)"/);
+        assert.ok(probe, 'No se completó la comprobación del navegador');
+        const state = JSON.parse(probe[1].replace(/&quot;/g,'"').replace(/&amp;/g,'&'));
+        assert.equal(state.visible,true,'El contenido protegido permanece oculto; llamadas: '+JSON.stringify(state.calls)+'; errores: '+JSON.stringify(state.errors));
+        assert.equal(state.guard,true); assert.equal(state.lesson,true); assert.equal(state.notice,true);
+        assert.deepEqual(state.errors,[]);
+        assert.ok(result.includes('id="progreso-aviso"'));
+        assert.ok(result.includes('class="sidebar"'));
+        assert.ok(result.includes('id="btn-completar"'));
         assert.equal((result.match(/id="progreso-aviso"/g)||[]).length,1);
-        console.log('EDGE '+course+' OK: loader, JSON real, lecci?n y aviso');
+        assert.ok(state.calls.includes('/api/login?action=session'));
+        assert.ok(state.calls.some(x=>x.includes('academic-get')));
+        assert.ok(state.calls.some(x=>x.includes('/api/progreso?')));
+        assert.ok(state.calls.includes(`/products/curso_${course}/contenido/curso_${course}.json`));
+        assert.ok(state.calls.some(x=>x.includes('/inicio/content.html')));
+        console.log('EDGE '+course+' OK: sesión, estructura estática, lección, botón y aviso');
+      } catch (error) {
+        failures++; console.error('EDGE '+course+' FALLO: '+error.message);
       } finally { try { fs.rmSync(profile,{recursive:true,force:true}); } catch (_) {} }
     }
   } catch (error) {
     if (error.message === 'Edge timeout') { console.error('EDGE FALLO: el navegador excedio el tiempo limite'); process.exitCode = 1; return false; }
     throw error;
   } finally { await new Promise(resolve=>server.close(resolve)); }
+  if (failures) { process.exitCode = 1; return false; }
   return true;
 }
 

@@ -31,7 +31,15 @@ let ORDER = [];                // Lista lineal de IDs en orden de navegación
    INICIALIZACIÓN PRINCIPAL
    ============================================================ */
 document.addEventListener("DOMContentLoaded", async () => {
-    await loadCourseData();
+    const result = await QuynzaCourseData.load("logica", "/products/curso_logica/contenido/curso_logica.json");
+    if (!result.ok) {
+        const message = document.createElement("p");
+        message.className = "alert alert-warning";
+        message.textContent = "No se pudo cargar el curso. Recarga la página para volver a intentarlo.";
+        document.getElementById("content").appendChild(message);
+        return;
+    }
+    COURSE_DATA = result.data;
     buildMappings();
     buildSidebar();
 
@@ -68,60 +76,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 /* ============================================================
    1. Cargar JSON maestro del curso
    ============================================================ */
-async function loadCourseData() {
-    const courseId = "logica";
-    const localUrl = "/products/curso_logica/contenido/curso_logica.json";
-    const cacheKey = `course_json_${courseId}`;
-
-    // 1) Intentar leer de sessionStorage
-    const cached = sessionStorage.getItem(cacheKey);
-    if (cached) {
-        try {
-            COURSE_DATA = JSON.parse(cached);
-            return;
-        } catch (e) {
-            console.warn("No se pudo parsear JSON cacheado de logica:", e);
-        }
-    }
-
-    // 2) Intentar cargar desde backend (Supabase)
-    try {
-        const resp = await fetch(
-            "https://backend-quynza-pages.vercel.app/api/admin/courses?action=get&course_id=" + courseId
-        );
-        if (resp.ok) {
-            const data = await resp.json();
-            if (data && data.data && data.data.json_data) {
-                COURSE_DATA = data.data.json_data;
-                try {
-                    sessionStorage.setItem(cacheKey, JSON.stringify(COURSE_DATA));
-                } catch (e) {
-                    console.warn("No se pudo guardar JSON en sessionStorage:", e);
-                }
-                return;
-            }
-        } else {
-            console.warn("No se pudo cargar JSON de logica desde backend. Status:", resp.status);
-        }
-    } catch (err) {
-        console.warn("Error llamando backend de cursos (logica):", err);
-    }
-
-    // 3) Fallback a JSON local
-    try {
-        const resLocal = await fetch(localUrl);
-        COURSE_DATA = await resLocal.json();
-        try {
-            sessionStorage.setItem(cacheKey, JSON.stringify(COURSE_DATA));
-        } catch (e) {
-            console.warn("No se pudo guardar JSON local en sessionStorage:", e);
-        }
-    } catch (err2) {
-        console.error("Error cargando JSON local de logica:", err2);
-    }
-}
-
-
 /* ============================================================
    2. Crear mapeos:
         - ID_TO_NODE: acceso directo

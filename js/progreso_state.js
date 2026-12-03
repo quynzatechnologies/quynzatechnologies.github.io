@@ -44,12 +44,15 @@
     return LOCAL_KEY_PREFIX + courseId;
   }
 
+  let localReadFailed = false;
+
   function loadLocal(courseId) {
     try {
       const raw = localStorage.getItem(getLocalKey(courseId));
       if (!raw) return null;
       return JSON.parse(raw);
     } catch {
+      localReadFailed = true;
       return null;
     }
   }
@@ -60,7 +63,12 @@
       completadas: [...st.completadas],
       registros: st.registros,
     };
-    localStorage.setItem(getLocalKey(courseId), JSON.stringify(minimal));
+    try {
+      localStorage.setItem(getLocalKey(courseId), JSON.stringify(minimal));
+    } catch (_) {
+      st.localStorageFailed = true;
+      showNotice(st);
+    }
   }
 
   function extractAllLessonsFromJSON(estructura) {
@@ -107,20 +115,29 @@
   // ----------------------------------------------------------
   async function init(courseId, estructuraJSON) {
     const allLessons = extractAllLessonsFromJSON(estructuraJSON);
+    localReadFailed = false;
     const local = loadLocal(courseId);
 
     let remote = null;
-    if (ProgresoAPI.isLoggedIn(courseId)) {
-      const res = await ProgresoAPI.obtenerProgreso(courseId);
-      if (res.ok) {
-        remote = res.data;
+    let readFailed = false;
+    let loggedIn = false;
+    try {
+      loggedIn = ProgresoAPI.isLoggedIn(courseId);
+      if (loggedIn) {
+        const res = await ProgresoAPI.obtenerProgreso(courseId);
+        if (res.ok) remote = res.data;
+        else if (res.reason !== "NO_USER") readFailed = true;
       }
-    }
+    } catch (_) { readFailed = true; }
 
     const merged = mergeProgress(remote, local, allLessons);
 
     state[courseId] = {
       ready: true,
+      remoteReadFailed: readFailed,
+      syncUnconfirmed: readFailed,
+      localStorageFailed: localReadFailed,
+      loggedIn,
       ultima_leccion: merged.ultima_leccion,
       completadas: merged.completadas,
       registros: merged.registros,
@@ -128,6 +145,7 @@
     };
 
     saveLocal(courseId, state[courseId]);
+    showNotice(state[courseId]);
 
     return state[courseId];
   }
@@ -154,14 +172,12 @@
 
     saveLocal(courseId, st);
 
-    if (ProgresoAPI.isLoggedIn(courseId)) {
-      ProgresoAPI.guardarProgreso(courseId, {
-        leccion_id: lessonId,
-        completado: st.registros[lessonId].completado,
-        ultima_visita: st.registros[lessonId].ultima_visita,
-        tiempo_lectura_seg: st.registros[lessonId].tiempo_lectura_seg,
-      });
-    }
+    return sync(courseId, st, {
+      leccion_id: lessonId,
+      completado: st.registros[lessonId].completado,
+      ultima_visita: st.registros[lessonId].ultima_visita,
+      tiempo_lectura_seg: st.registros[lessonId].tiempo_lectura_seg,
+    });
   }
 
   // ----------------------------------------------------------
@@ -187,14 +203,11 @@
 
     saveLocal(courseId, st);
 
-    if (ProgresoAPI.isLoggedIn(courseId)) {
-      ProgresoAPI.guardarProgreso(courseId, {
-        leccion_id: lessonId,
-        completado: true,
-        ultima_visita: st.registros[lessonId].ultima_visita,
-        tiempo_lectura_seg: st.registros[lessonId].tiempo_lectura_seg,
-      });
-    }
+    return sync(courseId, st, {
+      leccion_id: lessonId, completado: true,
+      ultima_visita: st.registros[lessonId].ultima_visita,
+      tiempo_lectura_seg: st.registros[lessonId].tiempo_lectura_seg,
+    });
   }
 
   function getState(courseId) {
@@ -210,9 +223,10 @@
     if (isCompleted) {
         // Quitar completado
         st.completadas.delete(lessonId);
-        if (st.registros[lessonId]) {
-            st.registros[lessonId].completado = false;
+        if (!st.registros[lessonId]) {
+            st.registros[lessonId] = { leccion_id: lessonId, ultima_visita: new Date().toISOString(), tiempo_lectura_seg: 0 };
         }
+        st.registros[lessonId].completado = false;
     } else {
         // Marcar completado
         st.completadas.add(lessonId);
@@ -232,16 +246,45 @@
 
     saveLocal(courseId, st);
 
-    // Intentar sincronizar con backend (si logueado)
-    if (ProgresoAPI.isLoggedIn(courseId)) {
-        await ProgresoAPI.guardarProgreso(courseId, {
-            leccion_id: lessonId,
-            completado: !isCompleted,
-            ultima_visita: st.registros[lessonId].ultima_visita,
-            tiempo_lectura_seg: st.registros[lessonId].tiempo_lectura_seg,
-        });
-    }
+    return sync(courseId, st, {
+      leccion_id: lessonId, completado: !isCompleted,
+      ultima_visita: st.registros[lessonId].ultima_visita,
+      tiempo_lectura_seg: st.registros[lessonId].tiempo_lectura_seg,
+    });
 }
+
+  function showNotice(st) {
+    if (!st.syncUnconfirmed && !st.localStorageFailed) return;
+    const container = document.getElementById("content-curso");
+    if (!container) return;
+    let notice = document.getElementById("progreso-aviso");
+    if (!notice) {
+      notice = document.createElement("p");
+      notice.id = "progreso-aviso";
+      notice.className = "alert alert-warning";
+      notice.setAttribute("role", "status");
+      container.insertBefore(notice, document.getElementById("content"));
+    }
+    if (st.localStorageFailed) {
+      notice.textContent = "No se pudo acceder al almacenamiento de este navegador. No está garantizado que tus cambios se conserven aquí." +
+        (st.syncUnconfirmed ? " La sincronización con el servidor tampoco está confirmada." : "");
+    } else {
+      notice.textContent = "El servicio de progreso no está disponible temporalmente. Puedes continuar estudiando. Tus cambios se conservarán en este navegador, pero su sincronización con el servidor no está confirmada.";
+    }
+  }
+
+  async function sync(courseId, st, payload) {
+    if (!st.loggedIn) return { ok: false, reason: "NO_USER" };
+    if (st.remoteReadFailed) return { ok: false, reason: "READ_FAILED" };
+    let result;
+    try { result = await ProgresoAPI.guardarProgreso(courseId, payload); }
+    catch (_) { result = { ok: false, reason: "NETWORK_ERROR" }; }
+    if (!result.ok && result.reason !== "NO_USER") {
+      st.syncUnconfirmed = true;
+      showNotice(st);
+    }
+    return result;
+  }
 
   // ----------------------------------------------------------
   // Exponer API

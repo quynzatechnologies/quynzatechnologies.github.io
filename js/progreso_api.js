@@ -23,7 +23,7 @@
   // ------------------------------------------------------------------
   // CONFIGURACIÓN BÁSICA
   // ------------------------------------------------------------------
-  const API_BASE = "https://backend-quynza-pages.vercel.app/api";
+  const TIMEOUT = 5000;
 
   // Por si en el futuro quieres cambiar nombres de claves de sesión
   const SESSION_KEYS = {
@@ -100,64 +100,26 @@
       };
     }
 
-    const url =
-      API_BASE +
-      "/progreso?action=obtener" +
-      "&course_id=" +
-      encodeURIComponent(courseId) +
-      "&user_id=" +
-      encodeURIComponent(userId);
-
-    try {
-      const res = await fetch(url, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-
-      const text = await res.text();
-      let json;
-      try {
-        json = JSON.parse(text);
-      } catch {
-        json = { error: text };
-      }
-
-      if (!res.ok) {
-        console.error("Error obtenerProgreso:", json.error || text);
-        return {
-          ok: false,
-          reason: "HTTP_ERROR",
-          status: res.status,
-          error: json.error || "Error al obtener progreso",
-        };
-      }
-
-      // Normalizar forma de respuesta
-      const ultima_leccion = json.ultima_leccion || null;
-      const completadas = Array.isArray(json.completadas)
-        ? json.completadas
-        : [];
-      const registros = Array.isArray(json.registros) ? json.registros : [];
-
-      return {
-        ok: true,
-        reason: "OK",
-        data: {
-          ultima_leccion,
-          completadas,
-          registros,
-        },
-      };
-    } catch (err) {
-      console.error("Error de red en obtenerProgreso:", err);
-      return {
-        ok: false,
-        reason: "NETWORK_ERROR",
-        error: err,
-      };
+    const path = "/progreso?action=obtener&course_id=" + encodeURIComponent(courseId) +
+      "&user_id=" + encodeURIComponent(userId);
+    const result = await window.QuynzaAPI.request(path, {
+      method: "GET", headers: { "Content-Type": "application/json" }, timeout: TIMEOUT
+    });
+    if (!result.ok) return failure(result);
+    const data = result.data;
+    if (!Array.isArray(data.completadas) || !data.completadas.every(x => typeof x === "string") ||
+        !Array.isArray(data.registros) || !data.registros.every(x => x && typeof x === "object" && !Array.isArray(x) && typeof x.leccion_id === "string") ||
+        !(data.ultima_leccion === null || typeof data.ultima_leccion === "string")) {
+      return { ok: false, reason: "UNEXPECTED_RESPONSE", status: result.status };
     }
+    return { ok: true, reason: "OK", data: {
+      ultima_leccion: data.ultima_leccion, completadas: data.completadas, registros: data.registros
+    } };
+  }
+
+  function failure(result) {
+    const reasons = { http: "HTTP_ERROR", network: "NETWORK_ERROR", timeout: "TIMEOUT", unexpected: "UNEXPECTED_RESPONSE" };
+    return { ok: false, reason: result.type === "unexpected" && result.status >= 400 ? "HTTP_ERROR" : (reasons[result.type] || "UNEXPECTED_RESPONSE"), status: result.status };
   }
 
   /**
@@ -208,56 +170,13 @@
           : 0,
     };
 
-    try {
-      const res = await fetch(API_BASE + "/progreso?action=guardar", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(body),
-      });
-
-      const text = await res.text();
-      let json;
-      try {
-        json = JSON.parse(text);
-      } catch {
-        json = { error: text };
-      }
-
-      if (!res.ok) {
-        console.error("Error guardarProgreso:", json.error || text);
-        return {
-          ok: false,
-          reason: "HTTP_ERROR",
-          status: res.status,
-          error: json.error || "Error al guardar progreso",
-        };
-      }
-
-      return {
-        ok: true,
-        reason: "OK",
-        data: json,
-      };
-    } catch (err) {
-      console.error("Error de red en guardarProgreso:", err);
-      return {
-        ok: false,
-        reason: "NETWORK_ERROR",
-        error: err,
-      };
-    }
+    const result = await window.QuynzaAPI.request("/progreso?action=guardar", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body), timeout: TIMEOUT
+    });
+    return result.ok ? { ok: true, reason: "OK", data: result.data } : failure(result);
   }
 
-  // ------------------------------------------------------------------
-  // EXPONER API GLOBAL
-  // ------------------------------------------------------------------
-  window.ProgresoAPI = {
-    isLoggedIn,
-    getUserId,
-    getUsername,
-    obtenerProgreso,
-    guardarProgreso,
-  };
+
+  window.ProgresoAPI = { isLoggedIn, getUserId, getUsername, obtenerProgreso, guardarProgreso };
 })(window);

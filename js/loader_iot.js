@@ -25,7 +25,15 @@ let ORDER = [];
    INICIALIZACIÓN
    ============================================================ */
 document.addEventListener("DOMContentLoaded", async () => {
-    await loadCourseData();
+    const result = await QuynzaCourseData.load("iot", "/products/curso_iot/contenido/curso_iot.json");
+    if (!result.ok) {
+        const message = document.createElement("p");
+        message.className = "alert alert-warning";
+        message.textContent = "No se pudo cargar el curso. Recarga la página para volver a intentarlo.";
+        document.getElementById("content").appendChild(message);
+        return;
+    }
+    COURSE_DATA = result.data;
     buildMappings();
     buildSidebar();
 
@@ -63,57 +71,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 /* ============================================================
    1. Cargar curso_iot.json
    ============================================================ */
-async function loadCourseData() {
-    const courseId = "iot";
-    const localUrl = "/products/curso_iot/contenido/curso_iot.json";
-    const cacheKey = `course_json_${courseId}`;
-
-    const cached = sessionStorage.getItem(cacheKey);
-    if (cached) {
-        try {
-            COURSE_DATA = JSON.parse(cached);
-            return;
-        } catch (e) {
-            console.warn("No se pudo parsear JSON cacheado de iot:", e);
-        }
-    }
-
-    try {
-        const resp = await fetch(
-            "https://backend-quynza-pages.vercel.app/api/admin/courses?action=get&course_id=" + courseId
-        );
-        if (resp.ok) {
-            const data = await resp.json();
-            if (data && data.data && data.data.json_data) {
-                COURSE_DATA = data.data.json_data;
-                try {
-                    sessionStorage.setItem(cacheKey, JSON.stringify(COURSE_DATA));
-                } catch (e) {
-                    console.warn("No se pudo guardar JSON en sessionStorage:", e);
-                }
-                return;
-            }
-        } else {
-            console.warn("No se pudo cargar JSON de iot desde backend. Status:", resp.status);
-        }
-    } catch (err) {
-        console.warn("Error llamando backend de cursos (iot):", err);
-    }
-
-    try {
-        const resLocal = await fetch(localUrl);
-        COURSE_DATA = await resLocal.json();
-        try {
-            sessionStorage.setItem(cacheKey, JSON.stringify(COURSE_DATA));
-        } catch (e) {
-            console.warn("No se pudo guardar JSON local en sessionStorage:", e);
-        }
-    } catch (err2) {
-        console.error("Error cargando JSON local de iot:", err2);
-    }
-}
-
-
 /* ============================================================
    2. Crear mappings: ID_TO_NODE, PATHS, ORDER
    ============================================================ */

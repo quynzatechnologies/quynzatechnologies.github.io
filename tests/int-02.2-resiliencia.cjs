@@ -25,86 +25,105 @@ const response = (data,status=200) => ({ ok: status >= 200 && status < 300, stat
 
 async function edgeChecks() {
   const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-  if (!fs.existsSync(edge)) { console.log('EDGE NO EJECUTADA: Microsoft Edge no disponible'); return; }
-  const http = require('node:http'), path = require('node:path'), os = require('node:os');
-  const { spawn } = require('node:child_process');
-  const root = process.cwd();
-  const server = http.createServer((req,res) => {
-    const url = new URL(req.url, 'http://localhost');
-    let file = path.join(root, decodeURIComponent(url.pathname));
-    if (!file.startsWith(root + path.sep)) { res.writeHead(403).end(); return; }
-    try {
-      let data = fs.readFileSync(file);
-      if (url.pathname.endsWith('/index.html')) {
-        const course = url.pathname.match(/curso_(iot|logica|micropython)/)[1];
-        let html = data.toString('utf8');
-        html = html.replace(/<script[^>]*src="(?:\/\/|https?:)[^" ]*"[^>]*><\/script>/g, '');
-        html = html.replace(/<script[^>]*src="\/js\/(?:load_html_created|sidebar_nav|skulpt_runner)\.js"[^>]*><\/script>/g, '');
-        const shim = `<script>
-          const nativeFetch=window.fetch, calls=[], errors=[];
-          window.addEventListener('error',e=>errors.push(e.message));
-          window.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
-          window.fetch=(url,opts)=>{
-            const target=new URL(typeof url==='string'?url:url.url,location.href);
-            if(target.origin===location.origin) { calls.push(target.pathname); return nativeFetch(url,opts); }
-            if(target.origin!=='https://api.quynza.co') { errors.push('Unexpected external fetch'); return Promise.reject(Error('External fetch blocked')); }
-            calls.push(target.pathname+target.search);
-            const session=target.pathname==='/api/login' && target.search==='?action=session';
-            return Promise.resolve(new Response(JSON.stringify(session?{role:'student',user:{id:'test',username:'test'},expiresAt:'2099-01-01T00:00:00Z'}:{error:'offline'}),{status:session?200:503,headers:{'Content-Type':'application/json'}}));
-          };
-          document.addEventListener('DOMContentLoaded',()=>setTimeout(()=>{
-            const all=document.getElementById('all'), content=document.getElementById('content');
-            const probe=document.createElement('div'); probe.id='edge-probe';
-            probe.dataset.result=JSON.stringify({visible:!all.hidden && getComputedStyle(all).display!=='none', guard:document.getElementById('auth-guard-status').hidden, lesson:!!content.querySelector('h1') && content.textContent.includes('Visión general del curso'), notice:document.getElementById('progreso-aviso')?.textContent.includes('sincronización'), calls, errors});
-            document.body.appendChild(probe);
-          },1500));
-        </script>`;
-        html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">'+shim);
-        data = Buffer.from(html);
-        res.setHeader('Content-Type','text/html; charset=utf-8');
-      } else if (file.endsWith('.js')) res.setHeader('Content-Type','application/javascript; charset=utf-8');
-      else if (file.endsWith('.json')) res.setHeader('Content-Type','application/json; charset=utf-8');
-      res.end(data);
-    } catch (_) { res.writeHead(404).end(); }
-  });
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  let failures = 0;
-  try {
-    for (const course of ['iot','logica','micropython']) {
-      const profile = fs.mkdtempSync(path.join(os.tmpdir(),'quynza-edge-'));
-      try {
-        const result = await new Promise((resolve,reject)=>{
-          const child = spawn(edge,['--headless','--disable-gpu','--no-sandbox','--disable-background-networking','--disable-extensions','--no-first-run','--disable-sync','--user-data-dir='+profile,'--virtual-time-budget=7000','--dump-dom','http://127.0.0.1:'+server.address().port+'/products/curso_'+course+'/contenido/index.html']);
-          let out='',err=''; child.stdout.on('data',x=>out+=x); child.stderr.on('data',x=>err+=x);
-          const timer=setTimeout(()=>{child.kill();reject(Error('Edge timeout'));},30000);
-          child.on('error',reject); child.on('close',code=>{clearTimeout(timer);code===0?resolve(out):reject(Error(err));});
-        });
-        const probe = result.match(/id="edge-probe" data-result="([^"]+)"/);
-        assert.ok(probe, 'No se completó la comprobación del navegador');
-        const state = JSON.parse(probe[1].replace(/&quot;/g,'"').replace(/&amp;/g,'&'));
-        assert.equal(state.visible,true,'El contenido protegido permanece oculto; llamadas: '+JSON.stringify(state.calls)+'; errores: '+JSON.stringify(state.errors));
-        assert.equal(state.guard,true); assert.equal(state.lesson,true); assert.equal(state.notice,true);
-        assert.deepEqual(state.errors,[]);
-        assert.ok(result.includes('id="progreso-aviso"'));
-        assert.ok(result.includes('class="sidebar"'));
-        assert.ok(result.includes('id="btn-completar"'));
-        assert.equal((result.match(/id="progreso-aviso"/g)||[]).length,1);
-        assert.ok(state.calls.includes('/api/login?action=session'));
-        assert.ok(state.calls.some(x=>x.includes('academic-get')));
-        assert.ok(state.calls.some(x=>x.includes('/api/progreso?')));
-        assert.ok(state.calls.includes(`/products/curso_${course}/contenido/curso_${course}.json`));
-        assert.ok(state.calls.some(x=>x.includes('/inicio/content.html')));
-        console.log('EDGE '+course+' OK: sesión, estructura estática, lección, botón y aviso');
-      } catch (error) {
-        failures++; console.error('EDGE '+course+' FALLO: '+error.message);
-      } finally { try { fs.rmSync(profile,{recursive:true,force:true}); } catch (_) {} }
+  if (!fs.existsSync(edge)) { console.log('EDGE NO EJECUTADA: Microsoft Edge no disponible'); return false; }
+  const http=require('node:http'), path=require('node:path'), os=require('node:os');
+  const {spawn}=require('node:child_process'), root=process.cwd();
+  let report=null, scripts=[];
+  const server=http.createServer((req,res)=>{
+    const url=new URL(req.url,'http://localhost');
+    if(url.pathname==='/__edge_report' && req.method==='POST') {
+      let body=''; req.on('data',c=>body+=c); req.on('end',()=>{try { if(report) report(JSON.parse(body)); } catch (_) {} res.writeHead(204).end();}); return;
     }
-  } catch (error) {
-    if (error.message === 'Edge timeout') { console.error('EDGE FALLO: el navegador excedio el tiempo limite'); process.exitCode = 1; return false; }
-    throw error;
-  } finally { await new Promise(resolve=>server.close(resolve)); }
-  if (failures) { process.exitCode = 1; return false; }
-  return true;
+    const file=path.resolve(root,'.'+decodeURIComponent(url.pathname));
+    if(!file.startsWith(root+path.sep)) {res.writeHead(403).end();return;}
+    if(url.pathname.endsWith('.js')) scripts.push(url.pathname);
+    try {
+      let data=fs.readFileSync(file);
+      if (/\/products\/curso_(iot|logica|micropython)\/contenido\/index\.html$/.test(url.pathname)) {
+        let html=data.toString('utf8');
+        html=html.replace(/<script[^>]*src="(?:\/\/|https?:)[^" ]*"[^>]*><\/script>/g,'');
+        html=html.replace(/<script[^>]*src="\/js\/(?:load_html_created|sidebar_nav|skulpt_runner)\.js"[^>]*><\/script>/g,'');
+        const shim='<script>'+browserProbe.toString()+'; browserProbe();</script>';
+        html=html.replace('<meta charset="UTF-8">','<meta charset="UTF-8">'+shim);
+        data=Buffer.from(html); res.setHeader('Content-Type','text/html; charset=utf-8');
+        res.setHeader('Content-Security-Policy',"default-src 'self' data:; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'");
+      } else if(file.endsWith('.js')) res.setHeader('Content-Type','application/javascript; charset=utf-8');
+      else if(file.endsWith('.json')) res.setHeader('Content-Type','application/json; charset=utf-8');
+      res.end(data);
+    } catch (_) {res.writeHead(404).end();}
+  });
+  function browserProbe() {
+    const nativeFetch=window.fetch, calls=[], errors=[], loaded=[];
+    let domReady=false, sessionConfirmed=false;
+    window.addEventListener('error',e=>{
+      if(e.target && (e.target.src || e.target.href)) errors.push('Recurso: '+new URL(e.target.src || e.target.href,location.href).pathname);
+      else errors.push('JavaScript: '+String(e.message).slice(0,200));
+    },true);
+    window.addEventListener('unhandledrejection',()=>errors.push('Promesa rechazada'));
+    document.addEventListener('load',e=>{if(e.target.tagName==='SCRIPT' && e.target.src) loaded.push(new URL(e.target.src).pathname);},true);
+    window.fetch=(url,opts)=>{
+      const target=new URL(typeof url==='string'?url:url.url,location.href);
+      if(target.origin===location.origin) {calls.push(target.pathname);return nativeFetch(url,opts);}
+      if(target.origin!=='https://api.quynza.co') {errors.push('Solicitud externa bloqueada');return Promise.reject(Error('External fetch blocked'));}
+      calls.push(target.pathname+target.search);
+      const session=target.pathname==='/api/login' && target.search==='?action=session';
+      if(session) sessionConfirmed=true;
+      return Promise.resolve(new Response(JSON.stringify(session?{role:'student',user:{id:'test',username:'test'},expiresAt:'2099-01-01T00:00:00Z'}:{error:'offline'}),{status:session?200:503,headers:{'Content-Type':'application/json'}}));
+    };
+    let storage=false; try {localStorage.setItem('__edge_probe','1');storage=localStorage.getItem('__edge_probe')==='1';localStorage.removeItem('__edge_probe');} catch (_) {}
+    document.addEventListener('DOMContentLoaded',()=>{domReady=true;});
+    function snapshot(){
+      const all=document.getElementById('all'),panel=document.getElementById('auth-guard-status'),content=document.getElementById('content');
+      const course=location.pathname.match(/curso_(iot|logica|micropython)/)[1];
+      const required=['api_client','auth_session','auth_guard','loader_'+course].map(x=>'/js/'+x+'.js');
+      const state={domReady,locks:!!navigator.locks,storage,loaded,calls,errors,sessionConfirmed,
+        components:required.every(x=>loaded.includes(x)) && !!window.QuynzaAPI && !!window.QuynzaSession && !!window.QuynzaAuthGuard,
+        visible:!!all && !all.hidden && getComputedStyle(all).display!=='none',guard:!!panel && panel.hidden,
+        message:document.getElementById('auth-guard-message')?.textContent || '',
+        lesson:!!content?.querySelector('h1') && content.textContent.includes('Visi\u00f3n general del curso'),
+        button:!!document.getElementById('btn-completar'),sidebar:!!document.querySelector('.sidebar'),
+        notices:document.querySelectorAll('#progreso-aviso').length,notice:!!document.getElementById('progreso-aviso')?.textContent.includes('sincronizaci\u00f3n')};
+      state.complete=state.domReady && state.components && state.sessionConfirmed && state.visible && state.guard && state.lesson && state.button && state.sidebar && state.notices===1 && state.notice && !errors.length && calls.includes('/api/login?action=session') && calls.some(x=>x.includes('academic-get')) && calls.some(x=>x.includes('/api/progreso?')) && calls.includes('/products/curso_'+course+'/contenido/curso_'+course+'.json') && calls.some(x=>x.includes('/inicio/content.html'));
+      return state;
+    }
+    function send(){nativeFetch('/__edge_report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(snapshot())}).catch(()=>{});}
+    setInterval(send,200);
+  }
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  async function check(course) {
+    const profile=fs.mkdtempSync(path.join(os.tmpdir(),'quynza-edge-')); scripts=[];
+    let latest=null,child;
+    try {
+      const outcome=await new Promise(resolve=>{
+        let finished=false, timer;
+        const finish=result=>{if(finished)return;finished=true;clearTimeout(timer);resolve(result);};
+        report=state=>{latest=state;if(state.complete) finish('completa');};
+        const args=['--headless','--disable-gpu','--no-sandbox','--disable-background-networking','--disable-extensions','--no-first-run','--disable-sync','--user-data-dir='+profile];
+        args.push('http://127.0.0.1:'+server.address().port+'/products/curso_'+course+'/contenido/index.html');
+        child=spawn(edge,args,{stdio:'ignore'}); timer=setTimeout(()=>finish('tiempo agotado'),30000);
+        child.on('error',()=>finish('error al iniciar Edge')); child.on('close',()=>finish('Edge termino antes de completar'));
+      });
+      if(outcome!=='completa') {
+        const stage=!latest?.domReady?'inicio':!latest.components?'carga de componentes':!latest.sessionConfirmed?'sesion':!latest.visible?'guard':!latest.lesson?'estructura o leccion':!latest.notice?'aviso de progreso':'comprobaciones finales';
+        throw Error(JSON.stringify({resultado:outcome,etapa:stage,guard:latest?.guard ?? null,mensaje:latest?.message ?? '',solicitudes:latest?.calls ?? [],errores:latest?.errors ?? [],webLocks:latest?.locks ?? null,almacenamiento:latest?.storage ?? null,domReady:latest?.domReady ?? false,componentesCargados:latest?.loaded ?? [],archivosJS:scripts}));
+      }
+      console.log('EDGE '+course+' OK: sesion, estructura estatica, leccion, boton y aviso');
+    } finally {
+      report=null;
+      if(child && child.pid) {
+        if(process.platform==='win32') spawnSync('taskkill',['/pid',String(child.pid),'/T','/F'],{stdio:'ignore'}); else child.kill();
+        await new Promise(resolve=>child.exitCode!==null || child.signalCode!==null ? resolve() : child.once('close',resolve));
+      }
+      try {fs.rmSync(profile,{recursive:true,force:true});} catch (_) {}
+    }
+  }
+  let failures=0;
+  try {
+    for(const course of ['iot','logica','micropython']) {
+      try {await check(course);} catch(error) {failures++;console.error('EDGE '+course+' FALLO: '+error.message);}
+    }
+  } finally {await new Promise(resolve=>server.close(resolve));}
+  if(failures) {process.exitCode=1;return false;} return true;
 }
 
 async function run() {

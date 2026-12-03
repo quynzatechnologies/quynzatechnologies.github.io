@@ -2,11 +2,12 @@
    courses_admin.js – Administrador de cursos (JSON maestro)
    ============================================================ */
 
-const COURSES_ENDPOINT = "https://backend-quynza-pages.vercel.app/api/admin/courses";
+const COURSES_ENDPOINT = "/admin/courses";
 
 let stateCourses = [];
 let currentCourseId = null;
 let currentJsonOriginal = null;
+let selectionRevision = 0, courseReady = false, writingCourse = false, requestedCourseId = null;
 
 document.addEventListener("DOMContentLoaded", () => {
     // Verificar sesión admin
@@ -22,16 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Simula que el usuario seleccionó un curso
         seleccionarCurso(hash);
 
-        // Activar botones inmediatamente
-        document.getElementById("btn-validar-json").disabled = false;
-        document.getElementById("btn-guardar-json").disabled = false;
-        document.getElementById("btn-revertir-json").disabled = false;
 
-        const btnUpload = document.getElementById("btn-upload-json");
-        if (btnUpload) btnUpload.disabled = false;
-
-        const btnProbar = document.getElementById("btn-probar-curso");
-        if (btnProbar) btnProbar.disabled = false;
     }
 
     // Eventos
@@ -72,62 +64,35 @@ document.addEventListener("DOMContentLoaded", () => {
    Helpers fetch
    ============================================================ */
 
-async function fetchJSON(url) {
-    const r = await fetch(url);
-    const json = await r.json();
-    if (!r.ok) {
-        const msg = json.error || "Error desconocido";
-        throw new Error(msg);
-    }
-    return json.data;
+function courseError(r, escritura = false) {
+ if (escritura && ["timeout", "network", "unexpected"].includes(r.type)) return "No pudo confirmarse la escritura. Vuelva a consultar el curso antes de operar.";
+ if (r.type === "timeout") return "Se agotó el tiempo de espera. Inténtelo nuevamente.";
+ if (r.type === "network") return "No se pudo conectar con el servicio.";
+ if (r.type === "http") return "El servicio respondió con un error HTTP.";
+ return "El servicio devolvió una respuesta inválida.";
 }
-
-/* ============================================================
-   1. Cargar lista de cursos
-   ============================================================ */
-
+function habilitarCurso(ready) {
+ courseReady = ready;
+ for (const id of ["json-editor", "btn-validar-json", "btn-guardar-json", "btn-revertir-json", "btn-upload-json", "btn-probar-curso"]) {
+  const el = document.getElementById(id); if (el) el.disabled = !ready;
+ }
+}
 async function cargarCursos() {
-    try {
-        const data = await fetchJSON(`${COURSES_ENDPOINT}?action=list`);
-        stateCourses = Array.isArray(data) ? data : [];
-
-        const tbody = document.querySelector("#tablaCursos tbody");
-        tbody.innerHTML = "";
-
-        if (stateCourses.length === 0) {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `<td colspan="3">No hay cursos registrados en Supabase.</td>`;
-            tbody.appendChild(tr);
-            return;
-        }
-
-        stateCourses.forEach(row => {
-            const tr = document.createElement("tr");
-
-            const titulo = inferCourseTitle(row.json_data, row.course_id);
-            const fecha = row.updated_at ? new Date(row.updated_at).toLocaleString("es-CO") : "–";
-
-            tr.innerHTML = `
-                <td>${titulo}</td>
-                <td>${fecha}</td>
-                <td>
-                    <button class="btn btn-xs btn-default" data-course-id="${row.course_id}">
-                        Ver
-                    </button>
-                </td>
-            `;
-
-            tr.querySelector("button").addEventListener("click", () => {
-                seleccionarCurso(row.course_id);
-            });
-
-            tbody.appendChild(tr);
-        });
-
-    } catch (err) {
-        console.error("Error cargando cursos:", err);
-        alert("Error cargando cursos: " + err.message);
-    }
+ const status = document.getElementById("courses-status"); status.textContent = "Cargando cursos...";
+ const result = await QuynzaAPI.request(COURSES_ENDPOINT + "?action=list");
+ if (!result.ok || !Array.isArray(result.data.data) || !result.data.data.every(row => row && typeof row === "object" && typeof row.course_id === "string")) {
+  status.textContent = courseError(result.ok ? {type:"unexpected"} : result) + " Se conserva la lista anterior, si existe."; return;
+ }
+ stateCourses = result.data.data;
+ const tbody = document.querySelector("#tablaCursos tbody"); tbody.replaceChildren();
+ if (!stateCourses.length) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 3; td.textContent = "No hay cursos registrados."; tr.appendChild(td); tbody.appendChild(tr); }
+ stateCourses.forEach(row => {
+  const tr = document.createElement("tr");
+  [inferCourseTitle(row.json_data, row.course_id), row.updated_at ? new Date(row.updated_at).toLocaleString("es-CO") : "?"].forEach(value => { const td = document.createElement("td"); td.textContent = value; tr.appendChild(td); });
+  const td = document.createElement("td"), button = document.createElement("button"); button.className = "btn btn-xs btn-default"; button.textContent = "Ver";
+  button.addEventListener("click", () => seleccionarCurso(row.course_id)); td.appendChild(button); tr.appendChild(td); tbody.appendChild(tr);
+ });
+ status.textContent = "";
 }
 
 function inferCourseTitle(json, fallbackId) {
@@ -144,65 +109,19 @@ function inferCourseTitle(json, fallbackId) {
    ============================================================ */
 
 async function seleccionarCurso(courseId) {
-    let data = null;
-
-    try {
-        // Intentar obtener desde Supabase
-        data = await fetchJSON(`${COURSES_ENDPOINT}?action=get&course_id=${encodeURIComponent(courseId)}`);
-    } catch (err) {
-        console.warn(`Curso '${courseId}' no existe en Supabase. Modo nuevo curso activado.`);
-        data = null;
-    }
-
-    currentCourseId = courseId;
-
-    const label = document.getElementById("curso-seleccionado-label");
-
-    if (data && data.json_data) {
-        // Caso normal: existe en Supabase
-        currentJsonOriginal = data.json_data;
-
-        label.textContent = `Curso seleccionado: ${inferCourseTitle(currentJsonOriginal, currentCourseId)} (${currentCourseId})`;
-
-        const editor = document.getElementById("json-editor");
-        editor.disabled = false;
-        editor.value = JSON.stringify(currentJsonOriginal, null, 2);
-
-        document.getElementById("btn-validar-json").disabled = false;
-        document.getElementById("btn-guardar-json").disabled = false;
-        document.getElementById("btn-revertir-json").disabled = false;
-        const btnProbar = document.getElementById("btn-probar-curso");
-        if (btnProbar) btnProbar.disabled = false;
-        const btnUpload = document.getElementById("btn-upload-json");
-        if (btnUpload) btnUpload.disabled = false;
-
-        await ejecutarValidacion(currentJsonOriginal);
-    } else {
-        // Fallback: curso NO existe en Supabase
-        currentJsonOriginal = null;
-
-        label.textContent = `Curso seleccionado (nuevo): ${courseId}`;
-
-        const editor = document.getElementById("json-editor");
-        editor.disabled = false;
-        editor.value = "";
-
-        // Activar solo botón de subir JSON
-        document.getElementById("btn-upload-json").disabled = false;
-
-        // Desactivar botones que requieren JSON previo
-        document.getElementById("btn-validar-json").disabled = true;
-        document.getElementById("btn-guardar-json").disabled = true;
-        document.getElementById("btn-revertir-json").disabled = true;
-        const btnProbar = document.getElementById("btn-probar-curso");
-        if (btnProbar) btnProbar.disabled = true;
-
-        // Vaciar validación
-        document.getElementById("validation-results").style.display = "none";
-        document.getElementById("course-summary").innerHTML = "";
-    }
+ const revision = ++selectionRevision; requestedCourseId = courseId; habilitarCurso(false);
+ const status = document.getElementById("courses-status"); status.textContent = "Consultando curso...";
+ const result = await QuynzaAPI.request(COURSES_ENDPOINT + "?action=get&course_id=" + encodeURIComponent(courseId));
+ if (revision !== selectionRevision) return;
+ const data = result.ok && result.data.data;
+ if (!result.ok || !data || typeof data !== "object" || Array.isArray(data) || data.course_id !== courseId || !data.json_data || typeof data.json_data !== "object" || Array.isArray(data.json_data)) {
+  status.textContent = courseError(result.ok ? {type:"unexpected"} : result) + " La selección no se confirmó; vuelva a seleccionarla."; return;
+ }
+ currentCourseId = courseId; currentJsonOriginal = data.json_data;
+ document.getElementById("curso-seleccionado-label").textContent = "Curso seleccionado: " + inferCourseTitle(currentJsonOriginal, courseId) + " (" + courseId + ")";
+ document.getElementById("json-editor").value = JSON.stringify(currentJsonOriginal, null, 2);
+ habilitarCurso(true); status.textContent = ""; await ejecutarValidacion(currentJsonOriginal);
 }
-
 
 /* ============================================================
    3. Validación estructural + archivos reales
@@ -227,6 +146,7 @@ async function validarDesdeEditor() {
 }
 
 async function ejecutarValidacion(json) {
+    const revision = selectionRevision;
     const estructural = validarEstructuraCurso(json);
     let archivos = { errors: [], warnings: [], summary: null };
 
@@ -243,7 +163,7 @@ async function ejecutarValidacion(json) {
         }
     };
 
-    mostrarResultadosValidacion(merged);
+    if (revision === selectionRevision) mostrarResultadosValidacion(merged);
 }
 
 function validarEstructuraCurso(json) {
@@ -490,51 +410,28 @@ function mostrarResultadosValidacion({ errors, warnings, summary }) {
    4. Guardar / revertir
    ============================================================ */
 
+async function escribirCurso(path, body, json, courseId, revision) {
+ if (writingCourse || !courseReady || revision !== selectionRevision) return;
+ writingCourse = true; habilitarCurso(false);
+ const result = await QuynzaAPI.request(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+ writingCourse = false;
+ if (revision !== selectionRevision && requestedCourseId === courseId) { ++selectionRevision; habilitarCurso(false); document.getElementById("courses-status").textContent = "El curso puede haber cambiado. Vuelva a seleccionarlo."; }
+ const valid = result.ok && Array.isArray(result.data.data) && result.data.data.some(row => row && row.course_id === courseId) && typeof result.data.message === "string";
+ if (!valid) {
+  const fallo = result.ok ? {type:"unexpected"} : result; alert(courseError(fallo, true));
+  if (revision === selectionRevision) { if (["timeout", "network", "unexpected"].includes(fallo.type)) document.getElementById("courses-status").textContent = courseError(fallo, true); else habilitarCurso(true); }
+  return;
+ }
+ alert(path.endsWith("courses_upload") ? "JSON cargado correctamente." : "Cambios guardados correctamente.");
+ if (revision === selectionRevision) { currentJsonOriginal = json; document.getElementById("json-editor").value = JSON.stringify(json, null, 2); habilitarCurso(true); }
+ cargarCursos();
+}
 async function guardarCambiosJson() {
-    if (!currentCourseId) {
-        alert("No hay curso seleccionado.");
-        return;
-    }
-
-    const editor = document.getElementById("json-editor");
-    let parsed;
-    try {
-        parsed = JSON.parse(editor.value);
-    } catch (e) {
-        alert("El JSON no es válido: " + e.message);
-        return;
-    }
-
-    const confirmacion = confirm("¿Guardar cambios en Supabase para el curso " + currentCourseId + "?");
-    if (!confirmacion) return;
-
-    const adminUser = localStorage.getItem("admin-username") || null;
-
-    try {
-        const r = await fetch(COURSES_ENDPOINT, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                action: "save",
-                course_id: currentCourseId,
-                json_data: parsed,
-                updated_by: adminUser
-            })
-        });
-
-        const resp = await r.json();
-        if (!r.ok) {
-            throw new Error(resp.error || "Error guardando cambios");
-        }
-
-        alert("Cambios guardados correctamente.");
-        currentJsonOriginal = parsed;
-        cargarCursos();
-
-    } catch (err) {
-        console.error("Error guardando JSON:", err);
-        alert("Error guardando JSON: " + err.message);
-    }
+ if (!currentCourseId || !courseReady || writingCourse) return;
+ let parsed; try { parsed = JSON.parse(document.getElementById("json-editor").value); } catch (e) { alert("El JSON no es válido: " + e.message); return; }
+ const courseId = currentCourseId, revision = selectionRevision;
+ if (!confirm("¿Guardar cambios en Supabase para el curso " + courseId + "?")) return;
+ await escribirCurso(COURSES_ENDPOINT, {action:"save", course_id:courseId, json_data:parsed, updated_by:localStorage.getItem("admin-username") || null}, parsed, courseId, revision);
 }
 
 function revertirCambiosJson() {
@@ -556,53 +453,11 @@ function probarCurso() {
 
 
 async function handleFileUpload(evt) {
-    const file = evt.target.files[0];
-    if (!file) return;
-
-    const courseId = currentCourseId;
-    if (!courseId) {
-        alert("Primero selecciona un curso.");
-        return;
-    }
-
-    try {
-        const text = await file.text();
-        const json = JSON.parse(text);
-
-        const confirmacion = confirm(
-            `¿Cargar archivo JSON para el curso '${courseId}'?\nEsto reemplazará la versión actual.`
-        );
-        if (!confirmacion) return;
-
-        const resp = await fetch(
-            "https://backend-quynza-pages.vercel.app/api/admin/courses_upload",
-            {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    course_id: courseId,
-                    json_data: json,
-                    updated_by: localStorage.getItem("admin-user") || null
-                })
-            }
-        );
-
-        const data = await resp.json();
-        if (!resp.ok) {
-            throw new Error(data.error || "Error desconocido");
-        }
-
-        alert("JSON cargado correctamente.");
-
-        // Refrescar interfaz
-        currentJsonOriginal = json;
-        document.getElementById("json-editor").value =
-            JSON.stringify(json, null, 2);
-
-        cargarCursos(); // actualizar fechas tabla
-
-    } catch (err) {
-        console.error("Error al subir JSON:", err);
-        alert("Error al subir JSON: " + err.message);
-    }
+ const file = evt.target.files[0]; if (!file || !courseReady || writingCourse) return;
+ const courseId = currentCourseId, revision = selectionRevision; let json;
+ try { json = JSON.parse(await file.text()); } catch (_) { alert("El archivo JSON no es válido."); return; }
+ if (revision !== selectionRevision || !courseReady || writingCourse) return;
+ if (!confirm("¿Cargar archivo JSON para el curso '" + courseId + "'? Esto reemplazará la versión actual.")) return;
+ await escribirCurso("/admin/courses_upload", {course_id:courseId, json_data:json, updated_by:localStorage.getItem("admin-user") || null}, json, courseId, revision);
+ evt.target.value = "";
 }

@@ -49,7 +49,7 @@ function noDataMessage(canvasId, msg = "No hay datos suficientes") {
    1. ENDPOINTS
    ============================================================ */
 
-const ENDPOINT_BASE = "https://backend-quynza-pages.vercel.app/api/admin/stats";
+const ENDPOINT_BASE = "/admin/stats";
 
 const ENDPOINTS = {
     global: `${ENDPOINT_BASE}?view=global`,
@@ -68,6 +68,8 @@ const ENDPOINTS = {
    ============================================================ */
 
 async function cargarEstadisticas() {
+    const status = document.getElementById("stats-status"), content = document.getElementById("stats-content");
+    status.textContent = "Cargando estadisticas..."; content.hidden = true;
     try {
         const [
             globalStats,
@@ -99,9 +101,10 @@ async function cargarEstadisticas() {
         tablaRanking(rankingStats);
         tablaPopulares(popularesStats);
         tablaAbandonadas(abandonadasStats);
+        status.textContent = ""; content.hidden = false;
 
     } catch (err) {
-        console.error("Error cargando estadísticas:", err);
+        status.textContent = "No se pudieron cargar las estadisticas. Intente nuevamente.";
     }
 }
 
@@ -110,10 +113,22 @@ async function cargarEstadisticas() {
    ============================================================ */
 
 async function fetchJSON(url) {
-    const r = await fetch(url);
-    if (!r.ok) throw new Error("Error en fetch " + url);
-    const json = await r.json();
-    return safeArray(json.data);
+    const result = await QuynzaAPI.request(url);
+    if (!result.ok || !Array.isArray(result.data.data) || !result.data.data.every(row => row && typeof row === "object" && !Array.isArray(row))) throw new Error("invalid stats");
+    const fields = {
+        global: ["curso", "usuarios_unicos", "total_registros", "completados"],
+        "actividad-hora": ["curso", "hora", "registros"],
+        "actividad-dia": ["dia_semana", "registros"],
+        ranking: ["user_id", "curso", "completadas"],
+        "lecciones-populares": ["curso", "leccion_id", "total_completados", "visitas"],
+        "lecciones-abandonadas": ["curso", "leccion_id", "abandonos", "total"],
+        ultima: ["ultima_visita"]
+    };
+    const view = new URLSearchParams(url.split("?")[1]).get("view");
+    if (!result.data.data.every(row => (fields[view] || []).every(key => Object.prototype.hasOwnProperty.call(row, key) && row[key] != null))) throw new Error("invalid stats rows");
+    const numeric = {global:["usuarios_unicos","total_registros","completados"], "actividad-hora":["hora","registros"], "actividad-dia":["dia_semana","registros"], ranking:["completadas"], "lecciones-populares":["total_completados","visitas"], "lecciones-abandonadas":["abandonos","total"]};
+    if (!result.data.data.every(row => (numeric[view] || []).every(key => (typeof row[key] === "number" || (typeof row[key] === "string" && row[key].trim() !== "")) && Number.isFinite(Number(row[key]))))) throw new Error("invalid stats numbers");
+    return result.data.data;
 }
 
 /* ============================================================

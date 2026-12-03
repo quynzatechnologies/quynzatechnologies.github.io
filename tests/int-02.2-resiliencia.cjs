@@ -66,7 +66,7 @@ async function edgeChecks() {
       } finally { try { fs.rmSync(profile,{recursive:true,force:true}); } catch (_) {} }
     }
   } catch (error) {
-    if (error.message === 'Edge timeout') { console.log('EDGE NO EJECUTADA: el navegador excedio el tiempo limite'); return false; }
+    if (error.message === 'Edge timeout') { console.error('EDGE FALLO: el navegador excedio el tiempo limite'); process.exitCode = 1; return false; }
     throw error;
   } finally { await new Promise(resolve=>server.close(resolve)); }
   return true;
@@ -105,7 +105,8 @@ async function run() {
  await test('EXTRA: ausencia de usuario',async()=>{let e=env({local:storage()});let r=await e.context.ProgresoAPI.obtenerProgreso('iot');assert.equal(r.reason,'NO_USER');await e.context.ProgresoState.init('iot',valid.estructura);await e.context.ProgresoState.onLessonChange('iot','inicio');assert.equal(e.elements['progreso-aviso'],undefined);});
  await test('EXTRA: aviso persiste tras exito independiente',async()=>{let count=0;let e=env({fetch:async(url,o)=>o.method==='GET'?response(empty):response({},++count===1?503:200)});await e.context.ProgresoState.init('iot',valid.estructura);await e.context.ProgresoState.onLessonChange('iot','inicio');await e.context.ProgresoState.marcarComoCompletado('iot','inicio');assert.ok(e.elements['progreso-aviso']);});
  await test('EXTRA: HTTP sin JSON',async()=>{let e=env({fetch:async()=>({ok:false,status:500,text:async()=>'<error>'})});assert.equal((await e.context.ProgresoAPI.obtenerProgreso('iot')).reason,'HTTP_ERROR');});
- if (fs.existsSync('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe')) {
+ if (!process.argv.includes('--edge')) console.log('EDGE NO EJECUTADA: no se solicitó --edge');
+ else if (fs.existsSync('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe')) {
    try { if (await edgeChecks()) console.log('EDGE OK'); } catch (error) { console.error('EDGE FALLO', error); process.exitCode = 1; }
  }
  else console.log('EDGE NO EJECUTADA: Microsoft Edge no disponible');

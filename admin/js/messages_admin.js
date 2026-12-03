@@ -1,4 +1,6 @@
-let mensajesOriginales = [];   // Lista original desde backend
+let mensajesOriginales = [];
+let mensajesCargados = false, revisionMensajes = 0;
+const mensajesPendientes = new Set(), mensajesInciertos = new Set();   // Lista original desde backend
 
 document.addEventListener("DOMContentLoaded", () => {
     if (localStorage.getItem("logueado-admin") !== "true") {
@@ -27,21 +29,29 @@ document.addEventListener("DOMContentLoaded", () => {
 // ==========================
 // CARGAR MENSAJES
 // ==========================
+function errorMensajes(r, escritura = false) {
+    if (escritura && (r.type === "timeout" || r.type === "network" || r.type === "unexpected")) return "No pudo confirmarse el resultado. Actualice los mensajes antes de volver a operar.";
+    if (r.type === "timeout") return "Se agotó el tiempo de espera al consultar mensajes.";
+    if (r.type === "network") return "No se pudo conectar con el servicio de mensajes.";
+    if (r.type === "http") return "El servicio de mensajes respondió con un error HTTP.";
+    return "El servicio devolvió una respuesta de mensajes inválida.";
+}
 async function cargarMensajes() {
-    const container = document.getElementById("messages-container");
-    container.textContent = "Cargando mensajes...";
-
-    try {
-        const res = await fetch("https://backend-quynza-pages.vercel.app/api/admin/messages/list");
-        const data = await res.json();
-
-        mensajesOriginales = data;
-        renderizarTabla(mensajesOriginales);
-
-    } catch (err) {
-        console.error(err);
-        container.textContent = "Error al cargar mensajes.";
+    const revision = ++revisionMensajes;
+    const status = document.getElementById("messages-status");
+    status.textContent = "Cargando mensajes...";
+    const result = await QuynzaAPI.request("/admin/messages/list", { responseType: "array" });
+    if (revision !== revisionMensajes) return;
+    if (!result.ok || !result.data.every(m => m && typeof m === "object" && !Array.isArray(m) && m.id != null && [m.name, m.email, m.message, m.subject].every(v => v == null || typeof v === "string"))) {
+        status.textContent = errorMensajes(result.ok ? {type:"unexpected"} : result) + (mensajesCargados ? " Se muestran los datos anteriores." : "");
+        if (!mensajesCargados) document.getElementById("messages-container").replaceChildren();
+        return;
     }
+    mensajesOriginales = result.data;
+    mensajesCargados = true;
+    mensajesInciertos.clear();
+    status.textContent = "";
+    filtrarMensajes();
 }
 
 // ==========================
@@ -116,6 +126,7 @@ function renderizarTabla(lista) {
             const botonLeer = document.createElement("button");
             botonLeer.className = "btn btn-success btn-sm";
             botonLeer.textContent = "Marcar leído";
+            botonLeer.disabled = mensajesPendientes.has(msg.id) || mensajesInciertos.has(msg.id);
             botonLeer.addEventListener("click", () => marcarLeido(msg.id));
             acciones.appendChild(botonLeer);
             acciones.appendChild(document.createTextNode(" "));
@@ -123,6 +134,7 @@ function renderizarTabla(lista) {
         const botonEliminar = document.createElement("button");
         botonEliminar.className = "btn btn-danger btn-sm";
         botonEliminar.textContent = "Eliminar";
+        botonEliminar.disabled = mensajesPendientes.has(msg.id) || mensajesInciertos.has(msg.id);
         botonEliminar.addEventListener("click", () => eliminarMensaje(msg.id));
         acciones.appendChild(botonEliminar);
         fila.appendChild(acciones);
@@ -135,27 +147,31 @@ function renderizarTabla(lista) {
 // ==========================
 // MARCAR COMO LEÍDO
 // ==========================
-async function marcarLeido(id) {
-    await fetch("https://backend-quynza-pages.vercel.app/api/admin/messages/mark-read", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id })
+async function operarMensaje(id, accion) {
+    if (mensajesPendientes.has(id) || mensajesInciertos.has(id)) return;
+    mensajesPendientes.add(id);
+    ++revisionMensajes;
+    filtrarMensajes();
+    const result = await QuynzaAPI.request("/admin/messages/" + accion, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id })
     });
-
-    cargarMensajes();
+    ++revisionMensajes;
+    mensajesPendientes.delete(id);
+    if (!result.ok || result.data.success !== true) {
+        const fallo = result.ok ? {type:"unexpected"} : result;
+        if (["timeout", "network", "unexpected"].includes(fallo.type)) mensajesInciertos.add(id);
+        document.getElementById("messages-status").textContent = errorMensajes(fallo, true);
+        filtrarMensajes();
+        return;
+    }
+    if (accion === "delete") mensajesOriginales = mensajesOriginales.filter(m => m.id !== id);
+    else { const mensaje = mensajesOriginales.find(m => m.id === id); if (mensaje) mensaje.read = true; }
+    filtrarMensajes();
+    await cargarMensajes();
 }
-
-// ==========================
-// ELIMINAR MENSAJE
-// ==========================
+async function marcarLeido(id) { return operarMensaje(id, "mark-read"); }
 async function eliminarMensaje(id) {
+    if (mensajesPendientes.has(id) || mensajesInciertos.has(id)) return;
     if (!confirm("¿Seguro que quieres eliminar este mensaje?")) return;
-
-    await fetch("https://backend-quynza-pages.vercel.app/api/admin/messages/delete", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id })
-    });
-
-    cargarMensajes();
+    return operarMensaje(id, "delete");
 }

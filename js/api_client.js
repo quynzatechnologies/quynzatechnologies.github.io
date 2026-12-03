@@ -27,7 +27,7 @@
                 let data;
                 try { data = JSON.parse(text); }
                 catch { return { ok: false, type: "unexpected", status }; }
-                if (!data || typeof data !== "object" || Array.isArray(data))
+                if (!data || typeof data !== "object" || (response.ok && (options.responseType === "array" ? !Array.isArray(data) : Array.isArray(data))) || (!response.ok && Array.isArray(data)))
                     return { ok: false, type: "unexpected", status };
                 if (!response.ok) return { ok: false, type: "http", status, data };
                 return { ok: true, status, data };

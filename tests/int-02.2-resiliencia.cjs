@@ -38,7 +38,7 @@ async function edgeChecks() {
         let html = data.toString('utf8');
         html = html.replace(/<script[^>]*src="(?:\/\/|https?:)[^" ]*"[^>]*><\/script>/g, '');
         html = html.replace(/<script[^>]*src="\/js\/(?:load_html_created|logout_[^"]+|sidebar_nav|skulpt_runner)\.js"[^>]*><\/script>/g, '');
-        const shim = '<script>localStorage.setItem("logueado-'+course+'","true");localStorage.setItem("'+course+'_user_id","test");const nativeFetch=window.fetch;window.fetch=(url,opts)=>String(url).includes("backend-quynza-pages")?Promise.resolve(new Response(JSON.stringify({error:"offline"}),{status:503,headers:{"Content-Type":"application/json"}})):nativeFetch(url,opts);</script>';
+        const shim = '<script>localStorage.setItem("logueado-'+course+'","true");localStorage.setItem("'+course+'_user_id","test");const nativeFetch=window.fetch;window.fetch=(url,opts)=>String(url).includes("api.quynza.co")?Promise.resolve(new Response(JSON.stringify({error:"offline"}),{status:503,headers:{"Content-Type":"application/json"}})):nativeFetch(url,opts);</script>';
         html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">'+shim);
         data = Buffer.from(html);
         res.setHeader('Content-Type','text/html; charset=utf-8');

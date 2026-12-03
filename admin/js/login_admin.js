@@ -1,16 +1,13 @@
-document.addEventListener("readystatechange", function () {
-    if (document.readyState === "complete") {
-        const logueado = localStorage.getItem("logueado-admin");
-        if (logueado === "true") {
-            // Redirección inmediata si ya está logueado
-            window.location.replace("/admin/dashboard_admin.html");
-        }
-    }
-});
-
 document.addEventListener("DOMContentLoaded", () => {
 
     const form = document.getElementById("login-admin-form");
+    let submitted = false;
+    QuynzaSession.getSession("admin").then(result => {
+        if (submitted) return;
+        if (result.ok) window.location.replace("/admin/dashboard_admin.html");
+        else if (result.type !== "absent" && result.type !== "superseded")
+            document.getElementById("admin-login-error").innerText = QuynzaAPI.errorMessage(result, false);
+    });
 
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -28,26 +25,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const button = form.querySelector('button[type="submit"]');
         if (form.dataset.pending === "true") return;
+        submitted = true;
         form.dataset.pending = "true";
         const wasDisabled = button.disabled;
         button.disabled = true;
         try {
-            const result = await QuynzaAPI.request("/admin/login", {
-                method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username, password })
-            });
-            if (!result.ok) {
-                errorBox.innerText = QuynzaAPI.errorMessage(result, false);
-                return;
-            }
-            const data = result.data;
-            if (data.success !== true || data.admin !== true ||
-                typeof data.username !== "string" || !data.username.trim()) {
-                errorBox.innerText = QuynzaAPI.errorMessage({ type: "unexpected" }, false);
-                return;
-            }
-            localStorage.setItem("logueado-admin", "true");
-            localStorage.setItem("admin-username", data.username);
+            const result = await QuynzaSession.login("admin", { username, password });
+            if (!result.ok) { errorBox.innerText = QuynzaAPI.errorMessage(result, false); return; }
             window.location.replace("/admin/dashboard_admin.html");
         } finally {
             form.dataset.pending = "false";

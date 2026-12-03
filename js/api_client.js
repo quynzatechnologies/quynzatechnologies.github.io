@@ -1,6 +1,6 @@
 (function (window) {
     "use strict";
-    const BASE_URL = "https://backend-quynza-pages.vercel.app/api";
+    const BASE_URL = "https://api.quynza.co/api";
     const DEFAULT_TIMEOUT = 12000;
 
     // Devuelve {ok, status, data} o {ok: false, type, status, data?}.
@@ -20,10 +20,28 @@
             const operation = (async () => {
                 const response = await fetch(BASE_URL + path, {
                     method: options.method || "GET", headers: options.headers,
-                    body: options.body, signal: controller.signal
+                    body: options.body, signal: controller.signal, credentials: options.credentials || "same-origin"
                 });
                 status = response.status;
-                const text = await response.text();
+                const limit = 2 * 1024 * 1024;
+                const length = response.headers && response.headers.get("content-length");
+                if (length && Number(length) > limit) { controller.abort(); return { ok: false, type: "unexpected", status }; }
+                let text;
+                if (response.body && response.body.getReader) {
+                    const reader = response.body.getReader(), decoder = new TextDecoder();
+                    let size = 0, parts = [];
+                    while (true) {
+                        const chunk = await reader.read();
+                        if (chunk.done) break;
+                        size += chunk.value.byteLength;
+                        if (size > limit) { controller.abort(); return { ok: false, type: "unexpected", status }; }
+                        parts.push(decoder.decode(chunk.value, { stream: true }));
+                    }
+                    parts.push(decoder.decode()); text = parts.join("");
+                } else {
+                    text = await response.text();
+                    if (text.length > limit) return { ok: false, type: "unexpected", status };
+                }
                 let data;
                 try { data = JSON.parse(text); }
                 catch { return { ok: false, type: "unexpected", status }; }
@@ -42,12 +60,16 @@
 
     // Solo se muestran mensajes conocidos, nunca texto arbitrario del servidor.
     function errorMessage(result, registration) {
+        if (result.confirmationFailed) return "No se pudo confirmar la sesión. Inténtelo más tarde.";
         if (result.type === "timeout") return registration
             ? "Se agotó el tiempo de espera. No pudo confirmarse el resultado del registro."
             : "Se agotó el tiempo de espera. Inténtelo nuevamente.";
         if (result.type === "network") return registration
             ? "No se pudo conectar con el servicio. No pudo confirmarse el resultado del registro."
             : "No se pudo conectar con el servicio. Compruebe su conexión e inténtelo nuevamente.";
+        if (result.type === "http" && result.status === 401) return "No se pudo iniciar sesión. Compruebe sus datos o inténtelo más tarde.";
+        if (result.status === 403) return "Acceso denegado.";
+        if (result.type === "http" && result.status === 429) return "Demasiados intentos. Inténtelo más tarde.";
         if (result.status >= 500) return "El servicio no está disponible temporalmente. Inténtelo más tarde.";
         if (result.type === "unexpected") return "El servicio devolvió una respuesta inesperada. Inténtelo más tarde.";
         const error = result.data && result.data.error;

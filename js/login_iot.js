@@ -1,61 +1,26 @@
 $(document).ready(function () {
 
-    /* ============================================================
-       AUTO-REDIRECCIÓN SI YA ESTÁ LOGUEADO
-       ============================================================ */
-    document.addEventListener("readystatechange", function() {
-        if (document.readyState === "complete") {
-            const logueado = localStorage.getItem("logueado-iot");
-            if (logueado === "true") {
-                window.location.href = "/products/curso_iot/contenido/";
-            }
-        }
+    let submitted = false;
+    QuynzaSession.getSession("student").then(result => {
+        if (submitted) return;
+        if (result.ok) window.location.href = "/products/curso_iot/contenido/";
+        else if (result.type !== "absent" && result.type !== "superseded") alert(QuynzaAPI.errorMessage(result, false));
     });
-
-
-    /* ============================================================
-       LOGIN DE USUARIO
-       ============================================================ */
     $("#login-form-iot").on("submit", async function (e) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        const username = $("#usuario").val();
-        const password = $("#contraseña").val();
-
+        e.preventDefault(); e.stopImmediatePropagation();
+        const username = $("#usuario").val(), password = $("#contraseña").val();
         const button = this.querySelector('button[type="submit"]');
         if (this.dataset.pending === "true") return false;
-        this.dataset.pending = "true";
-        const wasDisabled = button.disabled;
-        button.disabled = true;
+        submitted = true; this.dataset.pending = "true";
+        const wasDisabled = button.disabled; button.disabled = true;
         try {
-            const result = await QuynzaAPI.request("/login", {
-                method: "POST", headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ username, password })
-            });
-            if (!result.ok) {
-                alert(QuynzaAPI.errorMessage(result, false));
-                return false;
-            }
-            const user = result.data.user;
-            if (!user || (typeof user.id !== "string" && typeof user.id !== "number") ||
-                String(user.id).trim() === "" || typeof user.username !== "string" || !user.username.trim()) {
-                alert(QuynzaAPI.errorMessage({ type: "unexpected" }, false));
-                return false;
-            }
-            localStorage.setItem("iot_user_id", user.id);
-            localStorage.setItem("iot_username", user.username);
-            localStorage.setItem("logueado-iot", "true");
+            const result = await QuynzaSession.login("student", { username, password });
+            if (!result.ok) { alert(QuynzaAPI.errorMessage(result, false)); return false; }
             alert("Inicio de sesión exitoso");
             window.location.href = "/products/curso_iot/contenido/";
-        } finally {
-            this.dataset.pending = "false";
-            button.disabled = wasDisabled;
-        }
-
+        } finally { this.dataset.pending = "false"; button.disabled = wasDisabled; }
         return false;
     });
-
 
     /* ============================================================
        REGISTRO DE NUEVO USUARIO

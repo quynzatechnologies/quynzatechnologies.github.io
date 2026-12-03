@@ -10,8 +10,22 @@ function harness(course, fetchImpl) {
   function form(id) {return forms[id] ||= {dataset:{}, button:{disabled:false}, querySelector() {return this.button;}, addEventListener(_, fn) {handlers[id]=fn;}};}
   const document = {readyState:'loading', addEventListener(name, fn) {if(name==='DOMContentLoaded') fn();}, getElementById(id) {if(id==='login-admin-form') return form(id); if(id==='admin-login-error') return errorBox; return {value:inputs[id]};}};
   function $(selector) {if(selector===document) return {ready(fn){fn();}}; const id=selector.slice(1); return {on(_,fn){handlers[id]=fn; form(id);}, val(){return inputs[id];}};}
-  const context={window:{location}, document, $, localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=String(v)}, alert:v=>alerts.push(v), fetch:fetchImpl, AbortController, setTimeout, clearTimeout, console};
+  let verified=false;
+  const context={window:{location}, document, $, localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=String(v)}, alert:v=>alerts.push(v), fetch:async (url, opts) => {
+    if (url.endsWith('?action=session')) {
+      if (!verified) return response(401, JSON.stringify({error:'Sesion invalida'}));
+      return response(200, JSON.stringify({role:course==='admin'?'admin':'student',user:{id:'42',username:'alice'},expiresAt:'2030-01-01T00:00:00Z'}));
+    }
+    const r=await fetchImpl(url,opts);
+    if (url.endsWith('/login') && opts.method === 'POST' && r.ok) {
+      const text=await r.text(); let data;
+      try { data=JSON.parse(text); } catch { return response(r.status,text); }
+      verified=true; return response(r.status,JSON.stringify(data));
+    }
+    return r;
+  }, AbortController, setTimeout, clearTimeout, console};
   vm.createContext(context); vm.runInContext(source('js/api_client.js'),context); context.QuynzaAPI=context.window.QuynzaAPI;
+  vm.runInContext(source('js/auth_session.js'),context); context.QuynzaSession=context.window.QuynzaSession;
   vm.runInContext(source(course==='admin'?'admin/js/login_admin.js':`js/login_${course}.js`),context);
   const submit = id => handlers[id].call(form(id),{preventDefault(){},stopImmediatePropagation(){}});
   return {context, submit, form, alerts, storage, location, errorBox};
@@ -19,15 +33,15 @@ function harness(course, fetchImpl) {
 (async () => {
  let count=0;
  for (const course of ['iot','logica','micropython']) {
-  const calls=[]; const h=harness(course,async (url,opts)=>{calls.push([url,opts]);return response(200,JSON.stringify(url.endsWith('/login')?{user:{id:42,username:'alice'}}:{message:'Usuario registrado con éxito'}));});
-  await h.submit('login-form-'+course); assert.equal(h.storage[course+'_user_id'],'42'); assert.equal(h.storage[course+'_username'],'alice'); assert.equal(h.storage['logueado-'+course],'true'); assert.equal(h.location.href,`/products/curso_${course}/contenido/`);
+  const calls=[]; const h=harness(course,async (url,opts)=>{calls.push([url,opts]);return response(200,JSON.stringify(url.endsWith('/login')?{message:'Login correcto',user:{id:'42',username:'alice'},expiresAt:'2030-01-01T00:00:00Z'}:{message:'Usuario registrado con éxito'}));});
+  await h.submit('login-form-'+course); assert.equal(h.storage[course+'_user_id'],undefined); assert.equal(h.storage[course+'_username'],undefined); assert.equal(h.storage['logueado-'+course],undefined); assert.equal(h.location.href,`/products/curso_${course}/contenido/`);
   await h.submit('register-form'); assert.match(h.alerts.at(-1),/Usuario registrado con éxito/); assert.equal(calls.length,2);
-  assert.equal(calls[0][0],'https://backend-quynza-pages.vercel.app/api/login'); assert.equal(calls[0][1].method,'POST'); assert.deepEqual(JSON.parse(calls[0][1].body),{username:'alice',password:'secret'});
-  assert.equal(calls[1][0],'https://backend-quynza-pages.vercel.app/api/register'); assert.deepEqual(JSON.parse(calls[1][1].body),{code:'test-code',username:'bob',password:'secret'}); count++;
+  assert.equal(calls[0][0],'https://api.quynza.co/api/login'); assert.equal(calls[0][1].method,'POST'); assert.deepEqual(JSON.parse(calls[0][1].body),{username:'alice',password:'secret'});
+  assert.equal(calls[1][0],'https://api.quynza.co/api/register'); assert.deepEqual(JSON.parse(calls[1][1].body),{code:'test-code',username:'bob',password:'secret'}); count++;
  }
- const admin=harness('admin',async (url,opts)=>{assert.equal(url,'https://backend-quynza-pages.vercel.app/api/admin/login');assert.equal(opts.method,'POST');assert.deepEqual(JSON.parse(opts.body),{username:'alice',password:'secret'});return response(200,JSON.stringify({success:true,admin:true,username:'alice'}));});
- await admin.submit('login-admin-form');assert.equal(admin.storage['logueado-admin'],'true');assert.equal(admin.storage['admin-username'],'alice');assert.equal(admin.location.href,'/admin/dashboard_admin.html');
- for (const [status,body,pattern] of [[401,{error:'Contraseña incorrecta'},/Contraseña incorrecta/],[400,{error:'Código inválido o ya usado'},/validar el código/],[500,{error:'Supabase secret stack'},/temporalmente/],[503,{error:'secret'},/temporalmente/],[200,'<html>secret</html>',/inesperada/],[200,'{bad',/inesperada/],[200,{},/inesperada/]]) {
+ const admin=harness('admin',async (url,opts)=>{assert.equal(url,'https://api.quynza.co/api/admin/login');assert.equal(opts.method,'POST');assert.deepEqual(JSON.parse(opts.body),{username:'alice',password:'secret'});return response(200,JSON.stringify({success:true,admin:true,username:'alice',expiresAt:'2030-01-01T00:00:00Z'}));});
+ await admin.submit('login-admin-form');assert.equal(admin.storage['logueado-admin'],undefined);assert.equal(admin.storage['admin-username'],undefined);assert.equal(admin.location.href,'/admin/dashboard_admin.html');
+ for (const [status,body,pattern] of [[401,{error:'Contraseña incorrecta'},/Compruebe sus datos/],[400,{error:'Código inválido o ya usado'},/validar el código/],[500,{error:'Supabase secret stack'},/temporalmente/],[503,{error:'secret'},/temporalmente/],[200,'<html>secret</html>',/inesperada/],[200,'{bad',/inesperada/],[200,{},/inesperada/]]) {
   const h=harness('iot',async()=>response(status,typeof body==='string'?body:JSON.stringify(body)));await h.submit(status===400?'register-form':'login-form-iot');assert.match(h.alerts[0],pattern);assert.doesNotMatch(h.alerts[0],/secret|Supabase|html|stack/);assert.equal(h.storage['logueado-iot'],undefined);assert.equal(h.form(status===400?'register-form':'login-form-iot').button.disabled,false);
  }
  for (const c of ['iot','logica','micropython','admin']) {

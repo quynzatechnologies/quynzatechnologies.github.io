@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", () => {
 // ==========================
 async function cargarMensajes() {
     const container = document.getElementById("messages-container");
-    container.innerHTML = "Cargando mensajes...";
+    container.textContent = "Cargando mensajes...";
 
     try {
         const res = await fetch("https://backend-quynza-pages.vercel.app/api/admin/messages/list");
@@ -40,7 +40,7 @@ async function cargarMensajes() {
 
     } catch (err) {
         console.error(err);
-        container.innerHTML = "Error al cargar mensajes.";
+        container.textContent = "Error al cargar mensajes.";
     }
 }
 
@@ -55,9 +55,9 @@ function filtrarMensajes() {
 
     let filtrados = mensajesOriginales.filter(msg => {
         let coincideTexto =
-            msg.name.toLowerCase().includes(texto) ||
-            msg.email.toLowerCase().includes(texto) ||
-            msg.message.toLowerCase().includes(texto);
+            (msg.name ?? "").toLowerCase().includes(texto) ||
+            (msg.email ?? "").toLowerCase().includes(texto) ||
+            (msg.message ?? "").toLowerCase().includes(texto);
 
         let coincideMotivo = motivo ? msg.subject === motivo : true;
 
@@ -80,43 +80,56 @@ function renderizarTabla(lista) {
     const container = document.getElementById("messages-container");
 
     if (lista.length === 0) {
-        container.innerHTML = "<p>No se encontraron mensajes con los filtros actuales.</p>";
+        const mensaje = document.createElement("p");
+        mensaje.textContent = "No se encontraron mensajes con los filtros actuales.";
+        container.replaceChildren(mensaje);
         return;
     }
 
-    let html = `
-    <table class="table table-striped table-bordered">
-        <thead>
-            <tr>
-                <th>Fecha</th>
-                <th>Nombre</th>
-                <th>Correo</th>
-                <th>Motivo</th>
-                <th>Mensaje</th>
-                <th>Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-    `;
-
-    lista.forEach(msg => {
-        html += `
-        <tr class="${msg.read ? "" : "unread-row"}">
-            <td>${new Date(msg.created_at).toLocaleString()}</td>
-            <td>${msg.name}</td>
-            <td>${msg.email}</td>
-            <td>${msg.subject}</td>
-            <td class="message-body">${msg.message}</td>
-
-            <td>
-                ${msg.read ? "" : `<button class="btn btn-success btn-sm" onclick="marcarLeido('${msg.id}')">Marcar leído</button>`}
-                <button class="btn btn-danger btn-sm" onclick="eliminarMensaje('${msg.id}')">Eliminar</button>
-            </td>
-        </tr>`;
+    const tabla = document.createElement("table");
+    tabla.className = "table table-striped table-bordered";
+    const encabezado = document.createElement("thead");
+    const filaEncabezado = document.createElement("tr");
+    ["Fecha", "Nombre", "Correo", "Motivo", "Mensaje", "Acciones"].forEach(titulo => {
+        const celda = document.createElement("th");
+        celda.textContent = titulo;
+        filaEncabezado.appendChild(celda);
     });
+    encabezado.appendChild(filaEncabezado);
+    tabla.appendChild(encabezado);
 
-    html += `</tbody></table>`;
-    container.innerHTML = html;
+    const cuerpo = document.createElement("tbody");
+    lista.forEach(msg => {
+        const fila = document.createElement("tr");
+        if (!msg.read) fila.classList.add("unread-row");
+
+        [new Date(msg.created_at).toLocaleString(), msg.name, msg.email, msg.subject, msg.message]
+            .forEach((valor, indice) => {
+                const celda = document.createElement("td");
+                celda.textContent = valor ?? "";
+                if (indice === 4) celda.classList.add("message-body");
+                fila.appendChild(celda);
+            });
+
+        const acciones = document.createElement("td");
+        if (!msg.read) {
+            const botonLeer = document.createElement("button");
+            botonLeer.className = "btn btn-success btn-sm";
+            botonLeer.textContent = "Marcar leído";
+            botonLeer.addEventListener("click", () => marcarLeido(msg.id));
+            acciones.appendChild(botonLeer);
+            acciones.appendChild(document.createTextNode(" "));
+        }
+        const botonEliminar = document.createElement("button");
+        botonEliminar.className = "btn btn-danger btn-sm";
+        botonEliminar.textContent = "Eliminar";
+        botonEliminar.addEventListener("click", () => eliminarMensaje(msg.id));
+        acciones.appendChild(botonEliminar);
+        fila.appendChild(acciones);
+        cuerpo.appendChild(fila);
+    });
+    tabla.appendChild(cuerpo);
+    container.replaceChildren(tabla);
 }
 
 // ==========================

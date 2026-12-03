@@ -13,10 +13,25 @@
     }
     function block(role) {
         path(role);
+        ++versions[role];
+        return blockShared(role);
+    }
+    function blockShared(role) {
+        blockLocal(role);
+        try { window.localStorage.setItem(lockPrefix + role, Date.now() + "-" + Math.random()); return true; }
+        catch (_) { return false; }
+    }
+    // Un logout rechazado conserva la restricción de esta ventana sin alterar
+    // la señal compartida mientras otro contexto mantiene el bloqueo exclusivo.
+    function blockLocal(role) {
         identities[role] = null;
         if (!(window.name || "").includes(marker(role))) window.name = (window.name || "") + marker(role);
-        try { window.localStorage.setItem(lockPrefix + role, "1"); return true; }
-        catch (_) { return false; }
+    }
+    function coordinate(role, mode, operation) {
+        const locks = window.navigator && window.navigator.locks;
+        if (!locks || typeof locks.request !== "function") return Promise.resolve({ ok: false, type: "locks-unavailable" });
+        return locks.request("quynza-session-" + role, { mode, ifAvailable: true },
+            lock => lock ? operation() : { ok: false, type: "busy" });
     }
     function unblock(role) {
         try {
@@ -55,17 +70,24 @@
     }
     async function getSession(role) {
         path(role);
-        const version = ++versions[role]; identities[role] = null;
-        const result = await verify(role, version);
-        if (version !== versions[role]) return { ok: false, type: "superseded" };
-        if (result.ok) identities[role] = { ...result, user: { ...result.user } };
-        return result;
+        return coordinate(role, "shared", async () => {
+            const version = ++versions[role]; identities[role] = null;
+            const result = await verify(role, version);
+            if (version !== versions[role]) return { ok: false, type: "superseded" };
+            if (result.ok) identities[role] = { ...result, user: { ...result.user } };
+            return result;
+        });
     }
     async function login(role, credentials) {
-        const endpoint = path(role), version = ++versions[role]; identities[role] = null;
-        const result = await window.QuynzaAPI.request(endpoint, {
-            method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ username: credentials.username, password: credentials.password })
+        const endpoint = path(role);
+        return coordinate(role, "exclusive", async () => {
+            const version = ++versions[role]; identities[role] = null;
+            let initialBlock;
+            try { initialBlock = window.localStorage.getItem(lockPrefix + role); }
+            catch (_) { return { ok: false, type: "storage" }; }
+            const result = await window.QuynzaAPI.request(endpoint, {
+                method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ username: credentials.username, password: credentials.password })
         });
         if (version !== versions[role]) return { ok: false, type: "superseded" };
         if (!result.ok) return result;
@@ -79,18 +101,26 @@
         if (!confirmed.ok) return { ...confirmed, confirmationFailed: true };
         if (confirmed.user.username !== (role === "student" ? data.user.username : data.username) ||
             (role === "student" && confirmed.user.id !== data.user.id)) return { ok: false, type: "unexpected" };
+        // No retirar una señal compartida establecida durante este login.
+        try {
+            if (window.localStorage.getItem(lockPrefix + role) !== initialBlock) return { ok: false, type: "superseded" };
+        } catch (_) { return { ok: false, type: "storage", confirmationFailed: true }; }
         if (!unblock(role)) return { ok: false, type: "storage", confirmationFailed: true };
         identities[role] = { ...confirmed, user: { ...confirmed.user } };
         return confirmed;
+        });
     }
     async function logout(role) {
-        const endpoint = path(role), version = ++versions[role]; block(role);
-        const result = await window.QuynzaAPI.request(endpoint + "?action=logout", { method: "POST", credentials: "include" });
-        if (version !== versions[role]) return { ok: false, type: "superseded" };
-        if (result.ok && result.data.local === true && (result.data.remoteRevoked === true || result.data.remoteRevoked === null))
-            return { ok: true, remoteRevoked: result.data.remoteRevoked };
-        if (!result.ok) return { ...result, remoteRevoked: false };
-        return { ok: false, type: "unexpected", status: result.status, remoteRevoked: false };
+        const endpoint = path(role), version = ++versions[role]; blockLocal(role);
+        return coordinate(role, "exclusive", async () => {
+            blockShared(role);
+            const result = await window.QuynzaAPI.request(endpoint + "?action=logout", { method: "POST", credentials: "include" });
+            if (version !== versions[role]) return { ok: false, type: "superseded" };
+            if (result.ok && result.data.local === true && (result.data.remoteRevoked === true || result.data.remoteRevoked === null))
+                return { ok: true, remoteRevoked: result.data.remoteRevoked };
+            if (!result.ok) return { ...result, remoteRevoked: false };
+            return { ok: false, type: "unexpected", status: result.status, remoteRevoked: false };
+        });
     }
     function identity(role) {
         path(role);

@@ -24,8 +24,7 @@ almacenamiento se aplica un comportamiento conservador. El aviso de logout incie
 no afirma que se haya revocado la sesión ni eliminado la cookie. El almacenamiento
 compartido ayuda a bloquear otras pestañas, pero si está inaccesible no garantiza
 comunicación entre ellas. Los contadores de versión de JavaScript no controlan el
-orden en que el navegador recibe cabeceras `Set-Cookie`; la coordinación de login
-y logout entre pestañas sigue pendiente de completar y probar.
+orden en que el navegador recibe cabeceras `Set-Cookie`.
 
 Las tablas estadísticas construyen las celdas mediante `textContent`. La protección
 visual no protege criptográficamente los archivos estáticos: la autorización efectiva
@@ -34,3 +33,17 @@ El límite de respuesta de 2 MiB requiere validación posterior con datos reales
 suite INT-03.5A todavía no cubre todos los casos y la intervención no está terminada.
 
 \n
+## INT-03.5A-R1.1: coordinación del servicio de sesiones
+
+`QuynzaSession` usa Web Locks por rol: login y logout solicitan un bloqueo
+exclusivo; las consultas de sesión usan bloqueos compartidos. Si existe una
+operación incompatible, la nueva devuelve `busy` sin iniciar su solicitud. Sin
+Web Locks, devuelve `locks-unavailable` sin iniciar la operación remota. Un logout
+rechazado mantiene la restricción local y no confirma la revocación; la señal
+compartida de `logout()` se establece dentro del bloqueo exclusivo. La función
+`block()` existente también puede establecerla de inmediato.
+
+La coordinación es cooperativa entre contextos del mismo origen y no demuestra
+por sí sola el orden efectivo de las cookies en un navegador real. La integración
+de los bloqueos con las solicitudes de negocio de `auth_guard.js` queda pendiente
+para R1.2; no se garantiza todavía la coordinación completa entre páginas.

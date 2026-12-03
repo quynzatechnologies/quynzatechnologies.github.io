@@ -24,7 +24,7 @@ function harness(course, fetchImpl) {
     }
     return r;
   }, AbortController, setTimeout, clearTimeout, console};
-  context.window.localStorage=context.localStorage; context.URLSearchParams=URLSearchParams;
+  context.window.localStorage=context.localStorage; context.window.navigator={locks:{request:(_n,_o,callback)=>callback({})}}; context.URLSearchParams=URLSearchParams;
   vm.createContext(context); vm.runInContext(source('js/api_client.js'),context); context.QuynzaAPI=context.window.QuynzaAPI;
   vm.runInContext(source('js/auth_session.js'),context); context.QuynzaSession=context.window.QuynzaSession;
   vm.runInContext(source(course==='admin'?'admin/js/login_admin.js':`js/login_${course}.js`),context);

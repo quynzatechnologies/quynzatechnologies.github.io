@@ -3,13 +3,16 @@
    ============================================================ */
 
 document.addEventListener("DOMContentLoaded", async () => {
+    const session = await QuynzaAuthGuard.ready();
+    if (!QuynzaAuthGuard.isAuthorized()) return;
     await cargarEstadisticas();
+    if (!QuynzaAuthGuard.isAuthorized()) return;
 
     // Mostrar nombre de usuario en el dashboard
     const el = document.getElementById("usuario-admin");
     if (!el) return;
 
-    const username = localStorage.getItem("admin-username");
+    const username = session.user.username;
     if (username) {
         el.textContent = "👤 " + username;
     }
@@ -93,6 +96,7 @@ async function cargarEstadisticas() {
             fetchJSON(ENDPOINTS.ultima),
         ]);
 
+        if (!QuynzaAuthGuard.isAuthorized()) return;
         pintarKPIs(globalStats, ultimaStats);
         graficosCompletado(globalStats);
         graficosUsuarios(globalStats);
@@ -113,7 +117,7 @@ async function cargarEstadisticas() {
    ============================================================ */
 
 async function fetchJSON(url) {
-    const result = await QuynzaAPI.request(url);
+    const result = await QuynzaAuthGuard.request(url);
     if (!result.ok || !Array.isArray(result.data.data) || !result.data.data.every(row => row && typeof row === "object" && !Array.isArray(row))) throw new Error("invalid stats");
     const fields = {
         global: ["curso", "usuarios_unicos", "total_registros", "completados"],
@@ -318,17 +322,17 @@ function graficoActividadDia(dataRaw) {
 function tablaRanking(dataRaw) {
     const data = safeArray(dataRaw);
     const tbody = document.querySelector("#tablaRanking tbody");
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
 
     if (data.length === 0) return;
 
     data.forEach(r => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-            <td>${r.user_id}</td>
-            <td>${r.curso}</td>
-            <td>${r.completadas}</td>
-        `;
+        [r.user_id, r.curso, r.completadas].forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+        });
         tbody.appendChild(tr);
     });
 }
@@ -340,18 +344,17 @@ function tablaRanking(dataRaw) {
 function tablaPopulares(dataRaw) {
     const data = safeArray(dataRaw);
     const tbody = document.querySelector("#tablaPopulares tbody");
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
 
     if (data.length === 0) return;
 
     data.forEach(r => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-            <td>${r.curso}</td>
-            <td>${r.leccion_id}</td>
-            <td>${r.total_completados}</td>
-            <td>${r.visitas}</td>
-        `;
+        [r.curso, r.leccion_id, r.total_completados, r.visitas].forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+        });
         tbody.appendChild(tr);
     });
 }
@@ -363,18 +366,17 @@ function tablaPopulares(dataRaw) {
 function tablaAbandonadas(dataRaw) {
     const data = safeArray(dataRaw);
     const tbody = document.querySelector("#tablaAbandonadas tbody");
-    tbody.innerHTML = "";
+    tbody.replaceChildren();
 
     if (data.length === 0) return;
 
     data.forEach(r => {
         const tr = document.createElement("tr");
-        tr.innerHTML = `
-            <td>${r.curso}</td>
-            <td>${r.leccion_id}</td>
-            <td>${r.abandonos}</td>
-            <td>${r.total}</td>
-        `;
+        [r.curso, r.leccion_id, r.abandonos, r.total].forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+        });
         tbody.appendChild(tr);
     });
 }

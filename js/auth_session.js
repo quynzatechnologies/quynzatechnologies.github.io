@@ -3,6 +3,29 @@
     const paths = Object.freeze({ student: "/login", admin: "/admin/login" });
     const versions = { student: 0, admin: 0 };
     const identities = { student: null, admin: null };
+    const lockPrefix = "quynza-logout-blocked-";
+    function marker(role) { return "[quynza-logout-blocked-" + role + "]"; }
+    function isBlocked(role) {
+        path(role);
+        if ((window.name || "").includes(marker(role))) return true;
+        try { return window.localStorage.getItem(lockPrefix + role) !== null; }
+        catch (_) { return true; }
+    }
+    function block(role) {
+        path(role);
+        identities[role] = null;
+        if (!(window.name || "").includes(marker(role))) window.name = (window.name || "") + marker(role);
+        try { window.localStorage.setItem(lockPrefix + role, "1"); return true; }
+        catch (_) { return false; }
+    }
+    function unblock(role) {
+        try {
+            window.localStorage.removeItem(lockPrefix + role);
+            if (window.localStorage.getItem(lockPrefix + role) !== null) return false;
+            window.name = (window.name || "").replace(marker(role), "");
+            return true;
+        } catch (_) { return false; }
+    }
     function path(role) {
         if (!Object.prototype.hasOwnProperty.call(paths, role)) throw new TypeError("Rol inválido");
         return paths[role];
@@ -56,11 +79,12 @@
         if (!confirmed.ok) return { ...confirmed, confirmationFailed: true };
         if (confirmed.user.username !== (role === "student" ? data.user.username : data.username) ||
             (role === "student" && confirmed.user.id !== data.user.id)) return { ok: false, type: "unexpected" };
+        if (!unblock(role)) return { ok: false, type: "storage", confirmationFailed: true };
         identities[role] = { ...confirmed, user: { ...confirmed.user } };
         return confirmed;
     }
     async function logout(role) {
-        const endpoint = path(role), version = ++versions[role]; identities[role] = null;
+        const endpoint = path(role), version = ++versions[role]; block(role);
         const result = await window.QuynzaAPI.request(endpoint + "?action=logout", { method: "POST", credentials: "include" });
         if (version !== versions[role]) return { ok: false, type: "superseded" };
         if (result.ok && result.data.local === true && (result.data.remoteRevoked === true || result.data.remoteRevoked === null))
@@ -73,5 +97,10 @@
         const value = identities[role];
         return value ? { role: value.role, user: { ...value.user }, expiresAt: value.expiresAt } : null;
     }
-    window.QuynzaSession = { login, getSession, logout, identity };
+    function invalidate(role) {
+        path(role);
+        ++versions[role];
+        identities[role] = null;
+    }
+    window.QuynzaSession = { login, getSession, logout, identity, isBlocked, block, invalidate };
 })(window);

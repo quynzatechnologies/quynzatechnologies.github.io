@@ -11,7 +11,7 @@ function harness(course, fetchImpl) {
   const document = {readyState:'loading', addEventListener(name, fn) {if(name==='DOMContentLoaded') fn();}, getElementById(id) {if(id==='login-admin-form') return form(id); if(id==='admin-login-error') return errorBox; return {value:inputs[id]};}};
   function $(selector) {if(selector===document) return {ready(fn){fn();}}; const id=selector.slice(1); return {on(_,fn){handlers[id]=fn; form(id);}, val(){return inputs[id];}};}
   let verified=false;
-  const context={window:{location}, document, $, localStorage:{getItem:k=>storage[k],setItem:(k,v)=>storage[k]=String(v)}, alert:v=>alerts.push(v), fetch:async (url, opts) => {
+  const context={window:{location}, document, $, localStorage:{getItem:k=>storage[k] ?? null,setItem:(k,v)=>storage[k]=String(v),removeItem:k=>delete storage[k]}, alert:v=>alerts.push(v), fetch:async (url, opts) => {
     if (url.endsWith('?action=session')) {
       if (!verified) return response(401, JSON.stringify({error:'Sesion invalida'}));
       return response(200, JSON.stringify({role:course==='admin'?'admin':'student',user:{id:'42',username:'alice'},expiresAt:'2030-01-01T00:00:00Z'}));
@@ -24,6 +24,7 @@ function harness(course, fetchImpl) {
     }
     return r;
   }, AbortController, setTimeout, clearTimeout, console};
+  context.window.localStorage=context.localStorage; context.URLSearchParams=URLSearchParams;
   vm.createContext(context); vm.runInContext(source('js/api_client.js'),context); context.QuynzaAPI=context.window.QuynzaAPI;
   vm.runInContext(source('js/auth_session.js'),context); context.QuynzaSession=context.window.QuynzaSession;
   vm.runInContext(source(course==='admin'?'admin/js/login_admin.js':`js/login_${course}.js`),context);

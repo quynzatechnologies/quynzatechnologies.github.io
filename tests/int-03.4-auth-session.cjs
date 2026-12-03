@@ -2,7 +2,7 @@
 const read=p=>fs.readFileSync(p,'utf8'), exp='2030-01-01T00:00:00Z', user={id:'90071992547409931234',username:'alice'};
 const good=(role='student')=>({ok:true,status:200,data:{role,user,expiresAt:exp}});
 const login=(role='student')=>({ok:true,status:200,data:role==='student'?{message:'Login correcto',user,expiresAt:exp}:{success:true,admin:true,username:'alice',expiresAt:exp}});
-function env(fn){const calls=[];const window={QuynzaAPI:{request:async(p,o)=>{calls.push([p,o]);return fn(p,o,calls.length);}}};vm.runInNewContext(read('js/auth_session.js'),{window,Date,Number,Object,TypeError,JSON});return {session:window.QuynzaSession,calls};}
+function env(fn){const calls=[];const store={};const window={localStorage:{getItem:k=>store[k] ?? null,setItem:(k,v)=>store[k]=v,removeItem:k=>delete store[k]},QuynzaAPI:{request:async(p,o)=>{calls.push([p,o]);return fn(p,o,calls.length);}}};vm.runInNewContext(read('js/auth_session.js'),{window,Date,Number,Object,TypeError,JSON});return {session:window.QuynzaSession,calls};}
 function api(fetch){const window={};vm.runInNewContext(read('js/api_client.js'),{window,fetch,AbortController,setTimeout,clearTimeout,Promise,JSON,Number,TextDecoder});return window.QuynzaAPI;}
 
 function formEnv(course, initial, loginResult) {
@@ -10,7 +10,7 @@ function formEnv(course, initial, loginResult) {
  const form=id=>forms[id]||(forms[id]={dataset:{},button:{disabled:false},querySelector(){return this.button},addEventListener(_,f){handlers[id]=f}});
  const document={addEventListener(name,f){if(name==='DOMContentLoaded')f()},getElementById(id){if(id==='login-admin-form')return form(id);if(id==='admin-login-error')return error;return {value:inputs[id]}}};
  const $=selector=>selector===document?{ready:f=>f()}:{on:(_,f)=>{handlers[selector.slice(1)]=f;form(selector.slice(1))},val:()=>inputs[selector.slice(1)]};
- const context={window:{location},document,$,alert:x=>alerts.push(x),localStorage:{getItem:k=>store[k],setItem:(k,v)=>{store[k]=v}},QuynzaSession:{getSession:()=>initial,login:(role,credentials)=>{calls.push([role,credentials]);return loginResult()}},QuynzaAPI:{errorMessage:()=> 'error controlado',request:async(p,o)=>{calls.push([p,o]);return {ok:true,data:{message:'Usuario registrado con \u00e9xito'}}}}};
+ const context={window:{location},document,$,URLSearchParams,alert:x=>alerts.push(x),localStorage:{getItem:k=>store[k],setItem:(k,v)=>{store[k]=v}},QuynzaSession:{isBlocked:()=>false,getSession:()=>initial,login:(role,credentials)=>{calls.push([role,credentials]);return loginResult()}},QuynzaAPI:{errorMessage:()=> 'error controlado',request:async(p,o)=>{calls.push([p,o]);return {ok:true,data:{message:'Usuario registrado con \u00e9xito'}}}}};
  vm.runInNewContext(read(course==='admin'?'admin/js/login_admin.js':'js/login_'+course+'.js'),context);
  return {form,location,alerts,store,calls,error,submit:id=>handlers[id].call(form(id),{preventDefault(){},stopImmediatePropagation(){}})};
 }
@@ -33,7 +33,7 @@ await t('P15',async()=>{let e=env(async()=>good());assert.equal((await e.session
 await t('P16',async()=>{let e=env(async()=>({ok:false,type:'http',status:401}));assert.equal((await e.session.getSession('student')).type,'absent');e=env(async()=>({ok:false,type:'http',status:503}));assert.equal((await e.session.getSession('student')).status,503)});
 await t('P17',async()=>{for(const type of ['timeout','network']){let e=env(async()=>({ok:false,type,status:null}));assert.equal((await e.session.getSession('student')).type,type)}});
 await t('P18',async()=>{let e=env(async(p)=>good(p.startsWith('/admin')?'admin':'student'));await e.session.getSession('student');await e.session.getSession('admin');assert.equal(e.session.identity('student').role,'student');assert.equal(e.session.identity('admin').role,'admin')});
-await t('P19',async()=>{let e=env(async(p)=>p.includes('?')?good():login());await e.session.login('student',{username:'alice',password:'secret'});assert.doesNotMatch(JSON.stringify(e.session.identity('student')),/secret|token/);assert.doesNotMatch(read('js/auth_session.js'),/localStorage|document\.cookie/)});
+await t('P19',async()=>{let e=env(async(p)=>p.includes('?')?good():login());await e.session.login('student',{username:'alice',password:'secret'});assert.doesNotMatch(JSON.stringify(e.session.identity('student')),/secret|token/);assert.doesNotMatch(read('js/auth_session.js'),/document\.cookie/)});
 await t('P20',async()=>{let n=0,e=env(async()=>++n===1?good():{ok:false,type:'network'});await e.session.getSession('student');await e.session.getSession('student');assert.equal(e.session.identity('student'),null)});
 await t('P21',async()=>{let resolve,n=0,e=env(()=>++n===1?new Promise(r=>resolve=r):Promise.resolve(good()));let old=e.session.getSession('student');await e.session.getSession('student');resolve(good('admin'));assert.equal((await old).type,'superseded');assert.equal(e.session.identity('student').role,'student')});
 await t('P22',async()=>{let e=env(async()=>({ok:true,data:{local:true,remoteRevoked:true}}));await e.session.logout('admin');assert.equal(e.calls[0][0],'/admin/login?action=logout');assert.equal(e.calls[0][1].method,'POST');assert.equal(e.calls[0][1].credentials,'include')});
@@ -41,7 +41,7 @@ for(const [n,value] of [['P23',true],['P24',null]])await t(n,async()=>{let e=env
 await t('P25',async()=>{let e=env(async()=>({ok:false,type:'http',status:503,data:{local:true,remoteRevoked:false}}));assert.equal((await e.session.logout('student')).ok,false)});
 await t('P26',async()=>{let e=env(async()=>({ok:false,type:'timeout',status:null}));let r=await e.session.logout('student');assert.equal(r.type,'timeout');assert.equal(r.ok,false);assert.equal(r.local,undefined)});
 await t('P27',async()=>{let e=env(async(p)=>p.includes('logout')?{ok:true,data:{local:true,remoteRevoked:true}}:good(p.startsWith('/admin')?'admin':'student'));await e.session.getSession('admin');await e.session.logout('student');assert.equal(e.session.identity('admin').role,'admin')});
-await t('P28',()=>assert.doesNotMatch(read('js/auth_session.js'),/localStorage|removeItem/));
+await t('P28',()=>assert.doesNotMatch(read('js/auth_session.js'),/localStorage\.clear/));
 
 await t('P29',async()=>{for(const c of ['iot','logica','micropython']){let e=formEnv(c,Promise.resolve({ok:false,type:'absent'}),async()=>({ok:true}));await e.submit('login-form-'+c);assert.equal(e.location.href,'/products/curso_'+c+'/contenido/');assert.equal(e.calls[0][0],'student')}});
 await t('P30',async()=>{let e=formEnv('admin',Promise.resolve({ok:false,type:'absent'}),async()=>({ok:true}));await e.submit('login-admin-form');assert.equal(e.location.href,'/admin/dashboard_admin.html');assert.equal(e.calls[0][0],'admin')});

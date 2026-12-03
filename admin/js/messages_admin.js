@@ -2,13 +2,11 @@ let mensajesOriginales = [];
 let mensajesCargados = false, revisionMensajes = 0;
 const mensajesPendientes = new Set(), mensajesInciertos = new Set();   // Lista original desde backend
 
-document.addEventListener("DOMContentLoaded", () => {
-    if (localStorage.getItem("logueado-admin") !== "true") {
-        window.location.href = "/admin/login_admin.html";
-        return;
-    }
+document.addEventListener("DOMContentLoaded", async () => {
+    const session = await QuynzaAuthGuard.ready();
+    if (!QuynzaAuthGuard.isAuthorized()) return;
 
-    cargarMensajes();
+cargarMensajes();
 
     // Filtros dinámicos
     document.getElementById("search-input").addEventListener("input", filtrarMensajes);
@@ -20,7 +18,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const el = document.getElementById("usuario-admin");
     if (!el) return;
 
-    const username = localStorage.getItem("admin-username");
+    const username = session.user.username;
     if (username) {
         el.textContent = "👤 " + username;
     }
@@ -40,7 +38,8 @@ async function cargarMensajes() {
     const revision = ++revisionMensajes;
     const status = document.getElementById("messages-status");
     status.textContent = "Cargando mensajes...";
-    const result = await QuynzaAPI.request("/admin/messages/list", { responseType: "array" });
+    const result = await QuynzaAuthGuard.request("/admin/messages/list", { responseType: "array" });
+    if (!QuynzaAuthGuard.isAuthorized()) return;
     if (revision !== revisionMensajes) return;
     if (!result.ok || !result.data.every(m => m && typeof m === "object" && !Array.isArray(m) && m.id != null && [m.name, m.email, m.message, m.subject].every(v => v == null || typeof v === "string"))) {
         status.textContent = errorMensajes(result.ok ? {type:"unexpected"} : result) + (mensajesCargados ? " Se muestran los datos anteriores." : "");
@@ -152,9 +151,10 @@ async function operarMensaje(id, accion) {
     mensajesPendientes.add(id);
     ++revisionMensajes;
     filtrarMensajes();
-    const result = await QuynzaAPI.request("/admin/messages/" + accion, {
+    const result = await QuynzaAuthGuard.request("/admin/messages/" + accion, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id })
     });
+    if (!QuynzaAuthGuard.isAuthorized()) return;
     ++revisionMensajes;
     mensajesPendientes.delete(id);
     if (!result.ok || result.data.success !== true) {

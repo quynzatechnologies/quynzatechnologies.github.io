@@ -7,3 +7,30 @@ El login solo se confirma después de consultar la sesión y comparar la identid
 Este estado no es desplegable. INT-03.5 debe integrar guards, botones de logout, loaders, administración y acceso protegido con cookies. Los guards y el progreso todavía dependen de localStorage, de modo que la navegación completa posterior al login no está integrada. INT-04 debe separar y migrar de forma segura el progreso local por estudiante antes de activar la plataforma. La configuración de dominio, CORS, cookies y migraciones sigue pendiente; no se han verificado cookies en un navegador real.
 
 Las expectativas de INT-02.1 se adaptaron a la nueva URL, al login seguido de consulta y a la ausencia de flags persistentes; se conservan las pruebas de errores, registro, concurrencia y timeouts. El interceptor opcional de INT-02.2 ahora reconoce la nueva URL.
+# INT-03.5A: trabajo en curso
+
+El guard visual `QuynzaAuthGuard` ofrece `ready()`, `check()`, `request(path, options)`,
+`block()`, `identity()` e `isAuthorized()`. Las páginas administrativas empiezan con
+`#all` oculto y muestran un estado externo de comprobación. La verificación fallida
+por indisponibilidad ofrece un reintento; un 401 bloquea y redirige al login y un
+403 muestra acceso denegado. Un 503 o error de red no se considera expiración.
+Las solicitudes administrativas usan el cliente común con credenciales; las
+solicitudes públicas conservan su configuración anterior.
+
+El logout establece una señal negativa por rol antes de solicitar la revocación.
+La señal solo se retira tras un login explícito confirmado; se emplean almacenamiento
+local y una marca en la ventana, sin credenciales ni identidad. Ante un fallo de
+almacenamiento se aplica un comportamiento conservador. El aviso de logout incierto
+no afirma que se haya revocado la sesión ni eliminado la cookie. El almacenamiento
+compartido ayuda a bloquear otras pestañas, pero si está inaccesible no garantiza
+comunicación entre ellas. Los contadores de versión de JavaScript no controlan el
+orden en que el navegador recibe cabeceras `Set-Cookie`; la coordinación de login
+y logout entre pestañas sigue pendiente de completar y probar.
+
+Las tablas estadísticas construyen las celdas mediante `textContent`. La protección
+visual no protege criptográficamente los archivos estáticos: la autorización efectiva
+corresponde al backend. INT-03.5B sigue pendiente para los loaders y logout académicos.
+El límite de respuesta de 2 MiB requiere validación posterior con datos reales. La
+suite INT-03.5A todavía no cubre todos los casos y la intervención no está terminada.
+
+\n

@@ -3,8 +3,8 @@ $(document).ready(function () {
     let submitted = false;
     QuynzaSession.getSession("student").then(result => {
         if (submitted) return;
-        if (result.ok) window.location.href = "/products/curso_iot/contenido/";
-        else if (result.type !== "absent" && result.type !== "superseded") alert(QuynzaAPI.errorMessage(result, false));
+        if (result.ok && !QuynzaSession.isBlocked("student")) window.location.href = "/products/curso_iot/contenido/";
+        else if (!result.ok && result.type !== "absent" && result.type !== "superseded") alert(QuynzaAPI.errorMessage(result, false));
     });
     $("#login-form-iot").on("submit", async function (e) {
         e.preventDefault(); e.stopImmediatePropagation();

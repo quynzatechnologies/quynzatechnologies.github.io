@@ -1,23 +1,12 @@
-// Ejecutar lo más pronto posible
-document.addEventListener("DOMContentLoaded", function () {
-
-    // Verificar si el usuario ha iniciado sesión como ADMIN
-    const isAdmin = localStorage.getItem("logueado-admin");
-
-    if (isAdmin !== "true") {
-        alert("Debes iniciar sesión como administrador para acceder a esta página.");
-        window.location.href = "/admin/login_admin.html";
-    } else {
-        // Usuario autenticado → mostrar contenido
-        document.body.classList.remove("protegido");
-    }
-});
-
-// Función para cerrar sesión de administrador
-function cerrarSesionAdmin() {
-    localStorage.removeItem("logueado-admin");
-    localStorage.removeItem("admin-username");
-
-    alert("Sesión de administrador finalizada.");
-    window.location.href = "/admin/login_admin.html";
+let logoutAdminPending = false;
+async function cerrarSesionAdmin() {
+    if (logoutAdminPending) return;
+    logoutAdminPending = true;
+    QuynzaSession.block("admin");
+    QuynzaAuthGuard.block("Cerrando sesión…");
+    let result;
+    try { result = await QuynzaSession.logout("admin"); }
+    catch (_) { result = { ok: false }; }
+    const notice = result.ok && result.remoteRevoked !== false ? "confirmed" : "uncertain";
+    window.location.replace("/admin/login_admin.html?logout=" + notice);
 }

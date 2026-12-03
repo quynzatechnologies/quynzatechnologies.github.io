@@ -55,10 +55,21 @@
             margin-bottom: 3px;
         }
     </style>
+    <script src="/js/api_client.js" defer></script>
+    <script src="/js/auth_session.js" defer></script>
+    <script src="/js/auth_guard.js" defer></script>
+    <script src="/admin/js/logout_admin.js" defer></script>
+    <script src="/admin/js/courses_admin.js" defer></script>
+    <style>#all[hidden], #auth-guard-status[hidden] { display: none !important; }</style>
 </head>
 
 <body>
-<div id="all">
+<section id="auth-guard-status" role="status" style="padding: 2em">
+    <p id="auth-guard-message">Comprobando la sesión...</p>
+    <button id="auth-guard-retry" type="button" hidden>Volver a comprobar</button>
+    <a href="/admin/login_admin.html">Regresar al login</a>
+</section>
+<div id="all" hidden>
 
     <!-- Headers comunes -->
     <header id="header-comm-container"></header>
@@ -162,10 +173,6 @@
     <div class="copyright" id="footer-copyright-container"></div>
 
 </div>
-
-<script src="/admin/js/logout_admin.js"></script>
-<script src="/js/api_client.js"></script>
-    <script src="/admin/js/courses_admin.js"></script>
 
 </body>
 </html>

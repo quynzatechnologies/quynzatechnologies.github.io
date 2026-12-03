@@ -9,14 +9,12 @@ let currentCourseId = null;
 let currentJsonOriginal = null;
 let selectionRevision = 0, courseReady = false, writingCourse = false, requestedCourseId = null;
 
-document.addEventListener("DOMContentLoaded", () => {
+document.addEventListener("DOMContentLoaded", async () => {
     // Verificar sesión admin
-    if (localStorage.getItem("logueado-admin") !== "true") {
-        window.location.href = "/admin/login_admin.html";
-        return;
-    }
+    const session = await QuynzaAuthGuard.ready();
+    if (!QuynzaAuthGuard.isAuthorized()) return;
 
-    // Detectar curso desde el hash de la URL
+// Detectar curso desde el hash de la URL
     const hash = window.location.hash.replace("#", "").trim();
 
     if (hash === "logica" || hash === "iot" || hash === "micropython") {
@@ -54,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const el = document.getElementById("usuario-admin");
     if (!el) return;
 
-    const username = localStorage.getItem("admin-username");
+    const username = session.user.username;
     if (username) {
         el.textContent = "👤 " + username;
     }
@@ -79,7 +77,8 @@ function habilitarCurso(ready) {
 }
 async function cargarCursos() {
  const status = document.getElementById("courses-status"); status.textContent = "Cargando cursos...";
- const result = await QuynzaAPI.request(COURSES_ENDPOINT + "?action=list");
+ const result = await QuynzaAuthGuard.request(COURSES_ENDPOINT + "?action=list");
+    if (!QuynzaAuthGuard.isAuthorized()) return;
  if (!result.ok || !Array.isArray(result.data.data) || !result.data.data.every(row => row && typeof row === "object" && typeof row.course_id === "string")) {
   status.textContent = courseError(result.ok ? {type:"unexpected"} : result) + " Se conserva la lista anterior, si existe."; return;
  }
@@ -111,7 +110,8 @@ function inferCourseTitle(json, fallbackId) {
 async function seleccionarCurso(courseId) {
  const revision = ++selectionRevision; requestedCourseId = courseId; habilitarCurso(false);
  const status = document.getElementById("courses-status"); status.textContent = "Consultando curso...";
- const result = await QuynzaAPI.request(COURSES_ENDPOINT + "?action=get&course_id=" + encodeURIComponent(courseId));
+ const result = await QuynzaAuthGuard.request(COURSES_ENDPOINT + "?action=get&course_id=" + encodeURIComponent(courseId));
+    if (!QuynzaAuthGuard.isAuthorized()) return;
  if (revision !== selectionRevision) return;
  const data = result.ok && result.data.data;
  if (!result.ok || !data || typeof data !== "object" || Array.isArray(data) || data.course_id !== courseId || !data.json_data || typeof data.json_data !== "object" || Array.isArray(data.json_data)) {
@@ -413,7 +413,8 @@ function mostrarResultadosValidacion({ errors, warnings, summary }) {
 async function escribirCurso(path, body, json, courseId, revision) {
  if (writingCourse || !courseReady || revision !== selectionRevision) return;
  writingCourse = true; habilitarCurso(false);
- const result = await QuynzaAPI.request(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+ const result = await QuynzaAuthGuard.request(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    if (!QuynzaAuthGuard.isAuthorized()) return;
  writingCourse = false;
  if (revision !== selectionRevision && requestedCourseId === courseId) { ++selectionRevision; habilitarCurso(false); document.getElementById("courses-status").textContent = "El curso puede haber cambiado. Vuelva a seleccionarlo."; }
  const valid = result.ok && Array.isArray(result.data.data) && result.data.data.some(row => row && row.course_id === courseId) && typeof result.data.message === "string";
@@ -431,7 +432,7 @@ async function guardarCambiosJson() {
  let parsed; try { parsed = JSON.parse(document.getElementById("json-editor").value); } catch (e) { alert("El JSON no es válido: " + e.message); return; }
  const courseId = currentCourseId, revision = selectionRevision;
  if (!confirm("¿Guardar cambios en Supabase para el curso " + courseId + "?")) return;
- await escribirCurso(COURSES_ENDPOINT, {action:"save", course_id:courseId, json_data:parsed, updated_by:localStorage.getItem("admin-username") || null}, parsed, courseId, revision);
+ await escribirCurso(COURSES_ENDPOINT, {action:"save", course_id:courseId, json_data:parsed}, parsed, courseId, revision);
 }
 
 function revertirCambiosJson() {
@@ -458,6 +459,6 @@ async function handleFileUpload(evt) {
  try { json = JSON.parse(await file.text()); } catch (_) { alert("El archivo JSON no es válido."); return; }
  if (revision !== selectionRevision || !courseReady || writingCourse) return;
  if (!confirm("¿Cargar archivo JSON para el curso '" + courseId + "'? Esto reemplazará la versión actual.")) return;
- await escribirCurso("/admin/courses_upload", {course_id:courseId, json_data:json, updated_by:localStorage.getItem("admin-user") || null}, json, courseId, revision);
+ await escribirCurso("/admin/courses_upload", {course_id:courseId, json_data:json}, json, courseId, revision);
  evt.target.value = "";
 }

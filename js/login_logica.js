@@ -23,45 +23,34 @@ $(document).ready(function () {
         const username = $("#usuario").val();
         const password = $("#contraseña").val();
 
+        const button = this.querySelector('button[type="submit"]');
+        if (this.dataset.pending === "true") return false;
+        this.dataset.pending = "true";
+        const wasDisabled = button.disabled;
+        button.disabled = true;
         try {
-            const res = await fetch("https://backend-quynza-pages.vercel.app/api/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+            const result = await QuynzaAPI.request("/login", {
+                method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username, password })
             });
-
-            // Intentar parsear JSON de la respuesta
-            const text = await res.text();
-            let data;
-            try {
-                data = JSON.parse(text);
-            } catch {
-                data = { error: text };
+            if (!result.ok) {
+                alert(QuynzaAPI.errorMessage(result, false));
+                return false;
             }
-
-            if (res.ok) {
-
-                // --------------------------------------------------------
-                // Guardar información del usuario SOLO para Curso Lógica
-                // --------------------------------------------------------
-                localStorage.setItem("logica_user_id", data.user.id);
-                localStorage.setItem("logica_username", data.user.username);
-
-                // Marcador de sesión por curso
-                localStorage.setItem("logueado-logica", "true");
-
-                alert("Inicio de sesión exitoso");
-
-                // Redirigir al contenido del curso
-                window.location.href = "/products/curso_logica/contenido/";
+            const user = result.data.user;
+            if (!user || (typeof user.id !== "string" && typeof user.id !== "number") ||
+                String(user.id).trim() === "" || typeof user.username !== "string" || !user.username.trim()) {
+                alert(QuynzaAPI.errorMessage({ type: "unexpected" }, false));
+                return false;
             }
-            else {
-                alert(data.error || "Error en inicio de sesión");
-            }
-
-        } catch (err) {
-            console.error("Error en fetch:", err);
-            alert("Error de red al iniciar sesión");
+            localStorage.setItem("logica_user_id", user.id);
+            localStorage.setItem("logica_username", user.username);
+            localStorage.setItem("logueado-logica", "true");
+            alert("Inicio de sesión exitoso");
+            window.location.href = "/products/curso_logica/contenido/";
+        } finally {
+            this.dataset.pending = "false";
+            button.disabled = wasDisabled;
         }
 
         return false;
@@ -79,30 +68,26 @@ $(document).ready(function () {
         const username = $("#new-usuario").val();
         const password = $("#new-contraseña").val();
 
+        const button = this.querySelector('button[type="submit"]');
+        if (this.dataset.pending === "true") return false;
+        this.dataset.pending = "true";
+        const wasDisabled = button.disabled;
+        button.disabled = true;
         try {
-            const res = await fetch("https://backend-quynza-pages.vercel.app/api/register", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+            const result = await QuynzaAPI.request("/register", {
+                method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ code, username, password })
             });
-
-            const text = await res.text();
-            let data;
-            try {
-                data = JSON.parse(text);
-            } catch {
-                data = { error: text };
-            }
-
-            if (res.ok) {
-                alert("✅ " + (data.message || "Usuario registrado con éxito"));
+            if (!result.ok) {
+                alert("❌ " + QuynzaAPI.errorMessage(result, true));
+            } else if (result.data.message !== "Usuario registrado con éxito") {
+                alert(QuynzaAPI.errorMessage({ type: "unexpected" }, true));
             } else {
-                alert("❌ " + (data.error || "Error al registrar usuario"));
+                alert("✅ Usuario registrado con éxito");
             }
-        }
-        catch (err) {
-            console.error("Error en fetch:", err);
-            alert("Error de red al registrar usuario");
+        } finally {
+            this.dataset.pending = "false";
+            button.disabled = wasDisabled;
         }
 
         return false;

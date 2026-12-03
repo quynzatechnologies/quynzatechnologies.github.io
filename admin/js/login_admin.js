@@ -26,37 +26,33 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
+        const button = form.querySelector('button[type="submit"]');
+        if (form.dataset.pending === "true") return;
+        form.dataset.pending = "true";
+        const wasDisabled = button.disabled;
+        button.disabled = true;
         try {
-            const res = await fetch("https://backend-quynza-pages.vercel.app/api/admin/login", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+            const result = await QuynzaAPI.request("/admin/login", {
+                method: "POST", headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ username, password })
             });
-
-            // Intentar parseo robusto
-            const text = await res.text();
-            let data;
-            try {
-                data = JSON.parse(text);
-            } catch {
-                data = { error: text };
-            }
-
-            if (!res.ok) {
-                errorBox.innerText = data.error || "Error al iniciar sesión";
+            if (!result.ok) {
+                errorBox.innerText = QuynzaAPI.errorMessage(result, false);
                 return;
             }
-
-            // Guardar sesión admin (persistente)
+            const data = result.data;
+            if (data.success !== true || data.admin !== true ||
+                typeof data.username !== "string" || !data.username.trim()) {
+                errorBox.innerText = QuynzaAPI.errorMessage({ type: "unexpected" }, false);
+                return;
+            }
             localStorage.setItem("logueado-admin", "true");
             localStorage.setItem("admin-username", data.username);
-
-            // Redirección definitiva (evita botón atrás)
             window.location.replace("/admin/dashboard_admin.html");
-
-        } catch (err) {
-            console.error("Error de red:", err);
-            errorBox.innerText = "Error de red al intentar iniciar sesión";
+        } finally {
+            form.dataset.pending = "false";
+            button.disabled = wasDisabled;
         }
+
     });
 });

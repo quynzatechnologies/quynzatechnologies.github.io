@@ -96,8 +96,9 @@
         if (version !== versions[role]) return { ok: false, type: "superseded" };
         if (!result.ok) return classify(result);
         const data = result.data;
-        if (data.role !== role || !validUser(data.user) || !validDate(data.expiresAt)) return { ok: false, type: "unexpected", status: result.status };
-        return { ok: true, role, user: { id: data.user.id, username: data.user.username }, expiresAt: data.expiresAt };
+        if (data.role !== role || !validUser(data.user) || !validDate(data.expiresAt) || (role === "student" && (!Array.isArray(data.courseIds) || !data.courseIds.every(id => typeof id === "string" && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(id)) || new Set(data.courseIds).size !== data.courseIds.length))) return { ok: false, type: "unexpected", status: result.status };
+        if (role === "student" && Date.parse(data.expiresAt) <= Date.now()) return { ok: false, type: "absent", status: result.status };
+        return { ok: true, role, user: { id: data.user.id, username: data.user.username }, expiresAt: data.expiresAt, ...(role === "student" ? { courseIds: [...data.courseIds] } : {}) };
     }
     async function getSession(role) {
         path(role);
@@ -111,7 +112,7 @@
             if (before.value !== after.value) return { ok: false, type: "superseded" };
             if (result.ok) result.generation = before.value;
             if (version !== versions[role]) return { ok: false, type: "superseded" };
-            if (result.ok) identities[role] = { ...result, user: { ...result.user } };
+            if (result.ok) identities[role] = { ...result, user: { ...result.user }, ...(role === "student" ? { courseIds: [...result.courseIds] } : {}) };
             return result;
         });
     }
@@ -147,7 +148,7 @@
             if (window.localStorage.getItem(lockPrefix + role) !== initialBlock) return { ok: false, type: "superseded" };
         } catch (_) { return { ok: false, type: "storage", confirmationFailed: true }; }
         if (!unblock(role)) return { ok: false, type: "storage", confirmationFailed: true };
-        identities[role] = { ...confirmed, user: { ...confirmed.user } };
+        identities[role] = { ...confirmed, user: { ...confirmed.user }, ...(role === "student" ? { courseIds: [...confirmed.courseIds] } : {}) };
         return confirmed;
         });
     }
@@ -166,7 +167,7 @@
     function identity(role) {
         path(role);
         const value = identities[role];
-        return value ? { role: value.role, user: { ...value.user }, expiresAt: value.expiresAt } : null;
+        return value ? { role: value.role, user: { ...value.user }, expiresAt: value.expiresAt, ...(role === "student" ? { courseIds: [...value.courseIds] } : {}) } : null;
     }
     function invalidate(role) {
         path(role);

@@ -2,6 +2,8 @@
     "use strict";
     const role = document.documentElement.dataset.authRole || "admin";
     const login = document.documentElement.dataset.authLogin || "/admin/login_admin.html";
+    const course = document.documentElement.dataset.authCourse;
+    const validCourse = typeof course === "string" && /^[a-z0-9][a-z0-9_-]{0,63}$/.test(course);
     let identity = null, revision = 0, checking = null, redirected = false, initialized = false, retired = false;
     let resolveReady;
     const ready = new Promise(resolve => { resolveReady = resolve; });
@@ -44,7 +46,13 @@
                 if (!generation.ok || generation.value !== result.generation) {
                     block("La sesión ha cambiado. Inicie sesión nuevamente."); retired = true; redirect(); return;
                 }
-                identity = result; initialized = true;
+                if (Date.parse(result.expiresAt) <= Date.now() || !Number.isFinite(Date.parse(result.expiresAt))) {
+                    block("La sesión ha finalizado."); redirect(); return;
+                }
+                if (role === "student" && (!validCourse || !Array.isArray(result.courseIds) || !result.courseIds.includes(course))) {
+                    show("Esta cuenta no tiene acceso al curso. Puede cambiar de cuenta o salir de esta página.", false); return;
+                }
+                identity = Object.freeze({ ...result, user: Object.freeze({ ...result.user }), ...(role === "student" ? { courseIds: Object.freeze([...result.courseIds]) } : {}) }); initialized = true;
                 document.getElementById("auth-guard-status").hidden = true;
                 document.getElementById("all").hidden = false;
                 resolveReady(result);
@@ -60,6 +68,9 @@
     }
     function authorized() {
         if (!identity || retired) return false;
+        if (!Number.isFinite(Date.parse(identity.expiresAt)) || Date.parse(identity.expiresAt) <= Date.now()) {
+            retired = true; block("La sesión ha finalizado."); redirect(); return false;
+        }
         const current = window.QuynzaSession.generation(role);
         if (!current.ok || current.value !== identity.generation || window.QuynzaSession.isBlocked(role)) {
             retired = true; block("La sesión ha cambiado. Inicie sesión nuevamente."); redirect();
@@ -75,7 +86,8 @@
             const result = await window.QuynzaAPI.request(path, { ...options, credentials: "include" });
             if (current !== revision || !authorized()) return { ok: false, type: "blocked" };
             if (result.status === 401) { retired = true; block("La sesión ha finalizado."); redirect(); }
-            else if (result.status === 403) { retired = true; block("Acceso denegado."); }
+            else if (role === "student" && result.status === 503 && result.data?.code === "COURSE_ACCESS_UNAVAILABLE") { retired = true; block("No se pudo verificar el acceso al curso. Recargue la página para reintentar."); }
+            else if (result.status === 403) { retired = true; block(role === "student" ? "Esta cuenta no tiene acceso al curso." : "Acceso denegado."); }
             return result;
         });
     }
@@ -93,5 +105,5 @@
     window.addEventListener("pageshow", event => {
         if (event.persisted) { retired = true; block(); window.location.reload(); }
     });
-    window.QuynzaAuthGuard = { ready: () => ready, check, request, block, identity: () => authorized() ? identity : null, isAuthorized: authorized };
+    window.QuynzaAuthGuard = { ready: () => ready, check, request, block, identity: () => authorized() ? identity : null, isAuthorized: authorized, hasCourseAccess: id => authorized() && role === "student" && validCourse && id === course && identity.courseIds.includes(id) };
 })(window, document);

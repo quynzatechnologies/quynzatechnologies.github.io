@@ -1,6 +1,6 @@
 # Integración de sesiones y cierre del frontend: INT-03.6A
 
-El cliente apunta a https://api.quynza.co/api, pendiente de configuración. El registro sigue siendo público y no crea sesión. El servicio QuynzaSession ofrece login(role, credentials), getSession(role), logout(role) e identity(role); admite student y admin. La identidad en memoria es informativa: la autorización requiere una consulta reciente al backend. No se guardan contraseñas ni tokens. La sesión student es compartida por los tres cursos, sin derechos por producto.
+El cliente apunta a https://api.quynza.co/api, pendiente de configuración. El registro es público y no crea sesión. El servicio QuynzaSession ofrece login(role, credentials), getSession(role), logout(role) e identity(role); admite student y admin. No se guardan contraseñas ni tokens. La sesión student se comparte entre cursos y sus derechos se verifican por curso.
 
 El login solo se confirma después de consultar la sesión y comparar la identidad. Logout distingue revocación confirmada, ausencia de sesión utilizable y revocación no confirmada. Un timeout o error de red no confirma que el navegador haya recibido la eliminación de la cookie. La interfaz impide redirecciones automáticas que reabran una sesión cuyo logout no se pudo confirmar.
 
@@ -96,7 +96,17 @@ se deshacen. Esas validaciones permanecen pendientes en navegador real.
 
 Los servicios requieren `QuynzaAuthGuard` autorizado con rol `student` antes de cargar datos o iniciar progreso. INT-03.5B.2 incorporó la sesión y el guard a las páginas académicas y hace que sus loaders esperen una sesión válida y detengan la inicialización si deja de estar vigente. INT-03.6A adapta también la página de ejercicios de MicroPython al guard y al logout compartido.
 
-La estructura se solicita con `academic-get`; el progreso usa `/progreso?action=obtener` y `guardar` con el identificador textual de la identidad verificada. El almacenamiento local usa `progreso_local_v2:<id codificado>:<curso codificado>`. Las claves históricas sin propietario permanecen intactas. Los permisos por producto, incluidos caché y fallback, quedan pendientes para INT-06.
+La estructura se solicita con `academic-get`; el progreso usa `/progreso?action=obtener` y `guardar` con el identificador textual de la identidad verificada. El almacenamiento local usa `progreso_local_v2:<id codificado>:<curso codificado>`. Las claves históricas sin propietario permanecen intactas.
+
+## Derechos académicos INT-06C
+
+El registro envía código, usuario, contraseña y curso de origen; el backend determina el producto y sus derechos. QMT-020 activa IoT y MicroPython, y QLT-010 activa Lógica. Una respuesta incierta puede corresponder a una cuenta creada: se recomienda intentar iniciar sesión antes de repetir el registro.
+
+La consulta de sesión académica devuelve `courseIds`, una lista obligatoria de identificadores sin duplicados. Una lista vacía representa una sesión válida sin cursos; el formulario permite cambiar de cuenta. Los derechos se conservan solo en memoria. El guard exige el curso declarado y una sesión vigente antes de iniciar contenido o progreso. El backend vuelve a comprobar los derechos en los endpoints protegidos; una denegación o una imposibilidad explícita de comprobación bloquea la página.
+
+La estructura remota tiene prioridad. Con un derecho confirmado y vigente se puede recuperar la caché o el JSON estático ante fallos temporales compatibles, nunca para sustituir una denegación. El progreso local y remoto requiere el mismo derecho; al perderlo se conservan los datos y pendientes sin utilizarlos hasta verificar nuevamente el acceso. Se mantiene la reconciliación de INT-04.
+
+Los HTML estáticos publicados en GitHub Pages son públicos. Los derechos en memoria pueden desactualizarse temporalmente si se pierde la comunicación y no existe revocación instantánea del contenido ya cargado. La expiración se comprueba al evaluar el contexto, sin temporizador permanente. No se garantiza consistencia distribuida del progreso. Siguen pendientes las verificaciones productivas de dominio, CORS, cookies, migraciones y acceso real con PostgreSQL; las pruebas simuladas de navegador no las acreditan.
 
 ## INT-04: reconciliación del progreso
 
@@ -119,4 +129,4 @@ Durante la activación controlada quedan por comprobar las cookies reales de `ap
 
 ### Administración de estructuras académicas
 
-El panel permite consultar y registrar explícitamente el JSON de un curso, validar su estructura y comprobar sus archivos HTML. Registrar una estructura no publica sus recursos ni habilita el curso; abrirlo requiere una sesión de estudiante. Una escritura sin confirmación exige volver a consultar el curso antes de intentarla de nuevo. La lectura académica consulta primero el servicio y usa caché o JSON estático solo ante fallos temporales. La autorización por producto queda pendiente de INT-06 y deberá aplicarse también a la caché.
+El panel permite consultar y registrar explícitamente el JSON de un curso, validar su estructura y comprobar sus archivos HTML. Registrar una estructura no publica sus recursos ni habilita el curso; abrirlo requiere una sesión de estudiante con el derecho correspondiente. Una escritura sin confirmación exige volver a consultar el curso antes de intentarla de nuevo. La lectura académica consulta primero el servicio y usa caché o JSON estático solo ante fallos temporales compatibles y con autorización vigente.

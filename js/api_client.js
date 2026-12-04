@@ -60,6 +60,15 @@
 
     // Solo se muestran mensajes conocidos, nunca texto arbitrario del servidor.
     function errorMessage(result, registration) {
+        if (registration) {
+            if (result.type === "timeout" || result.type === "network" || result.type === "unexpected" || result.status >= 500)
+                return "No se confirmó el registro. La cuenta podría haberse creado; intenta iniciar sesión antes de repetir el registro.";
+            if (result.status === 429) return "Demasiados intentos. Inténtalo más tarde.";
+            if (result.status === 409) return "No se pudo registrar ese nombre de usuario. Prueba con otro.";
+            if (result.status === 400 && result.data?.error === "Código inválido o incompatible") return "El código es inválido, ya fue utilizado o no corresponde a este curso.";
+            if (result.status === 400) return "Los datos de registro no son válidos. Revisa los campos.";
+            return "No se pudo completar el registro. Revisa los datos e inténtalo más tarde.";
+        }
         if (result.type === "busy") return "Hay otra operación de sesión en curso. Inténtelo nuevamente.";
         if (result.type === "locks-unavailable") return "Este navegador no permite coordinar la sesión.";
         if (result.type === "storage") return "No se puede acceder al almacenamiento necesario para la sesión.";

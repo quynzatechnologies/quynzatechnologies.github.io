@@ -22,7 +22,7 @@
   }
   async function obtenerProgreso(courseId) {
     const current = identity();
-    if (!current) return { ok: false, reason: "NO_USER" };
+    if (!current || !window.QuynzaAuthGuard.hasCourseAccess(courseId)) return { ok: false, reason: "NO_USER" };
     const result = await request('/progreso?action=obtener&course_id=' + encodeURIComponent(courseId) + '&user_id=' + encodeURIComponent(current.user.id),
       { method: 'GET', headers: { 'Content-Type': 'application/json' }, timeout: TIMEOUT }, current);
     if (!result.ok) return result;
@@ -35,7 +35,7 @@
   }
   async function guardarProgreso(courseId, payload) {
     const current = identity();
-    if (!current) return { ok: false, reason: 'NO_USER' };
+    if (!current || !window.QuynzaAuthGuard.hasCourseAccess(courseId)) return { ok: false, reason: 'NO_USER' };
     const body = { user_id: current.user.id, course_id: courseId, leccion_id: payload.leccion_id,
       completado: typeof payload.completado === 'boolean' ? payload.completado : false,
       ultima_visita: payload.ultima_visita || new Date().toISOString(),

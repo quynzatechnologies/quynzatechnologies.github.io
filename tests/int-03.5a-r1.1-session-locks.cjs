@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const source = fs.readFileSync('js/auth_session.js', 'utf8');
 const user = {id:'90071992547409931234', username:'alice'};
 const expiresAt = '2030-01-01T00:00:00Z';
-const session = role => ({ok:true, status:200, data:{role,user,expiresAt}});
+const session = role => ({ok:true, status:200, data:{role,user,expiresAt,...(role==='student'?{courseIds:['iot','logica','micropython']}:{})}});
 const login = role => ({ok:true, status:200, data:role === 'student' ? {message:'Login correcto',user,expiresAt} : {success:true,admin:true,username:'alice',expiresAt}});
 const logout = () => ({ok:true, data:{local:true,remoteRevoked:true}});
 const deferred = () => {let resolve, reject; const promise = new Promise((a,b) => {resolve=a; reject=b}); return {promise,resolve,reject};};

@@ -20,7 +20,7 @@
     const identity = guard && guard.isAuthorized() && guard.identity();
     const current = () => !!identity && identity.role === "student" &&
       typeof identity.user?.id === "string" && !!identity.user.id &&
-      guard.isAuthorized() && guard.identity() === identity;
+      guard.hasCourseAccess(courseId) && guard.identity() === identity;
     const denied = () => ({ ok: false, source: null, data: null });
     if (!current()) return denied();
     const key = "course_json_" + courseId;
@@ -38,6 +38,7 @@
     }
     // Solo los fallos temporales permiten utilizar fuentes locales.
     const temporary = remote && !remote.ok &&
+      ![401, 403, 404].includes(remote.status) && remote.data?.code !== "COURSE_ACCESS_UNAVAILABLE" &&
       (["network", "timeout"].includes(remote.type) || (remote.type === "http" && remote.status === 503));
     if (!temporary || !current()) return denied();
     try {

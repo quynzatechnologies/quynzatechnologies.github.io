@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const source = p => fs.readFileSync(p, 'utf8');
 const response = (status, body) => ({ status, ok: status >= 200 && status < 300, text: async () => body });
 function harness(course, fetchImpl) {
-  const handlers = {}, inputs = {usuario:'alice', 'contraseña':'secret', code:'test-code', 'new-usuario':'bob', 'new-contraseña':'secret', 'admin-usuario':'alice', 'admin-contraseña':'secret'};
+  const handlers = {}, inputs = {usuario:'alice', 'contraseña':'secret', code:'test-code', 'new-usuario':'bob', 'new-contraseña':'password', 'admin-usuario':'alice', 'admin-contraseña':'secret'};
   const forms = {}, alerts = [], storage = {}, location = {href:'', replace(v) {this.href=v;}};
   const errorBox = {innerText:''};
   function form(id) {return forms[id] ||= {dataset:{}, button:{disabled:false}, querySelector() {return this.button;}, addEventListener(_, fn) {handlers[id]=fn;}};}
@@ -14,7 +14,7 @@ function harness(course, fetchImpl) {
   const context={window:{location}, document, $, localStorage:{getItem:k=>storage[k] ?? null,setItem:(k,v)=>storage[k]=String(v),removeItem:k=>delete storage[k]}, alert:v=>alerts.push(v), fetch:async (url, opts) => {
     if (url.endsWith('?action=session')) {
       if (!verified) return response(401, JSON.stringify({error:'Sesion invalida'}));
-      return response(200, JSON.stringify({role:course==='admin'?'admin':'student',user:{id:'42',username:'alice'},expiresAt:'2030-01-01T00:00:00Z'}));
+      return response(200, JSON.stringify({role:course==='admin'?'admin':'student',user:{id:'42',username:'alice'},expiresAt:'2030-01-01T00:00:00Z',courseIds:['iot','logica','micropython']}));
     }
     const r=await fetchImpl(url,opts);
     if (url.endsWith('/login') && opts.method === 'POST' && r.ok) {
@@ -23,7 +23,7 @@ function harness(course, fetchImpl) {
       verified=true; return response(r.status,JSON.stringify(data));
     }
     return r;
-  }, AbortController, setTimeout, clearTimeout, console};
+  }, AbortController, TextEncoder, setTimeout, clearTimeout, console};
   context.window.crypto=require('node:crypto'); context.window.localStorage=context.localStorage; context.window.navigator={locks:{request:(_n,_o,callback)=>callback({})}}; context.URLSearchParams=URLSearchParams;
   vm.createContext(context); vm.runInContext(source('js/api_client.js'),context); context.QuynzaAPI=context.window.QuynzaAPI;
   vm.runInContext(source('js/auth_session.js'),context); context.QuynzaSession=context.window.QuynzaSession;
@@ -38,11 +38,11 @@ function harness(course, fetchImpl) {
   await h.submit('login-form-'+course); assert.equal(h.storage[course+'_user_id'],undefined); assert.equal(h.storage[course+'_username'],undefined); assert.equal(h.storage['logueado-'+course],undefined); assert.equal(h.location.href,`/products/curso_${course}/contenido/`);
   await h.submit('register-form'); assert.match(h.alerts.at(-1),/Usuario registrado con éxito/); assert.equal(calls.length,2);
   assert.equal(calls[0][0],'https://api.quynza.co/api/login'); assert.equal(calls[0][1].method,'POST'); assert.deepEqual(JSON.parse(calls[0][1].body),{username:'alice',password:'secret'});
-  assert.equal(calls[1][0],'https://api.quynza.co/api/register'); assert.deepEqual(JSON.parse(calls[1][1].body),{code:'test-code',username:'bob',password:'secret'}); count++;
+  assert.equal(calls[1][0],'https://api.quynza.co/api/register'); assert.deepEqual(JSON.parse(calls[1][1].body),{code:'test-code',username:'bob',password:'password',course_id:course}); count++;
  }
  const admin=harness('admin',async (url,opts)=>{assert.equal(url,'https://api.quynza.co/api/admin/login');assert.equal(opts.method,'POST');assert.deepEqual(JSON.parse(opts.body),{username:'alice',password:'secret'});return response(200,JSON.stringify({success:true,admin:true,username:'alice',expiresAt:'2030-01-01T00:00:00Z'}));});
  await admin.submit('login-admin-form');assert.equal(admin.storage['logueado-admin'],undefined);assert.equal(admin.storage['admin-username'],undefined);assert.equal(admin.location.href,'/admin/dashboard_admin.html');
- for (const [status,body,pattern] of [[401,{error:'Contraseña incorrecta'},/Compruebe sus datos/],[400,{error:'Código inválido o ya usado'},/validar el código/],[500,{error:'Supabase secret stack'},/temporalmente/],[503,{error:'secret'},/temporalmente/],[200,'<html>secret</html>',/inesperada/],[200,'{bad',/inesperada/],[200,{},/inesperada/]]) {
+ for (const [status,body,pattern] of [[401,{error:'Contraseña incorrecta'},/Compruebe sus datos/],[400,{error:'Código inválido o incompatible'},/código es inválido/],[500,{error:'Supabase secret stack'},/temporalmente/],[503,{error:'secret'},/temporalmente/],[200,'<html>secret</html>',/inesperada/],[200,'{bad',/inesperada/],[200,{},/inesperada/]]) {
   const h=harness('iot',async()=>response(status,typeof body==='string'?body:JSON.stringify(body)));await h.submit(status===400?'register-form':'login-form-iot');assert.match(h.alerts[0],pattern);assert.doesNotMatch(h.alerts[0],/secret|Supabase|html|stack/);assert.equal(h.storage['logueado-iot'],undefined);assert.equal(h.form(status===400?'register-form':'login-form-iot').button.disabled,false);
  }
  for (const c of ['iot','logica','micropython','admin']) {
@@ -55,7 +55,7 @@ function harness(course, fetchImpl) {
  const conservative=harness('admin',async()=>response(401,JSON.stringify({error:'Usuario o contrase\u00f1a inv\u00e1lidos'})));
  await conservative.submit('login-admin-form'); assert.match(conservative.errorBox.innerText,/Compruebe sus datos o int/);
  const adminBad=harness('admin',async()=>response(200,JSON.stringify({username:'alice'})));await adminBad.submit('login-admin-form');assert.match(adminBad.errorBox.innerText,/inesperada/);assert.equal(adminBad.storage['logueado-admin'],undefined);
- let h=harness('iot',async()=>{throw Error('secret');});await h.submit('register-form');assert.match(h.alerts[0],/No pudo confirmarse/);assert.equal(h.form('register-form').button.disabled,false);
+ let h=harness('iot',async()=>{throw Error('secret');});await h.submit('register-form');assert.match(h.alerts[0],/podría haberse creado/);assert.equal(h.form('register-form').button.disabled,false);
  let resolve; let calls=0; h=harness('iot',()=>{calls++;return new Promise(r=>resolve=r);});const first=h.submit('register-form');assert.equal(h.form('register-form').button.disabled,true);await h.submit('register-form');assert.equal(calls,1);resolve(response(200,JSON.stringify({message:'Usuario registrado con éxito'})));await first;assert.equal(h.form('register-form').button.disabled,false);
  let aborted=false;h=harness('iot',(_,opts)=>new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>{aborted=true;reject(Error('aborted'));})));let result=await h.context.QuynzaAPI.request('/login',{timeout:5});assert.equal(result.type,'timeout');assert.equal(result.status,null);assert.equal(aborted,true);
  aborted=false;h=harness('iot',async (_,opts)=>({status:200,ok:true,text:()=>new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>{aborted=true;reject(Error('aborted'));}))}));result=await h.context.QuynzaAPI.request('/login',{timeout:5});assert.equal(result.type,'timeout');assert.equal(result.status,200);assert.equal(aborted,true);

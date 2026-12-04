@@ -7,12 +7,12 @@ const empty = { ultima_leccion: null, completadas: [], registros: [] };
 const key = (id, course) => `progreso_local_v2:${encodeURIComponent(id)}:${encodeURIComponent(course)}`;
 function storage(initial = {}) { const values = { ...initial }; return { values, getItem: k => values[k] ?? null, setItem: (k,v) => { values[k] = String(v); } }; }
 function setup(opts = {}) {
-  let session = opts.noSession ? null : { role: 'student', user: { id: 'A:01', username: 'alice' }, generation: '1' };
+  let session = opts.noSession ? null : { role: 'student', courseIds: ['iot','logica','micropython'], user: { id: 'A:01', username: 'alice' }, generation: '1' };
   let calls = [], staticCalls = 0;
   const localStorage = opts.local || storage(), sessionStorage = opts.session || storage();
   const elements = {}, container = { insertBefore(el) { elements[el.id] = el; } };
   const document = { getElementById(id) { return id === 'content-curso' ? container : elements[id] || null; }, createElement() { return { setAttribute() {} }; } };
-  const guard = { isAuthorized: () => !!session, identity: () => session, async request(path, options) {
+  const guard = { isAuthorized: () => !!session, hasCourseAccess: id => !!session && session.courseIds.includes(id), identity: () => session, async request(path, options) {
     calls.push({ path, options });
     if (opts.request) return opts.request(path, options);
     if (path.includes('academic-get')) return { ok: true, status: 200, data: { data: { course_id: 'iot', json_data: structure } } };
@@ -25,7 +25,7 @@ function setup(opts = {}) {
   context.window = context; vm.createContext(context);
   for (const f of ['course_data', 'progreso_api', 'progreso_state']) vm.runInContext(source(f), context);
   return { context, localStorage, sessionStorage, calls, elements, staticCalls: () => staticCalls,
-    change(id, generation = '2') { session = id === null ? null : { role: 'student', user: { id, username: id }, generation }; } };
+    change(id, generation = '2') { session = id === null ? null : { role: 'student', courseIds: ['iot','logica','micropython'], user: { id, username: id }, generation }; } };
 }
 const run = async () => {
   let count = 0;

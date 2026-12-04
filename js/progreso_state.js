@@ -8,7 +8,7 @@
     const i = g && g.isAuthorized() && g.identity();
     return i && i.role === "student" && typeof i.user?.id === "string" && i.user.id ? i : null;
   }
-  function current(st) { return !!st && identity() === st.identity && states[st.courseId] === st; }
+  function current(st) { return !!st && identity() === st.identity && window.QuynzaAuthGuard.hasCourseAccess(st.courseId) && states[st.courseId] === st; }
   function key(course, id) { return prefix + encodeURIComponent(id) + ":" + encodeURIComponent(course); }
   function date(value) { const t = typeof value === "string" ? Date.parse(value) : NaN; return Number.isFinite(t) ? t : -Infinity; }
   function lessons(tree) {
@@ -93,11 +93,11 @@
     st.ultima_leccion = last;
   }
   async function init(courseId, structure) {
-    const session = identity(); if (!session) return null;
+    const session = identity(); if (!session || !window.QuynzaAuthGuard.hasCourseAccess(courseId)) return null;
     const token = {}; initializing[courseId] = token; delete states[courseId];
     const local = readLocal(courseId, session.user.id);
     let result; try { result = await ProgresoAPI.obtenerProgreso(courseId); } catch (_) { result = { ok: false }; }
-    if (identity() !== session || initializing[courseId] !== token) return null;
+    if (identity() !== session || !window.QuynzaAuthGuard.hasCourseAccess(courseId) || initializing[courseId] !== token) return null;
     const st = { ready: true, identity: session, courseId, allLessons: lessons(structure), localStorageFailed: local.failed,
       remoteReadFailed: !result.ok, syncUnconfirmed: !result.ok, loggedIn: true, writes: Object.create(null), versions: Object.create(null) };
     reconcile(st, result.data, local.data, result.ok);

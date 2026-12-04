@@ -16,8 +16,8 @@ function env(opts = {}) {
   const document = { getElementById(id) { return id === 'content-curso' ? container : elements[id] || null; }, createElement() { return { setAttribute() {} }; } };
   const context = { console, AbortController, setTimeout, clearTimeout, sessionStorage, localStorage, document, fetch: opts.fetch || (() => Promise.reject(Error('offline'))) };
   context.window = context; vm.createContext(context);
-  const identity = { role:'student', user:{id:'u 1',username:'test'}, generation:'g' };
-  context.QuynzaAuthGuard = { isAuthorized: () => opts.authorized !== false, identity: () => opts.authorized === false ? null : identity, request: (path, options) => context.QuynzaAPI.request(path, options) };
+  const identity = { role:'student', courseIds:['iot','logica','micropython'], user:{id:'u 1',username:'test'}, generation:'g' };
+  context.QuynzaAuthGuard = { isAuthorized: () => opts.authorized !== false, hasCourseAccess: id => opts.authorized !== false && identity.courseIds.includes(id), identity: () => opts.authorized === false ? null : identity, request: (path, options) => context.QuynzaAPI.request(path, options) };
   for (const f of ['api_client','course_data','progreso_api','progreso_state']) vm.runInContext(read('js/'+f+'.js'),context);
   return { context, sessionStorage, localStorage, elements };
 }
@@ -68,7 +68,7 @@ async function edgeChecks() {
       calls.push(target.pathname+target.search);
       const session=target.pathname==='/api/login' && target.search==='?action=session';
       if(session) sessionConfirmed=true;
-      return Promise.resolve(new Response(JSON.stringify(session?{role:'student',user:{id:'test',username:'test'},expiresAt:'2099-01-01T00:00:00Z'}:{error:'offline'}),{status:session?200:503,headers:{'Content-Type':'application/json'}}));
+      return Promise.resolve(new Response(JSON.stringify(session?{role:'student',user:{id:'test',username:'test'},expiresAt:'2099-01-01T00:00:00Z',courseIds:['iot','logica','micropython']}:{error:'offline'}),{status:session?200:503,headers:{'Content-Type':'application/json'}}));
     };
     let storage=false; try {localStorage.setItem('__edge_probe','1');storage=localStorage.getItem('__edge_probe')==='1';localStorage.removeItem('__edge_probe');} catch (_) {}
     document.addEventListener('DOMContentLoaded',()=>{domReady=true;});

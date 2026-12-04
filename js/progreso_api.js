@@ -28,7 +28,7 @@
     if (!result.ok) return result;
     const data = result.data;
     if (!data || !Array.isArray(data.completadas) || !data.completadas.every(x => typeof x === 'string') ||
-        !Array.isArray(data.registros) || !data.registros.every(x => x && typeof x === 'object' && !Array.isArray(x) && typeof x.leccion_id === 'string' && x.user_id === current.user.id) ||
+        !Array.isArray(data.registros) || !data.registros.every(x => x && typeof x === 'object' && !Array.isArray(x) && typeof x.leccion_id === 'string' && x.leccion_id.trim() && typeof x.completado === 'boolean' && x.user_id === current.user.id) ||
         !(data.ultima_leccion === null || typeof data.ultima_leccion === 'string'))
       return { ok: false, reason: 'UNEXPECTED_RESPONSE', status: result.status };
     return { ok: true, reason: 'OK', data: { ultima_leccion: data.ultima_leccion, completadas: data.completadas, registros: data.registros } };
@@ -44,7 +44,8 @@
     if (!result.ok) return result;
     const data = result.data;
     if (!data || data.message !== 'Progreso guardado' || !Array.isArray(data.data) || data.data.length !== 1 ||
-        !data.data[0] || data.data[0].user_id !== current.user.id || data.data[0].leccion_id !== body.leccion_id)
+        !data.data[0] || data.data[0].user_id !== current.user.id || data.data[0].leccion_id !== body.leccion_id ||
+        data.data[0].completado !== body.completado)
       return { ok: false, reason: 'UNEXPECTED_RESPONSE', status: result.status };
     return { ok: true, reason: 'OK', data };
   }

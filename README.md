@@ -4,7 +4,7 @@ El cliente apunta a https://api.quynza.co/api, pendiente de configuración. El r
 
 El login solo se confirma después de consultar la sesión y comparar la identidad. Logout distingue revocación confirmada, ausencia de sesión utilizable y revocación no confirmada. Un timeout o error de red no confirma que el navegador haya recibido la eliminación de la cookie. La interfaz impide redirecciones automáticas que reabran una sesión cuyo logout no se pudo confirmar.
 
-La integración administrativa y académica está completada en el frontend: las páginas usan sesiones verificadas y guard, y los cursos comparten logout académico. El progreso local se separa por identificador de estudiante y curso; INT-04 mantiene pendiente la revisión de las claves históricas sin propietario y la reconciliación del progreso. La configuración y validación productiva de dominio, CORS, cookies y migraciones siguen pendientes. Este resultado no implica que la plataforma esté lista para producción.
+La integración administrativa y académica está completada en el frontend: las páginas usan sesiones verificadas y guard, y los cursos comparten logout académico. El progreso local se separa por identificador de estudiante y curso y se reconcilia con el servidor según la política de INT-04. La configuración y validación productiva de dominio, CORS, cookies y migraciones siguen pendientes. Este resultado no implica que la plataforma esté lista para producción.
 
 Las expectativas de INT-02.1 se adaptaron a la nueva URL, al login seguido de consulta y a la ausencia de flags persistentes; se conservan las pruebas de errores, registro, concurrencia y timeouts. El interceptor opcional de INT-02.2 ahora reconoce la nueva URL.
 # INT-03.5A: integración administrativa
@@ -65,8 +65,8 @@ Se requieren Web Locks, localStorage accesible y crypto.randomUUID en un context
 seguro compatible. La coordinación es cooperativa entre páginas del mismo origen:
 no garantiza el comportamiento de clientes externos, solicitudes remotas inciertas
 ni cambios de cookies fuera de ella, ni deshace operaciones ya enviadas. Siguen
-pendientes la validación productiva en navegadores reales y la revisión y reconciliación
-del progreso histórico en INT-04.
+pendiente la validación productiva en navegadores reales. El tratamiento del progreso
+histórico y su reconciliación se describe en INT-04.
 
 ## INT-03.5A-R1.3B: cierre de pruebas administrativas
 
@@ -96,11 +96,21 @@ se deshacen. Esas validaciones permanecen pendientes en navegador real.
 
 Los servicios requieren `QuynzaAuthGuard` autorizado con rol `student` antes de cargar datos o iniciar progreso. INT-03.5B.2 incorporó la sesión y el guard a las páginas académicas y hace que sus loaders esperen una sesión válida y detengan la inicialización si deja de estar vigente. INT-03.6A adapta también la página de ejercicios de MicroPython al guard y al logout compartido.
 
-La estructura se solicita con `academic-get`; el progreso usa `/progreso?action=obtener` y `guardar` con el identificador textual de la identidad verificada. El almacenamiento local usa `progreso_local_v2:<id codificado>:<curso codificado>`. Las claves históricas sin propietario permanecen intactas para revisión en INT-04. Los permisos por producto, incluidos caché y fallback, quedan pendientes para INT-06.
+La estructura se solicita con `academic-get`; el progreso usa `/progreso?action=obtener` y `guardar` con el identificador textual de la identidad verificada. El almacenamiento local usa `progreso_local_v2:<id codificado>:<curso codificado>`. Las claves históricas sin propietario permanecen intactas. Los permisos por producto, incluidos caché y fallback, quedan pendientes para INT-06.
+
+## INT-04: reconciliación del progreso
+
+Los registros por lección son la fuente de los indicadores de completado. Tras una lectura remota satisfactoria prevalece el estado del servidor salvo que exista una modificación explícita local pendiente. El objeto `pendientes` en la misma clave local conserva por lección el valor booleano solicitado, tanto para marcar como para desmarcar; una visita no crea ese pendiente. Se conservan los registros remotos históricos aunque ya no estén en el curso, y solo se puede visitar o modificar una lección de la estructura actual. Si los datos locales son incompatibles no se sobrescribe silenciosamente la clave y se muestra el aviso de almacenamiento.
+
+Durante una indisponibilidad se puede seguir estudiando y las modificaciones quedan en el navegador, siempre que su almacenamiento funcione. El aviso permite sincronizar: primero se verifica la sesión y se vuelve a leer el servidor; si ya refleja el valor pendiente se retira la marca sin volver a escribir, y en caso contrario se intenta guardar. Un fallo conserva el pendiente y el aviso. Las visitas sin lectura remota no envían un estado de completado supuesto. La última lección se elige entre fechas de visita válidas de registros conocidos, limitada a la estructura actual; sin fechas se usa una referencia disponible válida.
+
+Entre dispositivos, una modificación explícita pendiente de este navegador prevalece sobre la lectura del servidor y puede sobrescribir un cambio simultáneo de otro dispositivo. No se garantiza consistencia distribuida ni se resuelven conflictos avanzados. Las claves `progreso_local_iot`, `progreso_local_logica` y `progreso_local_micropython` quedan intactas y no se asignan a ningún estudiante. No se modifican datos históricos del servidor.
+
+El backend actual puede actualizar `fecha_completado` al guardar una visita de una lección ya completada. La medición del tiempo de lectura y el rediseño de estadísticas administrativas son mejoras opcionales posteriores.
 
 ## INT-03.6A: validación local y límites
 
-Las regresiones automatizadas INT-03.5B.2, INT-03.5B.1, INT-03.5A, INT-03.5A-R1.2, INT-03.5A-R1.1, INT-03.4 e INT-02.3 pasaron; INT-02.3 incluye INT-02.1 e INT-02.2. La ejecución adicional de INT-02.2 con Edge no pasó para IoT, Lógica ni MicroPython: las páginas permanecieron comprobando la sesión y no se observó ninguna llamada `fetch`. No se ha determinado si la causa es la temporización del navegador de prueba o la aplicación, por lo que no se acredita el desbloqueo ni la inicialización en Edge.
+Las regresiones automatizadas INT-03.5B.2, INT-03.5B.1, INT-03.5A, INT-03.5A-R1.2, INT-03.5A-R1.1, INT-03.4 e INT-02.3 pasaron; INT-02.3 incluye INT-02.1 e INT-02.2. La validación posterior en el commit `87198c0` aprobó en Edge IoT, Lógica y MicroPython con backend simulado.
 
 Los fragmentos curriculares conservan comprobaciones históricas de `logueado-*`: los loaders las insertan mediante `innerHTML`, donde esos scripts no se ejecutan, pero pueden ejecutarse al abrir los archivos directamente. Los flags históricos no autorizan las páginas integradas; se conservan pruebas negativas. Los archivos estáticos no quedan protegidos de acceso directo por el guard visual.
 

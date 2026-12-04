@@ -59,6 +59,7 @@
     <script src="/js/auth_session.js" defer></script>
     <script src="/js/auth_guard.js" defer></script>
     <script src="/admin/js/logout_admin.js" defer></script>
+    <script src="/js/course_data.js" defer></script>
     <script src="/admin/js/courses_admin.js" defer></script>
     <style>#all[hidden], #auth-guard-status[hidden] { display: none !important; }</style>
 </head>
@@ -108,6 +109,10 @@
                                 <h3>Cursos disponibles</h3>
                                 <p style="font-size: 13px;">Selecciona un curso para ver y validar su JSON maestro.</p>
 
+                                <label for="course-id-register">Identificador del curso</label>
+                                <input id="course-id-register" type="text" autocomplete="off" placeholder="ej. nuevo_curso">
+                                <button id="btn-registrar-curso" type="button" class="btn btn-default btn-sm">Registrar curso</button>
+                                <p>Registrar el JSON no publica ni habilita un curso completo; sus recursos web deben publicarse por separado.</p>
                                 <p id="courses-status" role="status"></p>
                                 <table class="table table-striped" id="tablaCursos">
                                     <thead>
@@ -145,7 +150,7 @@
                                     <button id="btn-validar-json" class="btn btn-primary btn-sm" disabled>Validar JSON</button>
                                     <button id="btn-guardar-json" class="btn btn-success btn-sm" disabled>Guardar cambios</button>
                                     <button id="btn-revertir-json" class="btn btn-default btn-sm" disabled>Revertir cambios</button>
-                                    <button id="btn-probar-curso" class="btn btn-info btn-sm" disabled>Probar curso</button>
+                                    <button id="btn-probar-curso" class="btn btn-info btn-sm" disabled>Abrir curso</button>
                                     <button id="btn-upload-json" class="btn btn-warning btn-sm" disabled>
                                         Subir JSON (archivo)
                                     </button>
@@ -154,6 +159,7 @@
                                         style="display:none;" />
                                 </div>
 
+                                <p>Abrir el curso requiere una sesión de estudiante.</p>
                                 <div id="validation-results" style="margin-top: 15px; display: none;">
                                     <!-- Resultados de validación -->
                                 </div>

@@ -15,7 +15,7 @@ function setup(opts = {}) {
   const guard = { isAuthorized: () => !!session, identity: () => session, async request(path, options) {
     calls.push({ path, options });
     if (opts.request) return opts.request(path, options);
-    if (path.includes('academic-get')) return { ok: true, data: { data: { course_id: 'iot', json_data: structure } } };
+    if (path.includes('academic-get')) return { ok: true, status: 200, data: { data: { course_id: 'iot', json_data: structure } } };
     if (options.method === 'GET') return { ok: true, data: empty };
     const body = JSON.parse(options.body);
     return { ok: true, data: { message: 'Progreso guardado', data: [{ user_id: body.user_id, leccion_id: body.leccion_id, completado: body.completado }] } };

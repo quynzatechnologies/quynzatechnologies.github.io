@@ -115,3 +115,8 @@ Las regresiones automatizadas INT-03.5B.2, INT-03.5B.1, INT-03.5A, INT-03.5A-R1.
 Los fragmentos curriculares conservan comprobaciones históricas de `logueado-*`: los loaders las insertan mediante `innerHTML`, donde esos scripts no se ejecutan, pero pueden ejecutarse al abrir los archivos directamente. Los flags históricos no autorizan las páginas integradas; se conservan pruebas negativas. Los archivos estáticos no quedan protegidos de acceso directo por el guard visual.
 
 Durante la activación controlada quedan por comprobar las cookies reales de `api.quynza.co`, CORS productivo, la revocación efectiva en Supabase, la coordinación real de `Set-Cookie` entre pestañas y la disponibilidad de las librerías CDN. Una prueba local de Edge con backend simulado no demuestra estas propiedades.
+
+
+### Administración de estructuras académicas
+
+El panel permite consultar y registrar explícitamente el JSON de un curso, validar su estructura y comprobar sus archivos HTML. Registrar una estructura no publica sus recursos ni habilita el curso; abrirlo requiere una sesión de estudiante. Una escritura sin confirmación exige volver a consultar el curso antes de intentarla de nuevo. La lectura académica consulta primero el servicio y usa caché o JSON estático solo ante fallos temporales. La autorización por producto queda pendiente de INT-06 y deberá aplicarse también a la caché.

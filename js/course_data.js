@@ -1,15 +1,19 @@
 (function (window) {
   "use strict";
   function valid(data) {
-    function node(n) {
-      return n && typeof n === "object" && !Array.isArray(n) &&
-        typeof n.id === "string" && n.id.length > 0 && typeof n.titulo === "string" &&
-        (typeof n.archivo === "string" && n.archivo.length > 0) &&
-        (n.items === undefined || (Array.isArray(n.items) && n.items.every(node)));
+    const object = v => v !== null && typeof v === "object" && !Array.isArray(v);
+    const text = v => typeof v === "string" && v.trim().length > 0;
+    const path = v => typeof v === "string" && /^(?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_.-]+\.html$/i.test(v);
+    if (!object(data) || !Array.isArray(data.estructura) || !data.estructura.length ||
+        !data.estructura.some(n => object(n) && n.id === "inicio")) return false;
+    const ids = new Set(), stack = [...data.estructura];
+    while (stack.length) {
+      const n = stack.pop();
+      if (!object(n) || !text(n.id) || !text(n.titulo) || !path(n.archivo) || ids.has(n.id)) return false;
+      ids.add(n.id);
+      if (n.items !== undefined) { if (!Array.isArray(n.items)) return false; stack.push(...n.items); }
     }
-    return !!data && typeof data === "object" && !Array.isArray(data) &&
-      Array.isArray(data.estructura) && data.estructura.length > 0 && data.estructura.every(node) &&
-      data.estructura.some(n => n.id === "inicio");
+    return true;
   }
   async function load(courseId, localUrl, timeout = 5000) {
     const guard = window.QuynzaAuthGuard;
@@ -20,24 +24,26 @@
     const denied = () => ({ ok: false, source: null, data: null });
     if (!current()) return denied();
     const key = "course_json_" + courseId;
-    try {
-      const cached = JSON.parse(sessionStorage.getItem(key));
-      if (valid(cached)) return current() ? { ok: true, source: "cache", data: cached } : denied();
-    } catch (_) { /* La caché es opcional. */ }
-    if (!current()) return denied();
     let remote;
     try {
       remote = await guard.request(
         "/admin/courses?action=academic-get&course_id=" + encodeURIComponent(courseId), { timeout }
       );
-    } catch (_) { remote = null; }
-    if (!current() || (remote?.status >= 400 && remote.status < 500) ||
-        ["blocked", "superseded", "busy", "locks-unavailable", "storage"].includes(remote?.type)) return denied();
-    const data = remote?.ok && remote.data?.data?.json_data;
-    if (valid(data)) {
-      try { sessionStorage.setItem(key, JSON.stringify(data)); } catch (_) { /* opcional */ }
-      return current() ? { ok: true, source: "backend", data } : denied();
+    } catch (_) { remote = {ok: false, type: "network"}; }
+    if (!current()) return denied();
+    const row = remote?.ok && remote.status === 200 && remote.data?.data;
+    if (row && row.course_id === courseId && valid(row.json_data)) {
+      try { sessionStorage.setItem(key, JSON.stringify(row.json_data)); } catch (_) { /* opcional */ }
+      return current() ? { ok: true, source: "backend", data: row.json_data } : denied();
     }
+    // Solo los fallos temporales permiten utilizar fuentes locales.
+    const temporary = remote && !remote.ok &&
+      (["network", "timeout"].includes(remote.type) || (remote.type === "http" && remote.status === 503));
+    if (!temporary || !current()) return denied();
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(key));
+      if (valid(cached)) return current() ? { ok: true, source: "cache", data: cached } : denied();
+    } catch (_) { /* La caché es opcional. */ }
     if (!current()) return denied();
     const controller = new AbortController();
     let timer;

@@ -448,25 +448,17 @@ function activateContentLinks() {
 function highlightCompletedLessons(courseId) {
     const st = ProgresoState.getState(courseId);
     if (!st) return;
-
-    // Quitar ✔ previos
-    document.querySelectorAll(".sidebar a.completed").forEach(a => {
-        a.classList.remove("completed");
-        if (a.dataset.originalText)
-            a.innerHTML = a.dataset.originalText;
-    });
-
-    // Colocar ✔ a cada completada
-    st.completadas.forEach(lessonId => {
-        const link = document.querySelector(`.sidebar a[data-lesson="${lessonId}"]`);
-        if (link) {
-            if (!link.dataset.originalText)
-                link.dataset.originalText = link.textContent;
-
+    document.querySelectorAll(".sidebar a[data-lesson]").forEach(link => {
+        if (link.dataset.originalText === undefined) link.dataset.originalText = link.textContent;
+        link.textContent = link.dataset.originalText;
+        link.classList.remove("completed");
+        if (st.completadas.has(link.dataset.lesson)) {
             link.classList.add("completed");
-            link.innerHTML =
-                link.dataset.originalText +
-                ' <span style="color:green; font-weight:bold;">✔</span>';
+            const indicator = document.createElement("span");
+            indicator.style.color = "green";
+            indicator.style.fontWeight = "bold";
+            indicator.textContent = " \u2714";
+            link.appendChild(indicator);
         }
     });
 }

@@ -8,6 +8,9 @@ let stateCourses = [];
 let currentCourseId = null;
 let currentJsonOriginal = null;
 let selectionRevision = 0, courseReady = false, writingCourse = false, requestedCourseId = null;
+let courseMode = "edit";
+const uncertainCourses = new Set();
+const validCourseId = id => typeof id === "string" && /^[a-z0-9][a-z0-9_-]*$/.test(id);
 
 document.addEventListener("DOMContentLoaded", async () => {
     // Verificar sesión admin
@@ -23,6 +26,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
 
     }
+
+    document.getElementById("btn-registrar-curso").addEventListener("click", registrarCurso);
 
     // Eventos
     document.getElementById("btn-recargar-cursos").addEventListener("click", cargarCursos);
@@ -63,7 +68,7 @@ document.addEventListener("DOMContentLoaded", async () => {
    ============================================================ */
 
 function courseError(r, escritura = false) {
- if (escritura && ["timeout", "network", "unexpected"].includes(r.type)) return "No pudo confirmarse la escritura. Vuelva a consultar el curso antes de operar.";
+ if (escritura && (["timeout", "network", "unexpected"].includes(r.type) || r.status === 503)) return "No pudo confirmarse la escritura. Vuelva a consultar el curso antes de operar.";
  if (r.type === "timeout") return "Se agotó el tiempo de espera. Inténtelo nuevamente.";
  if (r.type === "network") return "No se pudo conectar con el servicio.";
  if (r.type === "http") return "El servicio respondió con un error HTTP.";
@@ -79,7 +84,7 @@ async function cargarCursos() {
  const status = document.getElementById("courses-status"); status.textContent = "Cargando cursos...";
  const result = await QuynzaAuthGuard.request(COURSES_ENDPOINT + "?action=list");
     if (!QuynzaAuthGuard.isAuthorized()) return;
- if (!result.ok || !Array.isArray(result.data.data) || !result.data.data.every(row => row && typeof row === "object" && typeof row.course_id === "string")) {
+ if (!result.ok || result.status !== 200 || !Array.isArray(result.data?.data) || !result.data.data.every(row => row && typeof row === "object" && typeof row.course_id === "string")) {
   status.textContent = courseError(result.ok ? {type:"unexpected"} : result) + " Se conserva la lista anterior, si existe."; return;
  }
  stateCourses = result.data.data;
@@ -109,23 +114,52 @@ function inferCourseTitle(json, fallbackId) {
 
 async function seleccionarCurso(courseId) {
  const revision = ++selectionRevision; requestedCourseId = courseId; habilitarCurso(false);
+ if (!validCourseId(courseId)) { document.getElementById("courses-status").textContent = "Identificador de curso inválido."; return; }
  const status = document.getElementById("courses-status"); status.textContent = "Consultando curso...";
  const result = await QuynzaAuthGuard.request(COURSES_ENDPOINT + "?action=get&course_id=" + encodeURIComponent(courseId));
     if (!QuynzaAuthGuard.isAuthorized()) return;
  if (revision !== selectionRevision) return;
- const data = result.ok && result.data.data;
- if (!result.ok || !data || typeof data !== "object" || Array.isArray(data) || data.course_id !== courseId || !data.json_data || typeof data.json_data !== "object" || Array.isArray(data.json_data)) {
+ const data = result.ok && result.data?.data;
+ if (!result.ok || result.status !== 200 || !data || typeof data !== "object" || Array.isArray(data) || data.course_id !== courseId || !QuynzaCourseData.valid(data.json_data)) {
   status.textContent = courseError(result.ok ? {type:"unexpected"} : result) + " La selección no se confirmó; vuelva a seleccionarla."; return;
  }
+ uncertainCourses.delete(courseId); courseMode = "edit";
  currentCourseId = courseId; currentJsonOriginal = data.json_data;
+ document.getElementById("btn-guardar-json").textContent = "Guardar cambios";
  document.getElementById("curso-seleccionado-label").textContent = "Curso seleccionado: " + inferCourseTitle(currentJsonOriginal, courseId) + " (" + courseId + ")";
  document.getElementById("json-editor").value = JSON.stringify(currentJsonOriginal, null, 2);
- habilitarCurso(true); status.textContent = ""; await ejecutarValidacion(currentJsonOriginal);
+ habilitarCurso(true); status.textContent = ""; mostrarResultadosValidacion(validarEstructuraCurso(currentJsonOriginal));
 }
 
 /* ============================================================
    3. Validación estructural + archivos reales
    ============================================================ */
+
+async function registrarCurso() {
+ const courseId = document.getElementById("course-id-register").value.trim();
+ const revision = ++selectionRevision; requestedCourseId = courseId; habilitarCurso(false);
+ const status = document.getElementById("courses-status");
+ if (!validCourseId(courseId)) { status.textContent = "Identificador invalido."; return; }
+ status.textContent = "Consultando curso...";
+ let result;
+ try { result = await QuynzaAuthGuard.request(COURSES_ENDPOINT + "?action=get&course_id=" + encodeURIComponent(courseId)); }
+ catch (_) { result = {ok:false, type:"network"}; }
+ if (!QuynzaAuthGuard.isAuthorized() || revision !== selectionRevision) return;
+ if (result.ok && result.status === 200 && result.data?.data?.course_id === courseId && QuynzaCourseData.valid(result.data.data.json_data)) {
+  status.textContent = "El curso ya existe. Selecciónelo en la lista para editarlo."; return;
+ }
+ if (!result.ok && result.type === "http" && result.status === 404 && result.data?.code === "COURSE_NOT_FOUND") {
+  const preserve = uncertainCourses.has(courseId) && currentCourseId === courseId && courseMode === "create";
+  uncertainCourses.delete(courseId); courseMode = "create"; currentCourseId = courseId;
+  currentJsonOriginal = {estructura: [{id:"inicio", titulo:"Inicio", archivo:"index.html"}]};
+  if (!preserve) document.getElementById("json-editor").value = JSON.stringify(currentJsonOriginal, null, 2);
+  document.getElementById("curso-seleccionado-label").textContent = "Registro nuevo (borrador): " + courseId;
+  document.getElementById("btn-guardar-json").textContent = "Registrar curso";
+  habilitarCurso(true); document.getElementById("btn-probar-curso").disabled = true;
+  status.textContent = "Ausencia confirmada. Prepare y registre el borrador."; return;
+ }
+ status.textContent = courseError(result.ok ? {type:"unexpected"} : result) + " No se habilitó la creación.";
+}
 
 async function validarDesdeEditor() {
     const editor = document.getElementById("json-editor");
@@ -167,66 +201,18 @@ async function ejecutarValidacion(json) {
 }
 
 function validarEstructuraCurso(json) {
-    const errors = [];
-    const warnings = [];
-
-    if (!json || typeof json !== "object") {
-        errors.push("El JSON raíz no es un objeto.");
-        return { errors, warnings, summary: null };
+    const errors = [], warnings = [];
+    if (!QuynzaCourseData.valid(json)) errors.push("Estructura inválida: revise inicio, IDs únicos, títulos, archivos HTML relativos e items.");
+    const ids = new Set(); let nodes = 0, lessons = 0;
+    const stack = Array.isArray(json?.estructura) ? [...json.estructura] : [];
+    while (stack.length) {
+        const node = stack.pop();
+        if (!node || typeof node !== "object" || Array.isArray(node)) continue;
+        nodes++; if (typeof node.id === "string") ids.add(node.id);
+        if (typeof node.archivo === "string") lessons++;
+        if (Array.isArray(node.items)) stack.push(...node.items);
     }
-
-    const ids = [];
-    let lessonCount = 0;
-    let nodesCount = 0;
-
-    function traverse(node) {
-        if (Array.isArray(node)) {
-            node.forEach(traverse);
-            return;
-        }
-        if (!node || typeof node !== "object") return;
-
-        nodesCount++;
-
-        if (node.id) {
-            ids.push(node.id);
-        }
-
-        if (node.content || node.content_html || node.archivo || node.file) {
-            lessonCount++;
-        }
-
-        for (const k in node) {
-            if (Object.prototype.hasOwnProperty.call(node, k)) {
-                traverse(node[k]);
-            }
-        }
-    }
-
-    traverse(json);
-
-    const idCounts = ids.reduce((acc, id) => {
-        acc[id] = (acc[id] || 0) + 1;
-        return acc;
-    }, {});
-    const duplicatedIds = Object.keys(idCounts).filter(id => idCounts[id] > 1);
-
-    if (duplicatedIds.length > 0) {
-        errors.push(`Existen IDs duplicados: ${duplicatedIds.join(", ")}`);
-    }
-
-    if (lessonCount === 0) {
-        warnings.push("No se detectaron nodos que parezcan lecciones (sin campos content/content_html/archivo/file).");
-    }
-
-    const summary = {
-        totalNodos: nodesCount,
-        totalIds: ids.length,
-        idsUnicos: ids.length - duplicatedIds.length,
-        leccionesDetectadas: lessonCount
-    };
-
-    return { errors, warnings, summary };
+    return {errors, warnings, summary:{totalNodos:nodes, totalIds:nodes, idsUnicos:ids.size, leccionesDetectadas:lessons}};
 }
 
 async function validarArchivosCurso(courseId, json) {
@@ -234,63 +220,13 @@ async function validarArchivosCurso(courseId, json) {
     const warnings = [];
     const archivos = new Set();
 
-    // 1) Buscar todos los nodos con campo "archivo"
-    function buscarArchivos(node) {
-        if (Array.isArray(node)) {
-            node.forEach(buscarArchivos);
-            return;
-        }
-        if (!node || typeof node !== "object") return;
-
-        if (node.archivo) {
-            archivos.add(node.archivo);
-        }
-
-        for (const k in node) {
-            if (Object.prototype.hasOwnProperty.call(node, k)) {
-                buscarArchivos(node[k]);
-            }
-        }
+    if (!validCourseId(courseId) || !QuynzaCourseData.valid(json)) {
+        return {errors:["Estructura o identificador inválido; no se comprobaron archivos."], warnings, summary:null};
     }
-
-    buscarArchivos(json);
-
+    const stack = [...json.estructura];
+    while (stack.length) { const node = stack.pop(); archivos.add(node.archivo); if (node.items) stack.push(...node.items); }
     const totalArchivos = archivos.size;
-
-    if (totalArchivos === 0) {
-        warnings.push("No se encontraron campos 'archivo' en el JSON.");
-        return {
-            errors,
-            warnings,
-            summary: {
-                archivosTotales: 0,
-                archivosOk: 0,
-                archivosFaltantes: 0
-            }
-        };
-    }
-
-    // 2) Rutas base según curso
-    const baseMap = {
-        logica: "/products/curso_logica/contenido/",
-        iot: "/products/curso_iot/contenido/",
-        micropython: "/products/curso_micropython/contenido/"
-    };
-
-    const basePath = baseMap[courseId];
-    if (!basePath) {
-        errors.push("La ruta base del curso no está definida.");
-        return {
-            errors,
-            warnings,
-            summary: {
-                archivosTotales: totalArchivos,
-                archivosOk: 0,
-                archivosFaltantes: totalArchivos
-            }
-        };
-    }
-
+    const basePath = "/products/curso_" + courseId + "/contenido/";
     let okCount = 0;
     let missingCount = 0;
 
@@ -306,11 +242,11 @@ async function validarArchivosCurso(courseId, json) {
                 okCount++;
             } else {
                 missingCount++;
-                errors.push(`Archivo no encontrado (${resp.status}): ${fullUrl}`);
+                warnings.push(resp.status === 404 ? `Archivo no encontrado (404): ${fullUrl}` : `Archivo temporalmente inaccesible (${resp.status}): ${fullUrl}`);
             }
         } catch (e) {
             missingCount++;
-            errors.push(`Error al intentar acceder: ${fullUrl}`);
+            warnings.push(`Archivo temporalmente inaccesible: ${fullUrl}`);
         }
     }
 
@@ -410,29 +346,56 @@ function mostrarResultadosValidacion({ errors, warnings, summary }) {
    4. Guardar / revertir
    ============================================================ */
 
+function jsonIgual(a, b) {
+ if (a === b) return true;
+ if (!a || !b || typeof a !== "object" || typeof b !== "object" || Array.isArray(a) !== Array.isArray(b)) return false;
+ const ak = Object.keys(a), bk = Object.keys(b);
+ return ak.length === bk.length && ak.every(k => Object.prototype.hasOwnProperty.call(b, k) && jsonIgual(a[k], b[k]));
+}
 async function escribirCurso(path, body, json, courseId, revision) {
- if (writingCourse || !courseReady || revision !== selectionRevision) return;
- writingCourse = true; habilitarCurso(false);
- const result = await QuynzaAuthGuard.request(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)});
-    if (!QuynzaAuthGuard.isAuthorized()) return;
- writingCourse = false;
- if (revision !== selectionRevision && requestedCourseId === courseId) { ++selectionRevision; habilitarCurso(false); document.getElementById("courses-status").textContent = "El curso puede haber cambiado. Vuelva a seleccionarlo."; }
- const valid = result.ok && Array.isArray(result.data.data) && result.data.data.some(row => row && row.course_id === courseId) && typeof result.data.message === "string";
- if (!valid) {
-  const fallo = result.ok ? {type:"unexpected"} : result; alert(courseError(fallo, true));
-  if (revision === selectionRevision) { if (["timeout", "network", "unexpected"].includes(fallo.type)) document.getElementById("courses-status").textContent = courseError(fallo, true); else habilitarCurso(true); }
-  return;
+ if (writingCourse || !courseReady || revision !== selectionRevision || uncertainCourses.has(courseId)) return;
+ if (!validarEstructuraCurso(json).errors.length) {
+  writingCourse = true; habilitarCurso(false);
+  let result;
+  try { result = await QuynzaAuthGuard.request(path, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)}); }
+  catch (_) { result = {ok:false, type:"network"}; }
+  writingCourse = false;
+  if (!QuynzaAuthGuard.isAuthorized()) return;
+  const rows = result.data?.data, expected = body.action === "create" ? 201 : 200;
+  const valid = result.ok && result.status === expected && Array.isArray(rows) && rows.length === 1 && rows[0]?.course_id === courseId && jsonIgual(rows[0].json_data, json);
+  if (!valid) {
+   const conflict = body.action === "create" && result.status === 409 && result.data?.code === "COURSE_ALREADY_EXISTS";
+   const definite = result.type === "http" && (result.status === 400 || (result.status === 404 && result.data?.code === "COURSE_NOT_FOUND") || conflict);
+   if (!definite) uncertainCourses.add(courseId);
+   const message = conflict ? "El curso ya existe. Se conserva el borrador." : definite ? "El servicio rechazó la operación (HTTP " + result.status + ")." : "No pudo confirmarse la escritura. Vuelva a consultar el curso antes de operar.";
+   alert(message);
+   if (revision === selectionRevision) { document.getElementById("courses-status").textContent = message; if (definite) { habilitarCurso(true); if (courseMode === "create") document.getElementById("btn-probar-curso").disabled = true; } }
+   else if (!definite && requestedCourseId === courseId) { ++selectionRevision; habilitarCurso(false); document.getElementById("courses-status").textContent = message; }
+   return;
+  }
+  if (revision === selectionRevision) {
+   currentJsonOriginal = json; courseMode = "edit";
+   document.getElementById("json-editor").value = JSON.stringify(json, null, 2);
+   document.getElementById("curso-seleccionado-label").textContent = "Curso seleccionado: " + inferCourseTitle(json, courseId) + " (" + courseId + ")";
+   document.getElementById("btn-guardar-json").textContent = "Guardar cambios";
+   habilitarCurso(true); document.getElementById("courses-status").textContent = "Escritura confirmada.";
+  } else if (requestedCourseId === courseId) {
+   uncertainCourses.add(courseId); ++selectionRevision; habilitarCurso(false);
+   document.getElementById("courses-status").textContent = "El curso puede haber cambiado. Vuelva a consultarlo.";
+  }
+  alert("Escritura confirmada."); cargarCursos(); return;
  }
- alert(path.endsWith("courses_upload") ? "JSON cargado correctamente." : "Cambios guardados correctamente.");
- if (revision === selectionRevision) { currentJsonOriginal = json; document.getElementById("json-editor").value = JSON.stringify(json, null, 2); habilitarCurso(true); }
- cargarCursos();
+ mostrarResultadosValidacion(validarEstructuraCurso(json)); alert("La estructura del JSON es inválida.");
 }
 async function guardarCambiosJson() {
  if (!currentCourseId || !courseReady || writingCourse) return;
  let parsed; try { parsed = JSON.parse(document.getElementById("json-editor").value); } catch (e) { alert("El JSON no es válido: " + e.message); return; }
+ const validation = validarEstructuraCurso(parsed); mostrarResultadosValidacion(validation);
+ if (validation.errors.length) { alert("La estructura del JSON es inválida."); return; }
  const courseId = currentCourseId, revision = selectionRevision;
- if (!confirm("¿Guardar cambios en Supabase para el curso " + courseId + "?")) return;
- await escribirCurso(COURSES_ENDPOINT, {action:"save", course_id:courseId, json_data:parsed}, parsed, courseId, revision);
+ const action = courseMode === "create" ? "create" : "save";
+ if (!confirm((action === "create" ? "¿Registrar" : "¿Guardar cambios en") + " el curso " + courseId + "?")) return;
+ await escribirCurso(COURSES_ENDPOINT, {action, course_id:courseId, json_data:parsed}, parsed, courseId, revision);
 }
 
 function revertirCambiosJson() {
@@ -447,8 +410,8 @@ function revertirCambiosJson() {
    ============================================================ */
 
 function probarCurso() {
-    if (!currentCourseId) return;
-    const url = `/products/curso_${currentCourseId}/index.html?preview=true`;
+    if (!courseReady || courseMode !== "edit" || !validCourseId(currentCourseId)) return;
+    const url = `/products/curso_${currentCourseId}/contenido/index.html`;
     window.open(url, "_blank");
 }
 
@@ -458,7 +421,11 @@ async function handleFileUpload(evt) {
  const courseId = currentCourseId, revision = selectionRevision; let json;
  try { json = JSON.parse(await file.text()); } catch (_) { alert("El archivo JSON no es válido."); return; }
  if (revision !== selectionRevision || !courseReady || writingCourse) return;
+ const validation = validarEstructuraCurso(json); mostrarResultadosValidacion(validation);
+ if (validation.errors.length) { alert("La estructura del JSON es inválida."); return; }
+ document.getElementById("json-editor").value = JSON.stringify(json, null, 2);
+ evt.target.value = "";
+ if (courseMode === "create") return;
  if (!confirm("¿Cargar archivo JSON para el curso '" + courseId + "'? Esto reemplazará la versión actual.")) return;
  await escribirCurso("/admin/courses_upload", {course_id:courseId, json_data:json}, json, courseId, revision);
- evt.target.value = "";
 }

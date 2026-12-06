@@ -8,7 +8,11 @@
     async function request(path, options = {}) {
         const controller = new AbortController();
         const timeout = options.timeout === undefined ? DEFAULT_TIMEOUT : options.timeout;
-        let status = null, timedOut = false, timer;
+        let status = null, timedOut = false, timer, retryAfter;
+        const withRetryAfter = result => {
+            if (options.includeRetryAfter === true && result.status === 429 && retryAfter !== undefined) result.retryAfter = retryAfter;
+            return result;
+        };
         const deadline = new Promise((_, reject) => {
             timer = setTimeout(() => {
                 timedOut = true;
@@ -23,6 +27,11 @@
                     body: options.body, signal: controller.signal, credentials: options.credentials || "same-origin"
                 });
                 status = response.status;
+                if (options.includeRetryAfter === true && status === 429 && response.headers) {
+                    const value = response.headers.get("retry-after");
+                    if (typeof value === "string" && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 900)
+                        retryAfter = Number(value);
+                }
                 const limit = 2 * 1024 * 1024;
                 const length = response.headers && response.headers.get("content-length");
                 if (length && Number(length) > limit) { controller.abort(); return { ok: false, type: "unexpected", status }; }
@@ -50,9 +59,9 @@
                 if (!response.ok) return { ok: false, type: "http", status, data };
                 return { ok: true, status, data };
             })();
-            return await Promise.race([operation, deadline]);
+            return withRetryAfter(await Promise.race([operation, deadline]));
         } catch (_) {
-            return { ok: false, type: timedOut ? "timeout" : "network", status };
+            return withRetryAfter({ ok: false, type: timedOut ? "timeout" : "network", status });
         } finally {
             clearTimeout(timer);
         }

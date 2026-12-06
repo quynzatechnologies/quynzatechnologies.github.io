@@ -1,134 +1,96 @@
-document.getElementById("contact-form").addEventListener("submit", async function (e) {
-    e.preventDefault();
+﻿(function () {
+    "use strict";
+    const form = document.getElementById("contact-form");
+    const response = document.getElementById("contact-response");
+    const button = document.getElementById("contact-submit-btn");
+    const controls = /[\u0000-\u001f\u007f-\u009f]/;
+    const messageControls = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/;
+    const subjects = new Set(["soporte", "cotizacion", "capacitacion", "cursos", "otro"]);
+    let inFlight = false, blockedUntil = 0;
+    const uncertain = "No se confirmó la recepción. El mensaje podría haberse recibido; evita repetir el envío inmediatamente.";
 
-    const errorBox = document.getElementById("contact-response");
-    const submitBtn = document.getElementById("contact-submit-btn");
-    errorBox.innerHTML = "";
-    errorBox.style.display = "none";
-
-    // Anti-bot honeypot
-    if (document.getElementById("hp").value !== "") {
-        return; // bot detected, silently ignore
+    function show(message, kind) {
+        response.textContent = "";
+        const alert = document.createElement("div");
+        alert.className = "alert alert-" + kind;
+        alert.textContent = message;
+        response.appendChild(alert);
     }
-
-    const data = {
-        name: document.getElementById("name").value.trim(),
-        email: document.getElementById("email").value.trim(),
-        phone: document.getElementById("phone").value.trim(),
-        company: document.getElementById("company").value.trim(),
-        subject: document.getElementById("subject").value,
-        message: document.getElementById("message").value.trim(),
-        privacyAccepted: document.getElementById("privacy").checked,
-        source_page: window.location.pathname,
-    };
-
-    // Validaciones robustas
-    const validationError = validateContactData(data);
-    if (validationError) {
-        errorBox.innerHTML = `<div class="alert alert-danger">${validationError}</div>`;
-        errorBox.style.display = "block";
-        return;
+    function validEmail(email) {
+        const parts = email.split("@");
+        if (email.length > 254 || parts.length !== 2) return false;
+        const [local, domain] = parts;
+        if (local.length > 64 || !/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/.test(local)) return false;
+        const labels = domain.split(".");
+        return domain.length <= 253 && labels.length >= 2 && labels.every(label => label.length <= 63 && /^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label));
     }
-
-    // Anti-Flood: 1 envío cada 30 segundos
-    const lastSent = localStorage.getItem("last_contact_time");
-    if (lastSent && Date.now() - lastSent < 30000) {
-        errorBox.innerHTML =
-            `<div class="alert alert-warning">Debes esperar unos segundos antes de enviar otro mensaje.</div>`;
-        errorBox.style.display = "block";
-        return;
-    }
-
-    // Deshabilitar botón
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Enviando...";
-
-    try {
-        const res = await fetch("https://backend-quynza-pages.vercel.app/api/contact", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(data),
-        });
-
-        const text = await res.text();
-        let json;
-        try { json = JSON.parse(text); } 
-        catch { json = { error: text }; }
-
-        if (res.ok) {
-            localStorage.setItem("last_contact_time", Date.now());
-
-            errorBox.innerHTML =
-                `<div class="alert alert-success">
-                    Mensaje enviado correctamente. Nos pondremos en contacto contigo pronto.
-                </div>`;
-            errorBox.style.display = "block";
-
-            document.getElementById("contact-form").reset();
-        } else {
-            errorBox.innerHTML =
-                `<div class="alert alert-danger">Error: ${json.error || "No se pudo enviar el mensaje"}</div>`;
-            errorBox.style.display = "block";
+    function validate(raw) {
+        for (const key of ["name", "email", "phone", "company", "subject", "source_page", "hp"]) {
+            if (controls.test(raw[key])) return "Revisa los caracteres de los campos.";
         }
-
-    } catch (err) {
-        console.error(err);
-        errorBox.innerHTML =
-            `<div class="alert alert-danger">No se pudo conectar con el servidor.</div>`;
-        errorBox.style.display = "block";
+        if (messageControls.test(raw.message) || /\r(?!\n)/.test(raw.message)) return "Revisa los caracteres del mensaje.";
+        const d = Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, typeof value === "string" ? value.trim() : value]));
+        if (d.name.length < 3 || d.name.length > 80) return "El nombre debe tener entre 3 y 80 caracteres.";
+        if (!validEmail(d.email)) return "Ingresa un correo electrónico válido.";
+        if (d.phone && (d.phone.length < 7 || d.phone.length > 20 || !/^\+?[0-9][0-9 ()-]*$/.test(d.phone) || (d.phone.match(/[0-9]/g) || []).length < 7)) return "Ingresa un teléfono válido.";
+        if (d.company.length > 80) return "La empresa debe tener como máximo 80 caracteres.";
+        if (!subjects.has(d.subject)) return "Selecciona un motivo de contacto válido.";
+        if (d.message.length < 10 || d.message.length > 2000) return "El mensaje debe tener entre 10 y 2000 caracteres.";
+        if (d.privacyAccepted !== true) return "Debes aceptar la política de tratamiento de datos.";
+        const path = d.source_page;
+        if (path && (path.length > 256 || !path.startsWith("/") || path.startsWith("//") || path.includes("\\") || /[?#%]/.test(path) || path.split("/").some(part => part === "." || part === ".."))) return "No se pudo identificar la página de origen.";
+        return null;
     }
-
-    // Restaurar botón
-    submitBtn.disabled = false;
-    submitBtn.textContent = "Enviar Mensaje";
-});
-
-
-// ---------------------------------------------------------------
-// VALIDADOR GENERAL (Robusto)
-// ---------------------------------------------------------------
-function validateContactData(data) {
-
-    if (data.name.length < 3) {
-        return "El nombre debe tener al menos 3 caracteres.";
+    function previousDeadline() {
+        try {
+            const value = Number(localStorage.getItem("last_contact_time"));
+            if (Number.isFinite(value) && value > 0 && value <= Date.now()) return value + 30000;
+        } catch (_) { /* almacenamiento opcional */ }
+        return 0;
     }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(data.email)) {
-        return "Ingresa un correo electrónico válido.";
-    }
-
-    if (!data.subject || data.subject === "") {
-        return "Debes seleccionar un motivo de contacto.";
-    }
-
-    if (data.message.length < 10) {
-        return "El mensaje debe tener al menos 10 caracteres.";
-    }
-
-    if (data.message.length > 2000) {
-        return "El mensaje es demasiado largo (máximo 2000 caracteres).";
-    }
-
-    if (!data.privacyAccepted) {
-        return "Debes aceptar la política de tratamiento de datos.";
-    }
-
-    if (data.phone.length > 0) {
-        const phoneRegex = /^[0-9+\-\s()]{7,20}$/;
-        if (!phoneRegex.test(data.phone)) {
-            return "El teléfono contiene un formato inválido.";
-        }
-    }
-
-    const forbidden = /<script|<\/script|javascript:/i;
-    if (forbidden.test(data.message)) {
-        return "El mensaje contiene contenido no permitido.";
-    }
-
-    if (/^[^a-zA-ZáéíóúÁÉÍÓÚñÑ]+$/.test(data.message)) {
-        return "El mensaje debe contener contenido significativo.";
-    }
-
-    return null; // Todo OK
-}
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (inFlight) return;
+        response.textContent = "";
+        if (document.getElementById("hp").value !== "") return;
+        const remaining = Math.max(blockedUntil, previousDeadline()) - Date.now();
+        if (remaining > 0) { show("Debes esperar antes de enviar otro mensaje.", "warning"); return; }
+        const data = {
+            name: document.getElementById("name").value, email: document.getElementById("email").value,
+            phone: document.getElementById("phone").value, company: document.getElementById("company").value,
+            subject: document.getElementById("subject").value, message: document.getElementById("message").value,
+            privacyAccepted: document.getElementById("privacy").checked, source_page: window.location.pathname,
+            hp: document.getElementById("hp").value
+        };
+        const error = validate(data);
+        if (error) { show(error, "danger"); return; }
+        const body = JSON.stringify(data);
+        if (new TextEncoder().encode(body).length > 16 * 1024) { show("La solicitud es demasiado grande.", "danger"); return; }
+        if (!window.QuynzaAPI || typeof window.QuynzaAPI.request !== "function") { show("El formulario no está disponible temporalmente.", "danger"); return; }
+        inFlight = true;
+        button.disabled = true;
+        button.textContent = "Enviando...";
+        try {
+            const result = await window.QuynzaAPI.request("/contact", {
+                method: "POST", headers: { "Content-Type": "application/json" }, body,
+                credentials: "omit", includeRetryAfter: true
+            });
+            if (result && result.ok === true && result.status === 200 && result.data && typeof result.data === "object" && !Array.isArray(result.data) && result.data.success === true) {
+                blockedUntil = Date.now() + 30000;
+                try { localStorage.setItem("last_contact_time", String(Date.now())); } catch (_) { /* almacenamiento opcional */ }
+                form.reset();
+                show("Hemos recibido tu mensaje. Nos pondremos en contacto contigo pronto.", "success");
+            } else if (result && result.status === 429) {
+                const seconds = Number.isInteger(result.retryAfter) && result.retryAfter >= 1 && result.retryAfter <= 900 ? result.retryAfter : null;
+                blockedUntil = Date.now() + (seconds || 60) * 1000;
+                show(seconds ? `Demasiados intentos. Espera ${seconds} segundos antes de intentarlo de nuevo.` : "Demasiados intentos. Espera antes de intentarlo de nuevo.", "warning");
+            } else if (result && result.status === 400) show("Los datos no son válidos. Revisa los campos.", "danger");
+            else if (result && result.status === 403) show("El formulario no está disponible desde este origen.", "danger");
+            else if (result && (result.status === 405 || result.status === 415)) show("El formulario es incompatible con el servicio disponible.", "danger");
+            else if (result && result.status === 413) show("La solicitud es demasiado grande.", "danger");
+            else if (result && result.status === 503 && result.data && result.data.code === "SERVICE_UNAVAILABLE") show("El servicio no está disponible temporalmente.", "danger");
+            else show(uncertain, "danger");
+        } catch (_) { show(uncertain, "danger"); }
+        finally { inFlight = false; button.disabled = false; button.textContent = "Enviar Mensaje"; }
+    });
+})();

@@ -109,7 +109,7 @@
     if (!own(st.registros, id)) st.registros[id] = { leccion_id: id, completado: false, tiempo_lectura_seg: 0 };
     return st.registros[id];
   }
-  function payload(record) { return { leccion_id: record.leccion_id, completado: record.completado, ultima_visita: record.ultima_visita || new Date().toISOString(), tiempo_lectura_seg: typeof record.tiempo_lectura_seg === "number" && Number.isFinite(record.tiempo_lectura_seg) && record.tiempo_lectura_seg >= 0 ? record.tiempo_lectura_seg : 0 }; }
+  function payload(record, modo) { const result = { modo, leccion_id: record.leccion_id, ultima_visita: record.ultima_visita || new Date().toISOString(), tiempo_lectura_seg: typeof record.tiempo_lectura_seg === "number" && Number.isFinite(record.tiempo_lectura_seg) && record.tiempo_lectura_seg >= 0 ? record.tiempo_lectura_seg : 0 }; if (modo === "estado") result.completado = record.completado; return result; }
   function write(st, id, snapshot, version, explicit, recovering = false) {
     const previous = st.writes[id] || Promise.resolve();
     const operation = previous.then(async () => {
@@ -117,7 +117,12 @@
       if (st.remoteReadFailed || (st.recovering && !recovering)) return { ok: false, reason: "READ_FAILED" };
       let result; try { result = await ProgresoAPI.guardarProgreso(st.courseId, snapshot); } catch (_) { result = { ok: false, reason: "NETWORK_ERROR" }; }
       if (!current(st)) return { ok: false, reason: "SESSION_ERROR" };
-      if (result.ok && explicit && st.versions[id] === version && st.pendientes[id] === snapshot.completado) delete st.pendientes[id];
+      if (result.ok && st.versions[id] === version && (explicit ? st.pendientes[id] === snapshot.completado : !own(st.pendientes, id))) {
+        const authoritative = result.data.data[0], localRow = st.registros[id];
+        st.registros[id] = newestVisit({ ...authoritative }, localRow, authoritative);
+        if (authoritative.completado) st.completadas.add(id); else st.completadas.delete(id);
+        if (explicit) delete st.pendientes[id];
+      }
       if (!result.ok) st.syncUnconfirmed = true;
       else if (explicit && !Object.keys(st.pendientes).length) st.syncUnconfirmed = false;
       save(st); notice(st); return result;
@@ -130,14 +135,14 @@
     const st = states[courseId]; if (!valid(st, id)) return;
     st.ultima_leccion = id; const record = row(st, id); record.ultima_visita = new Date().toISOString(); save(st);
     if (st.remoteReadFailed || own(st.pendientes, id)) return { ok: false, reason: "READ_FAILED" };
-    return write(st, id, payload(record), st.versions[id], false);
+    return write(st, id, payload(record, "visita"), st.versions[id], false);
   }
   function setCompleted(courseId, id, value) {
     const st = states[courseId]; if (!valid(st, id)) return;
     const record = row(st, id); record.completado = value; record.ultima_visita = new Date().toISOString();
     if (value) st.completadas.add(id); else st.completadas.delete(id);
     st.pendientes[id] = value; st.versions[id] = (st.versions[id] || 0) + 1; st.syncUnconfirmed = true;
-    save(st); notice(st); return write(st, id, payload(record), st.versions[id], true);
+    save(st); notice(st); return write(st, id, payload(record, "estado"), st.versions[id], true);
   }
   function marcarComoCompletado(courseId, id) { return setCompleted(courseId, id, true); }
   function toggleCompletado(courseId, id) { const st = states[courseId]; if (valid(st, id)) return setCompleted(courseId, id, !st.completadas.has(id)); }
@@ -156,7 +161,7 @@
       for (const id of Object.keys(st.pendientes)) {
         if (!current(st)) return { ok: false, reason: "SESSION_ERROR" };
         if (!st.allLessons.includes(id)) continue;
-        const result = await write(st, id, payload(st.registros[id]), st.versions[id], true, true);
+        const result = await write(st, id, payload(st.registros[id], "estado"), st.versions[id], true, true);
         if (!result.ok) { notice(st); return result; }
       }
       st.syncUnconfirmed = Object.keys(st.pendientes).length > 0; save(st); notice(st);

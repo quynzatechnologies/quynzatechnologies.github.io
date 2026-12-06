@@ -116,7 +116,15 @@ Durante una indisponibilidad se puede seguir estudiando y las modificaciones que
 
 Entre dispositivos, una modificación explícita pendiente de este navegador prevalece sobre la lectura del servidor y puede sobrescribir un cambio simultáneo de otro dispositivo. No se garantiza consistencia distribuida ni se resuelven conflictos avanzados. Las claves `progreso_local_iot`, `progreso_local_logica` y `progreso_local_micropython` quedan intactas y no se asignan a ningún estudiante. No se modifican datos históricos del servidor.
 
-El backend actual puede actualizar `fecha_completado` al guardar una visita de una lección ya completada. La medición del tiempo de lectura y el rediseño de estadísticas administrativas son mejoras opcionales posteriores.
+La medición del tiempo de lectura y el rediseño de estadísticas administrativas son mejoras opcionales posteriores.
+
+## INT-08C.2: visitas y estado de finalización
+
+Las visitas envían `modo: "visita"` sin `completado`. Marcar, desmarcar y recuperar pendientes envían `modo: "estado"` con un booleano. El servidor devuelve la fila autoritativa, incluida `fecha_completado`, que puede ser histórica y nula. El navegador la reconcilia con el registro y los indicadores locales, conservando la visita local más reciente. Una respuesta tardía no modifica la última lección ni desplaza una modificación explícita posterior; las escrituras se serializan por lección. Tras una lectura fallida se suspenden escrituras hasta sincronizar mediante una nueva lectura. No hay reintentos automáticos.
+
+La serialización es local: cambios explícitos simultáneos entre dispositivos pueden sobrescribirse según el orden de llegada al servidor, sin resolución distribuida de conflictos. Una respuesta incierta no confirma la operación. Los registros de lecciones históricas y las claves locales existentes se conservan.
+
+**Activación obligatoriamente coordinada:** primero aplicar y validar la migración atómica, luego activar y validar el backend compatible, y solo después publicar este frontend. No publicar el frontend nuevo contra el backend anterior: este puede ignorar `modo` e interpretar la ausencia de `completado` como `false`, borrando una finalización. No existe negociación de versiones ni fallback para esa transición.
 
 ## INT-03.6A: validación local y límites
 

@@ -233,7 +233,16 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
 
     // Registrar progreso
     if (!authorizedStudent()) return;
-    ProgresoState.onLessonChange("logica", lessonId);
+    const progressContext = ProgresoState.getState("logica");
+    const displayedButton = document.getElementById("btn-completar");
+    Promise.resolve(ProgresoState.onLessonChange("logica", lessonId)).then(result => {
+        if (!result?.ok || authorizedStudent() !== identity ||
+            !window.QuynzaAuthGuard.hasCourseAccess("logica") ||
+            ProgresoState.getState("logica") !== progressContext) return;
+        highlightCompletedLessons("logica");
+        if (document.getElementById("btn-completar") === displayedButton)
+            insertCompletionButton("logica", lessonId);
+    });
 
     // Actualizar menú lateral ✔/✘
     highlightCompletedLessons("logica");

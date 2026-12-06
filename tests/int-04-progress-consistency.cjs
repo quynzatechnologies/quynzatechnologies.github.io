@@ -11,7 +11,8 @@ function setup(initial={}) {
   const values = {...initial}; let session = {role:'student',courseIds:['iot','logica','micropython'],user:{id:'A'}}; let online=true, remote=[], writes=[], handler=null;
   const document={getElementById:()=>null};
   const c={console,document,localStorage:{getItem:k=>values[k]??null,setItem:(k,v)=>values[k]=String(v)}, QuynzaAuthGuard:{isAuthorized:()=>!!session,hasCourseAccess:id=>!!session && session.courseIds.includes(id),identity:()=>session}};
-  c.window=c; c.ProgresoAPI={obtenerProgreso:async()=>online?{ok:true,data:data(remote.map(x=>({...x})))}:{ok:false}, guardarProgreso:async(course,p)=>{writes.push({...p}); if(handler) return handler(p); remote=remote.filter(x=>x.leccion_id!==p.leccion_id).concat({...p,user_id:session.user.id}); return {ok:true};}};
+  // El mock conserva el estado en visitas y devuelve la fila autoritativa completa.
+  c.window=c; c.ProgresoAPI={obtenerProgreso:async()=>online?{ok:true,data:data(remote.map(x=>({...x})))}:{ok:false}, guardarProgreso:async(course,p)=>{writes.push({...p}); if(handler) { const result=await handler(p); if (!result.ok) return result; } const prior=remote.find(x=>x.leccion_id===p.leccion_id); const saved={...p,user_id:session.user.id,completado:p.modo==='visita'?(prior?.completado??false):p.completado,fecha_completado:prior?.fecha_completado??null}; remote=remote.filter(x=>x.leccion_id!==p.leccion_id).concat(saved); return {ok:true,data:{data:[saved]}};}};
   vm.createContext(c); vm.runInContext(code('progreso_state'),c);
   return {c,values,writes, state:c.ProgresoState, remote:r=>remote=r, online:x=>online=x, handler:f=>handler=f, change:id=>session={role:'student',courseIds:['iot','logica','micropython'],user:{id}}};
 }

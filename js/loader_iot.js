@@ -205,7 +205,16 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     // Registrar progreso (última visita) + sincronizar backend
     // --------------------------------------------------------
     if (!authorizedStudent()) return;
-    ProgresoState.onLessonChange("iot", lessonId);
+    const progressContext = ProgresoState.getState("iot");
+    const displayedButton = document.getElementById("btn-completar");
+    Promise.resolve(ProgresoState.onLessonChange("iot", lessonId)).then(result => {
+        if (!result?.ok || authorizedStudent() !== identity ||
+            !window.QuynzaAuthGuard.hasCourseAccess("iot") ||
+            ProgresoState.getState("iot") !== progressContext) return;
+        highlightCompletedLessons("iot");
+        if (document.getElementById("btn-completar") === displayedButton)
+            insertCompletionButton("iot", lessonId);
+    });
 
     // --------------------------------------------------------
     // Actualizar UI de ✔ en menú lateral

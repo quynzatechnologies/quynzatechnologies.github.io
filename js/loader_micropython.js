@@ -192,7 +192,16 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
 
     // Registrar progreso
     if (!authorizedStudent()) return;
-    ProgresoState.onLessonChange("micropython", lessonId);
+    const progressContext = ProgresoState.getState("micropython");
+    const displayedButton = document.getElementById("btn-completar");
+    Promise.resolve(ProgresoState.onLessonChange("micropython", lessonId)).then(result => {
+        if (!result?.ok || authorizedStudent() !== identity ||
+            !window.QuynzaAuthGuard.hasCourseAccess("micropython") ||
+            ProgresoState.getState("micropython") !== progressContext) return;
+        highlightCompletedLessons("micropython");
+        if (document.getElementById("btn-completar") === displayedButton)
+            insertCompletionButton("micropython", lessonId);
+    });
 
     // Actualizar ✔ completadas
     highlightCompletedLessons("micropython");

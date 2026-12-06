@@ -50,7 +50,7 @@
                             <p>Si prefieres escribirnos directamente, completa el siguiente formulario y nos pondremos en contacto contigo a la mayor brevedad.</p>
 
                             <!-- Contact Form -->
-                            <form id="contact-form" novalidate>
+                            <form id="contact-form" method="post" novalidate>
 
                                 <!-- Honeypot Anti-Bot -->
                                 <input type="text" id="hp" name="hp" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -101,13 +101,13 @@
                                     <label for="privacy">Acepto la política de tratamiento de datos.</label>
                                 </div>
 
-                                <button type="submit" class="btn btn-neutral" id="contact-submit-btn">
+                                <button type="submit" class="btn btn-neutral" id="contact-submit-btn" disabled>
                                     Enviar Mensaje
                                 </button>
                             </form>
 
                             <!-- Error / success box -->
-                            <div id="contact-response" style="margin-top:15px;" role="status" aria-live="polite" aria-atomic="true"></div>
+                            <div id="contact-response" style="margin-top:15px;" role="status" aria-live="polite" aria-atomic="true">El formulario no está disponible. Puedes comunicarte por correo o teléfono.</div>
 
                         </div>
                     </div>

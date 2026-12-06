@@ -7,17 +7,26 @@ const html = source('contact/index.html');
 function harness(handler, options = {}) {
   const defaults = {name:'María Pérez',email:'a.b+tag@example.co',phone:'+57 (123) 456-7890',company:'Quynza',subject:'soporte',message:'Hola <script>alert(1)</script>',hp:''};
   const elements = Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,{value:v}]));
-  elements.privacy={checked:true}; elements['contact-submit-btn']={disabled:false,textContent:'Enviar Mensaje'};
+  elements.privacy={checked:true}; elements['contact-submit-btn']={disabled:true,textContent:'Enviar Mensaje'};
   const box=elements['contact-response']={children:[],appendChild(v){this.children.push(v);},set textContent(v){this.children=[];},get textContent(){return this.children.map(x=>x.textContent).join('');}};
-  let submit, resets=0, calls=[]; const form=elements['contact-form']={addEventListener(_,fn){submit=fn;},reset(){resets++;for(const k of Object.keys(defaults)) elements[k].value='';elements.privacy.checked=false;}};
+  let submit, resets=0, calls=[], disabledAtRegistration; const form=elements['contact-form']={addEventListener(_,fn){disabledAtRegistration=elements['contact-submit-btn'].disabled;if(options.registrationError)throw Error('registration');submit=fn;},reset(){resets++;for(const k of Object.keys(defaults)) elements[k].value='';elements.privacy.checked=false;}};
+  if(options.missing) delete elements[options.missing];
   const document={getElementById:id=>elements[id],createElement:()=>({textContent:'',className:''})};
   const store={}; const storage={getItem(k){if(options.readError)throw Error('private');return store[k]??null;},setItem(k,v){if(options.writeError)throw Error('private');store[k]=v;}};
   let now=1000000; class FakeDate extends Date {static now(){return now;}}
   const window={location:{pathname:'/contact/'}}; if(handler)window.QuynzaAPI={request:async (...args)=>{calls.push(args);return handler(...args);}};
-  const ctx={window,document,localStorage:storage,TextEncoder,Date:FakeDate,console};vm.createContext(ctx);vm.runInContext(source('js/contact.js'),ctx);
-  return {elements,box,calls,store,window,submit:()=>submit.call(form,{preventDefault(){}}),advance:n=>now+=n,get resets(){return resets;}};
+  const ctx={window,document,localStorage:storage,TextEncoder,Date:FakeDate,console};vm.createContext(ctx);let initializationError;try{vm.runInContext(source('js/contact.js'),ctx);}catch(error){initializationError=error;}
+  return {elements,box,calls,store,window,disabledAtRegistration,initializationError,hasHandler:()=>typeof submit==='function',submit:()=>submit.call(form,{preventDefault(){}}),advance:n=>now+=n,get resets(){return resets;}};
 }
 const confirmed=()=>({ok:true,status:200,data:{success:true}});
+test('protección durante la inicialización',()=>{
+ assert.match(html,/<form\b(?=[^>]*\bid="contact-form")(?=[^>]*\bmethod="post")[^>]*>/i);
+ assert.match(html,/<button\b(?=[^>]*\bid="contact-submit-btn")(?=[^>]*\bdisabled\b)[^>]*>/i);
+ assert.match(html,/<div\b[^>]*id="contact-response"[^>]*>[^<]*no está disponible/i);
+ const ready=harness(confirmed);assert.equal(ready.disabledAtRegistration,true);assert.equal(ready.hasHandler(),true);assert.equal(ready.elements['contact-submit-btn'].disabled,false);
+ for(const options of [{missing:'name'},{registrationError:true}]){const h=harness(confirmed,options);assert.equal(h.elements['contact-submit-btn'].disabled,true);assert.equal(h.hasHandler(),false);}
+ const noApi=harness(null);assert.equal(noApi.hasHandler(),false);assert.equal(noApi.elements['contact-submit-btn'].disabled,true);
+});
 test('HTML y cliente centralizado', async()=>{
  assert.equal((html.match(/id="contact-response"/g)||[]).length,1);assert.match(html,/aria-live="polite"/);assert.ok(html.indexOf('/js/api_client.js')<html.indexOf('/js/contact.js'));assert.match(html,/id="hp"[^>]*tabindex="-1"/);
  let calls=[];const context={window:{},fetch:async (url,opts)=>{calls.push([url,opts]);return {status:200,ok:true,headers:{get:()=>null},text:async()=>'{"success":true}'}} ,AbortController,TextDecoder,setTimeout,clearTimeout};vm.createContext(context);vm.runInContext(source('js/api_client.js'),context);
@@ -29,7 +38,6 @@ test('validación, límites y honeypot',async()=>{
  for(const key of ['privacy','hp']) {const h=harness(confirmed);if(key==='privacy')h.elements.privacy.checked=false;else h.elements.hp.value='bot';await h.submit();assert.equal(h.calls.length,0);}
  const large=harness(confirmed);large.elements.name.value=' '.repeat(17000)+'Ana';await large.submit();assert.equal(large.calls.length,0);assert.match(large.box.textContent,/grande/);
  const path=harness(confirmed);path.window.location.pathname='/foo%20bar';await path.submit();assert.equal(path.calls.length,0);
- const noApi=harness(null);await noApi.submit();assert.match(noApi.box.textContent,/no está disponible/);
 });
 test('respuestas, incertidumbre y conservación',async()=>{
  for(const [result,pattern] of [[{ok:true,status:200,data:{}},/podría haberse recibido/],[{ok:true,status:201,data:{success:true}},/podría haberse recibido/],[{status:400},/datos no son válidos/],[{status:403},/origen/],[{status:405},/incompatible/],[{status:415},/incompatible/],[{status:413},/grande/],[{status:503,data:{code:'SERVICE_UNAVAILABLE'}},/no está disponible/],[{status:503,data:{code:'PERSISTENCE_UNCONFIRMED'}},/podría haberse recibido/],[{status:500,data:{error:'<img src=x onerror=alert(1)>'}},/podría haberse recibido/],[{type:'network',status:null},/podría haberse recibido/],[{type:'timeout',status:null},/podría haberse recibido/],[{type:'unexpected',status:200},/podría haberse recibido/]]){const h=harness(()=>result);await h.submit();assert.match(h.box.textContent,pattern);assert.doesNotMatch(h.box.textContent,/<img|onerror/);assert.equal(h.resets,0);assert.equal(h.elements.name.value,'María Pérez');assert.equal(h.calls.length,1);assert.equal(h.elements['contact-submit-btn'].disabled,false);}

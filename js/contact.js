@@ -3,6 +3,9 @@
     const form = document.getElementById("contact-form");
     const response = document.getElementById("contact-response");
     const button = document.getElementById("contact-submit-btn");
+    const requiredIds = ["hp", "name", "email", "phone", "company", "subject", "message", "privacy"];
+    if (!form || !response || !button || requiredIds.some(id => !document.getElementById(id)) ||
+        !window.QuynzaAPI || typeof window.QuynzaAPI.request !== "function" || typeof TextEncoder !== "function") return;
     const controls = /[\u0000-\u001f\u007f-\u009f]/;
     const messageControls = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/;
     const subjects = new Set(["soporte", "cotizacion", "capacitacion", "cursos", "otro"]);
@@ -93,4 +96,6 @@
         } catch (_) { show(uncertain, "danger"); }
         finally { inFlight = false; button.disabled = false; button.textContent = "Enviar Mensaje"; }
     });
+    response.textContent = "";
+    button.disabled = false;
 })();

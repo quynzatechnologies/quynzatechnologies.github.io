@@ -24,8 +24,16 @@ document.addEventListener("DOMContentLoaded", async () => {
 function safeArray(a) {
     return Array.isArray(a) ? a : [];
 }
+function numeroValido(n) {
+    return (typeof n === "number" || (typeof n === "string" && n.trim() !== "")) && Number.isFinite(Number(n));
+}
 function safeNumber(n) {
-    return isFinite(n) ? n : 0;
+    return numeroValido(n) ? Number(n) : 0;
+}
+function indiceTemporal(n, max) {
+    if (!numeroValido(n)) return false;
+    const indice = Number(n);
+    return Number.isInteger(indice) && indice >= 0 && indice <= max;
 }
 function safeDate(d) {
     if (!d) return "–";
@@ -131,7 +139,8 @@ async function fetchJSON(url) {
     const view = new URLSearchParams(url.split("?")[1]).get("view");
     if (!result.data.data.every(row => (fields[view] || []).every(key => Object.prototype.hasOwnProperty.call(row, key) && row[key] != null))) throw new Error("invalid stats rows");
     const numeric = {global:["usuarios_unicos","total_registros","completados"], "actividad-hora":["hora","registros"], "actividad-dia":["dia_semana","registros"], ranking:["completadas"], "lecciones-populares":["total_completados","visitas"], "lecciones-abandonadas":["abandonos","total"]};
-    if (!result.data.data.every(row => (numeric[view] || []).every(key => (typeof row[key] === "number" || (typeof row[key] === "string" && row[key].trim() !== "")) && Number.isFinite(Number(row[key]))))) throw new Error("invalid stats numbers");
+    if (!result.data.data.every(row => (numeric[view] || []).every(key => numeroValido(row[key])))) throw new Error("invalid stats numbers");
+    if (!result.data.data.every(row => view === "actividad-hora" ? indiceTemporal(row.hora, 23) : view === "actividad-dia" ? indiceTemporal(row.dia_semana, 6) : true)) throw new Error("invalid stats index");
     return result.data.data;
 }
 
@@ -173,8 +182,12 @@ function graficosCompletado(dataRaw) {
     const cursos = ["logica", "iot", "micropython"];
     const valores = cursos.map(c => {
         const r = data.find(x => x.curso === c);
-        if (!r || r.total_registros === 0) return 0;
-        return safeNumber((r.completados * 100) / r.total_registros);
+        if (!r) return 0;
+        const total = safeNumber(r.total_registros);
+        if (total === 0) return 0;
+        const porcentaje = (safeNumber(r.completados) / total) * 100;
+        if (!Number.isFinite(porcentaje)) throw new Error("invalid stats percentage");
+        return porcentaje;
     });
 
     new Chart(document.getElementById("chartCompletado"), {
@@ -238,7 +251,7 @@ function graficoActividadHora(dataRaw) {
     const cursos = ["logica", "iot", "micropython"];
 
     const matrix = data.map(d => ({
-        x: safeNumber(d.hora),
+        x: Number(d.hora),
         y: cursos.indexOf(d.curso),
         v: safeNumber(d.registros)
     }));
@@ -296,7 +309,10 @@ function graficoActividadDia(dataRaw) {
     const valores = Array(7).fill(0);
 
     data.forEach(r => {
-        valores[safeNumber(r.dia_semana)] += safeNumber(r.registros);
+        const indice = Number(r.dia_semana);
+        const total = valores[indice] + safeNumber(r.registros);
+        if (!Number.isFinite(total)) throw new Error("invalid stats total");
+        valores[indice] = total;
     });
 
     new Chart(document.getElementById("chartDia"), {

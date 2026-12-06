@@ -56,11 +56,29 @@ async function cargarMensajes() {
 // ==========================
 // FILTRADO Y BÚSQUEDA
 // ==========================
+function inicioDiaLocal(valor, siguiente = false) {
+    const partes = /^(\d{4,})-(\d{2})-(\d{2})$/.exec(valor);
+    if (!partes) return NaN;
+    const [, ano, mes, dia] = partes.map(Number);
+    const fecha = new Date(0);
+    fecha.setHours(0, 0, 0, 0);
+    fecha.setFullYear(ano, mes - 1, dia);
+    if (fecha.getFullYear() !== ano || fecha.getMonth() !== mes - 1 || fecha.getDate() !== dia) return NaN;
+    if (siguiente) {
+        fecha.setDate(fecha.getDate() + 1);
+        fecha.setHours(0, 0, 0, 0);
+    }
+    return fecha.getTime();
+}
+
 function filtrarMensajes() {
     const texto = document.getElementById("search-input").value.toLowerCase();
     const motivo = document.getElementById("filter-subject").value;
     const desde = document.getElementById("filter-date-from").value;
     const hasta = document.getElementById("filter-date-to").value;
+
+    const inicio = desde ? inicioDiaLocal(desde) : null;
+    const fin = hasta ? inicioDiaLocal(hasta, true) : null;
 
     let filtrados = mensajesOriginales.filter(msg => {
         let coincideTexto =
@@ -70,13 +88,12 @@ function filtrarMensajes() {
 
         let coincideMotivo = motivo ? msg.subject === motivo : true;
 
-        let fecha = new Date(msg.created_at);
-
-        let coincideFechaDesde = desde ? fecha >= new Date(desde) : true;
-
-        let coincideFechaHasta = hasta ? fecha <= new Date(hasta) : true;
-
-        return coincideTexto && coincideMotivo && coincideFechaDesde && coincideFechaHasta;
+        if (!coincideTexto || !coincideMotivo) return false;
+        if (!desde && !hasta) return true;
+        if ((desde && !Number.isFinite(inicio)) || (hasta && !Number.isFinite(fin)) ||
+            (desde && hasta && inicio >= fin) || msg.created_at == null) return false;
+        const fecha = new Date(msg.created_at).getTime();
+        return Number.isFinite(fecha) && (!desde || fecha >= inicio) && (!hasta || fecha < fin);
     });
 
     renderizarTabla(filtrados);

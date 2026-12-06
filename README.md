@@ -152,3 +152,10 @@ Pruebas focalizadas aisladas: `node --test tests/int-07b-contact.cjs` y `node --
 Los filtros de mensajes interpretan las fechas en la zona local del navegador, desde la medianoche inicial inclusiva hasta la medianoche del dia posterior exclusiva; las fechas de mensajes invalidas no coinciden cuando hay filtros temporales. Las estadisticas convierten los valores numericos validos antes de calcular y rechazan indices temporales incompatibles. Los identificadores se conservan sin conversion.
 
 La zona usada depende de la configuracion del navegador y los cambios de zona horaria o reglas historicas del sistema pueden alterar la presentacion. Las pruebas son simuladas, sin servicios ni navegador real; no verifican los datos reales del backend, la disponibilidad de Chart.js ni el comportamiento visual.
+# Dependencias externas del frontend
+
+Se conservan jQuery 3.7.1, Bootstrap 3.4.1 (CSS y JavaScript), Font Awesome 5.11.2, Chart.js 4.5.1 con chartjs-chart-matrix 3.0.7, Skulpt 1.2.0 (núcleo y biblioteca estándar) y Ace 1.23.4. Matrix 1.2.0 declara compatibilidad con Chart.js 3; la versión 3.0.7 admite Chart.js 4. Se retiraron jquery-cookie, waypoints, Counter-Up, jquery-parallax y crypto-js, además del kit adicional de Font Awesome y la API de mapas sin clave; se conserva el mapa embebido.
+
+Para actualizar una dependencia, verificar compatibilidad y URL exacta en la documentación del proveedor, descargar el archivo de esa URL y calcular SHA-384 sobre sus bytes (por ejemplo, `openssl dgst -sha384 -binary archivo | openssl base64 -A`); actualizar versión e `integrity`, conservar `crossorigin="anonymous"` y comprobar carga y funciones en navegador. `node tests/int-09-dependencies.cjs` verifica referencias estáticas, no verifica los bytes remotos ni sustituye la prueba en navegador.
+
+Bootstrap 3 ya no recibe soporte y puede conservar vulnerabilidades sin corregir. SRI no cubre los módulos que Ace carga dinámicamente ni las fuentes descargadas por CSS; Google Fonts sirve recursos dinámicos y no tiene SRI fijado aquí. Los recursos externos siguen dependiendo de sus proveedores.

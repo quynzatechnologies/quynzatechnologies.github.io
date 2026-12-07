@@ -33,6 +33,8 @@ Los 33 documentos completos que usan `/js/load_html_created.js` declaran en su p
 ## Panel administrativo responsive
 
 FE-ROB-04.D añade reglas acotadas a los identificadores y clases administrativos en `css/style.sections.css`: cabecera flexible, controles limitados al ancho disponible, desplazamiento local de tablas y rejillas de estadísticas que pueden contraerse. El `textarea` JSON, la generación segura de mensajes y los canvas con Chart.js y Matrix mantienen sus implementaciones y contratos. No se cambian los componentes compartidos ni la lógica de datos.
+
+FE-ROB-05.C difiere las tres bibliotecas externas de MicroPython; el guard y los servicios académicos conservan su carga y sus contratos. La inicialización del loader espera `DOMContentLoaded` y el guard, mientras que los componentes compartidos mantienen su inicialización única e independiente. La secuencia y las limitaciones de carga están en [dependencias](dependencies.md).
 # Concurrencia de lecciones
 
 Los tres loaders mantienen una generación local por selección válida. Comprueban generación e identidad después de la lectura asíncrona del cuerpo y al tratar errores. La continuación visual de progreso comprueba la identidad de la instancia presentada, la sesión, el acceso y el contexto de progreso; para reemplazar el botón comprueba también su identidad. Una nueva solicitud no invalida la instancia visible, pero sí su reemplazo por contenido o por un error. La inserción, navegación e inicialización de Ace ocurren sin espera intermedia. Esta protección no cancela solicitudes ni interfiere con la serialización y reconciliación de progreso. Las generaciones y bloqueo del guard siguen aislando la sesión; no se modifica su contrato.

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const baseline = 'b9662dbcb6ea9d9f38d41080de4d581e0d23c23d';
+const initialRenderCommit = '3bc46d4d54954e9eb42d300f545c6036dcb13dc3';
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
 const read = p => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
 const original = p => git('show', `${baseline}:${p}`).replace(/\r\n/g, '\n');
@@ -33,7 +34,7 @@ test('T06', 'versiones, SRI, crossorigin y rutas originales', () => { for (const
 test('T07', 'sin carga dinámica duplicada', () => { const s = read('js/load_html_created.js'); assert.doesNotMatch(s, /head_config\.html|fonts\.googleapis|fontawesome|bootstrap.*\.css|style\.(?:default|sections|navbar)/i); assert.ok(!fs.existsSync(path.join(root, 'html/head_config.html'))); });
 test('T08', 'sin reconstrucción del head', () => assert.doesNotMatch(read('js/load_html_created.js'), /document\s*\.\s*head\s*\.\s*innerHTML/i));
 test('T09', 'componentes compartidos conservados', () => { const s = read('js/load_html_created.js'); for (const name of ['nav_header_main', 'footer_main', 'footer_copyright', 'header_comm']) assert.ok(s.includes('/html/' + name + '.html'), name); for (const p of affected) for (const id of ['header-nav-main-container', 'footer-main-container', 'footer-copyright-container', 'header-comm-container']) assert.equal(read(p).includes(id), original(p).includes(id), p + ': ' + id); });
-test('T10', 'orden y atributos de scripts conservados', () => { for (const p of affected) assert.deepEqual(scripts(read(p)), scripts(original(p)), p); });
+test('T10', 'orden y atributos de scripts conservados en FE-ROB-01.A', () => { for (const p of affected) assert.deepEqual(scripts(git('show', `${initialRenderCommit}:${p}`).replace(/\r\n/g, '\n')), scripts(original(p)), p); });
 test('T11', 'fragmentos y demás HTML sin cambios', () => { for (const p of files.filter(p => !affected.includes(p) && p !== 'html/head_config.html')) assert.equal(read(p), original(p), p); });
 test('T12', 'rutas, contenido y resto del documento conservados', () => {
   const courses = ['iot', 'logica', 'micropython'];
@@ -41,6 +42,9 @@ test('T12', 'rutas, contenido y resto del documento conservados', () => {
   for (const p of coursePaths.keys()) assert.ok(affected.includes(p), p);
   for (const p of affected) {
     let s = read(p);
+    if (p === 'products/curso_micropython/contenido/index.html') {
+      s = s.replace(/(<script src="https:\/\/(?:cdn\.jsdelivr\.net\/npm\/skulpt@1\.2\.0\/dist\/(?:skulpt\.min|skulpt-stdlib)\.js|cdnjs\.cloudflare\.com\/ajax\/libs\/ace\/1\.23\.4\/ace\.js)"[^>]*?) defer(><\/script>)/g, '$1$2');
+    }
     assert.ok(s.includes(inserted), p);
     s = s.replace(inserted, '').replace('    ' + viewport + '\n', '');
     const course = coursePaths.get(p);

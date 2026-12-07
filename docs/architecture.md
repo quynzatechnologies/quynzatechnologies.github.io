@@ -1,5 +1,9 @@
 # Arquitectura del frontend
 
+## FE-ROB-04.B: componentes públicos
+
+Los ajustes se limitan a selectores de los componentes existentes: el hero recupera espacio en pantallas pequeñas y elimina el padding inline de escritorio de sus columnas hasta 991 px; en móvil se permite crecer al contenido y se limita el tamaño del fondo. El mapa de contacto puede contraerse por debajo de su mínimo inline; los videos de las secciones públicas conservan altura automática. Los enlaces largos de contacto y pie pueden partirse y los botones del hero y pie ajustan su texto. El menú conserva Bootstrap y Yamm: muestra el logotipo en móvil, ajusta el contenido de los desplegables, recupera un foco visible y reduce el padding de enlaces entre 768 y 991 px. Las declaraciones `!important` necesarias prevalecen únicamente sobre estilos inline o la utilidad `hidden-xs`. Las reglas no alteran el área académica ni administrativa, salvo que estas consumen los mismos fragmentos de navegación y pie, cuyo aspecto requiere comprobación visual.
+
 ## Fundamentos responsive
 
 Bootstrap 3.4.1 precede a las hojas propias en los documentos completos compartidos y aporta su modelo de caja `border-box` y su rejilla. `style.default.clean.css` reúne estilos generales, contenedores y elementos académicos; `style.sections.css`, secciones públicas y contenido de curso; `style.navbar.css`, navegación pública y académica. También existen estilos internos específicos, anteriores a estas hojas. Los fragmentos curriculares se insertan en el documento de curso y no son documentos completos equivalentes.

@@ -780,3 +780,35 @@
 #error-page p.buttons {
   margin-top: 40px;
 }
+
+
+/* FE-ROB-04.B: ajustes de componentes públicos. */
+#hero-banner:not(.hero-full-background) .row { width: auto; }
+#video-gallery video, #courses video { height: auto; }
+.contact-info a, #footer-main-container a { overflow-wrap: break-word; }
+/* El mínimo histórico del iframe es inline; se limita solo el mapa de contacto. */
+.bg-light iframe[src^="https://www.google.com/maps/embed"] {
+  max-width: 100%;
+  min-width: 0 !important;
+}
+@media (max-width: 991px) {
+  /* Cuatro banners tienen este padding inline de escritorio. */
+  #hero-banner.hero-full-background .col-md-7[style*="padding-left"] {
+    padding-left: 15px !important;
+  }
+}
+@media (max-width: 768px) {
+  #hero-banner.hero-full-background {
+    padding: 30px;
+    background-size: cover !important; /* Los fondos se declaran inline. */
+  }
+  #hero-banner.hero-full-background > .row,
+  #hero-banner.hero-full-background > .container > .row { width: auto; }
+  #hero-banner.hero-full-background > .container { width: 100%; min-width: 0; }
+  #hero-banner .btn, #footer-main-container .btn {
+    max-width: 100%;
+    white-space: normal;
+  }
+  #hero-banner .btn { margin-bottom: 10px; }
+  #cta .bg-contact { padding: 30px 15px; }
+}

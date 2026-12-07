@@ -769,3 +769,23 @@ fieldset[disabled] .navbar-default .btn-link:focus {
 #aside-nav-curso-micropython-container.is-collapsed,
 #aside-nav-curso-iot-container.is-collapsed,
 #aside-nav-curso-logica-container.is-collapsed { visibility: hidden; }
+
+
+/* FE-ROB-04.B: navegación compartida en espacios estrechos. */
+#navbar .navbar-toggle:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  #navbar .navbar-brand img {
+    display: block !important; /* Bootstrap oculta hidden-xs. */
+    max-width: 200px;
+    height: auto;
+  }
+  #navbar .yamm-content { padding: 15px; }
+  #navbar .yamm-content .row { margin-left: 0; margin-right: 0; }
+  #navbar .yamm-content a { white-space: normal; overflow-wrap: break-word; }
+}
+@media (min-width: 768px) and (max-width: 991px) {
+  #navbar .navbar-nav > li > a { padding-left: 8px; padding-right: 8px; }
+}

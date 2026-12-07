@@ -752,3 +752,20 @@ fieldset[disabled] .navbar-default .btn-link:focus {
   }
   #content-curso{ width:100%; max-width:none; }
 }
+/* Los botones conservan la presentación de las flechas y el foco nativo. */
+#aside-nav-curso-micropython-container button.submenu-toggle,
+#aside-nav-curso-iot-container button.submenu-toggle,
+#aside-nav-curso-logica-container button.submenu-toggle {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-family: inherit;
+  padding: 4px 6px;
+}
+#aside-nav-curso-micropython-container li > ul[hidden],
+#aside-nav-curso-iot-container li > ul[hidden],
+#aside-nav-curso-logica-container li > ul[hidden] { display: none; }
+#aside-nav-curso-micropython-container.is-collapsed,
+#aside-nav-curso-iot-container.is-collapsed,
+#aside-nav-curso-logica-container.is-collapsed { visibility: hidden; }

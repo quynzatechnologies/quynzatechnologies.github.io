@@ -1,5 +1,9 @@
 # Plataforma académica
 
+## Navegación académica
+
+Los títulos siguen siendo enlaces de lección y las flechas son botones nativos independientes. Cada botón identifica su lista y comunica si está expandida; las listas cerradas quedan ocultas. La lección seleccionada lleva `aria-current="page"`. El botón del menú completo comunica su estado y el panel contraído queda fuera de la interacción. Expandir o contraer no registra visitas ni cambia el progreso. La selección de una lección conserva el flujo de autorización, carga y progreso existente.
+
 El comportamiento descrito corresponde al código versionado; no acredita publicación ni validación contra servicios reales. El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
 
 ## Servicios académicos compartidos

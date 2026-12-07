@@ -35,7 +35,25 @@ test('T08', 'sin reconstrucción del head', () => assert.doesNotMatch(read('js/l
 test('T09', 'componentes compartidos conservados', () => { const s = read('js/load_html_created.js'); for (const name of ['nav_header_main', 'footer_main', 'footer_copyright', 'header_comm']) assert.ok(s.includes('/html/' + name + '.html'), name); for (const p of affected) for (const id of ['header-nav-main-container', 'footer-main-container', 'footer-copyright-container', 'header-comm-container']) assert.equal(read(p).includes(id), original(p).includes(id), p + ': ' + id); });
 test('T10', 'orden y atributos de scripts conservados', () => { for (const p of affected) assert.deepEqual(scripts(read(p)), scripts(original(p)), p); });
 test('T11', 'fragmentos y demás HTML sin cambios', () => { for (const p of files.filter(p => !affected.includes(p) && p !== 'html/head_config.html')) assert.equal(read(p), original(p), p); });
-test('T12', 'rutas, contenido y resto del documento conservados', () => { for (const p of affected) { let s = read(p); assert.ok(s.includes(inserted), p); s = s.replace(inserted, '').replace('    ' + viewport + '\n', ''); assert.equal(s, original(p), p); } });
+test('T12', 'rutas, contenido y resto del documento conservados', () => {
+  const courses = ['iot', 'logica', 'micropython'];
+  const coursePaths = new Map(courses.map(course => [`products/curso_${course}/contenido/index.html`, course]));
+  for (const p of coursePaths.keys()) assert.ok(affected.includes(p), p);
+  for (const p of affected) {
+    let s = read(p);
+    assert.ok(s.includes(inserted), p);
+    s = s.replace(inserted, '').replace('    ' + viewport + '\n', '');
+    const course = coursePaths.get(p);
+    if (course) {
+      const oldButton = `<button id="toggle-sidebar-${course}">☰ Menú</button>`;
+      const newButton = `<button type="button" id="toggle-sidebar-${course}" aria-label="Mostrar u ocultar menú académico" aria-controls="aside-nav-curso-${course}-container" aria-expanded="true">☰ Menú</button>`;
+      assert.equal(original(p).split(oldButton).length - 1, 1, p + ': botón histórico');
+      assert.equal(s.split(newButton).length - 1, 1, p + ': botón accesible');
+      s = s.replace(newButton, oldButton);
+    }
+    assert.equal(s, original(p), p);
+  }
+});
 test('T13', 'garantías INT-09 conservadas en documentos', () => { const s = read('tests/int-09-dependencies.cjs'); for (const token of ["'T01'", "'T02'", "'T03'", "'T04'", "'T05'", "'T06'", "'T07'", "'T08'", "'T09'", "'T10'", "'T11'", "'T12'", "'T13'"]) assert.ok(s.includes(token), token); for (const p of affected) assert.ok(s.includes('"' + p + '"'), p); assert.ok(!s.includes('"html/head_config.html"')); });
 console.log('Comprobaciones estáticas; no sustituyen la validación visual ni verifican bytes remotos.');
 process.exitCode = fails ? 1 : 0;

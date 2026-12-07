@@ -92,7 +92,10 @@ function buildMappings() {
 /* ============================================================
    3. Construcción del menú lateral (igual al de lógica)
    ============================================================ */
+let sidebarSubmenuIndex = 0;
+
 function buildSidebar() {
+    sidebarSubmenuIndex = 0;
     const container = document.getElementById("aside-nav-curso-iot-container");
     container.innerHTML = "";
 
@@ -101,7 +104,6 @@ function buildSidebar() {
 
     const rootUl = document.createElement("ul");
     rootUl.classList.add("current");
-    rootUl.setAttribute("aria-expanded", "true");
 
     COURSE_DATA.estructura.forEach(node => {
         rootUl.appendChild(buildMenuNode(node, 1));
@@ -114,7 +116,6 @@ function buildSidebar() {
 function buildMenuNode(node, level) {
     const li = document.createElement("li");
     li.classList.add(`toctree-l${level}`);
-    li.setAttribute("aria-expanded", node.items ? "false" : "true");
 
     const a = document.createElement("a");
     a.textContent = node.titulo;
@@ -124,12 +125,20 @@ function buildMenuNode(node, level) {
     li.appendChild(a);
 
     if (node.items && node.items.length > 0) {
-        const toggle = document.createElement("span");
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.setAttribute("aria-label", `Expandir o contraer ${node.titulo}`);
+        toggle.setAttribute("aria-expanded", "false");
+        const submenuId = `submenu-iot-${++sidebarSubmenuIndex}`;
+        toggle.setAttribute("aria-controls", submenuId);
         toggle.classList.add("submenu-toggle");
         toggle.textContent = "▸";
         li.appendChild(toggle);
 
         const ul = document.createElement("ul");
+        ul.id = submenuId;
+        ul.hidden = true;
+        li.classList.add("has-submenu");
         node.items.forEach(child => {
             ul.appendChild(buildMenuNode(child, Math.min(level + 1, 3)));
         });
@@ -146,7 +155,7 @@ function buildMenuNode(node, level) {
    ============================================================ */
 function onMenuClick(e) {
     e.preventDefault();
-    const lessonId = e.target.dataset.lesson;
+    const lessonId = e.currentTarget.dataset.lesson;
     loadLesson(lessonId);
 }
 
@@ -394,36 +403,8 @@ window.onpopstate = function (event) {
    10. Resaltar la lección activa en el menú
    ============================================================ */
 function highlightActiveLesson(lessonId) {
-
-    // 1. Quitar estados previos
-    document.querySelectorAll(".sidebar a.active")
-        .forEach(a => a.classList.remove("active"));
-
-    // 2. Cerrar TODO el árbol (aria + display)
-    document.querySelectorAll(".sidebar li[aria-expanded]").forEach(li => {
-        li.setAttribute("aria-expanded", "false");
-
-        const ul = li.querySelector(":scope > ul");
-        if (ul) ul.style.display = "none";
-    });
-
-    // 3. Marcar activo
-    const activeLink = document.querySelector(`.sidebar a[data-lesson="${lessonId}"]`);
-    if (!activeLink) return;
-    activeLink.classList.add("active");
-
-    // 4. Subir abriendo TODOS los ancestros
-    let currentLi = activeLink.parentElement;
-
-    while (currentLi && currentLi.tagName.toLowerCase() === "li") {
-        currentLi.setAttribute("aria-expanded", "true");
-
-        // Abrir su <ul> interno si lo tiene
-        const innerUl = currentLi.querySelector(":scope > ul");
-        if (innerUl) innerUl.style.display = "block";
-
-        // Subir al padre LI
-        currentLi = currentLi.parentElement.closest("li");
+    if (window.QuynzaSidebarNav) {
+        window.QuynzaSidebarNav.highlight("aside-nav-curso-iot-container", lessonId);
     }
 }
 

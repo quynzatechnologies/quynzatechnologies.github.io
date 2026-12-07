@@ -1,5 +1,36 @@
 # Pruebas y validaciones
 
+## INT-09: alcance histórico y regresión actual
+
+T10 de `tests/int-09-dependencies.cjs` comprueba que INT-09 no cambió los archivos protegidos entre los commits `5f8c73823ad1cee614711f15107a613508f8ecac` y `714262e370ddba4335d3858ba73132e41bda6415`. Requiere Git y ambos commits disponibles; no examina cambios posteriores ni el árbol de trabajo. La antigua variable `INT09_BASELINE`, usada solo por T10 para comparar el árbol actual con un directorio, ya no selecciona la referencia. T01–T09 y T11–T13 mantienen sus comprobaciones del frontend actual; T13 conserva su referencia histórica. Las suites funcionales de autenticación, progreso y navegación complementan estos controles, sin garantizar cada propiedad de todos los fragmentos y archivos JSON ni sustituir la validación en navegador.
+
+## FE-ROB-02: navegación académica
+
+`node tests/fe-rob-02-academic-navigation.cjs` comprueba con un DOM simulado la generación de controles, asociaciones, estados, eventos, foco, selección y aislamiento frente a solicitudes y escrituras; también verifica referencias a los contratos existentes. Ejecutar además las suites de integración académica, consistencia de progreso y regresiones anteriores. Estas pruebas no se ejecutaron en esta intervención y una simulación no acredita el teclado, el tacto, el diseño ni los lectores de pantalla reales.
+
+Para una inspección aislada sin DNS ni credenciales, crear temporalmente `tests/nav-manual-local.html` con el contenido siguiente, abrirlo localmente y eliminarlo al terminar. La política de contenido impide conexiones de red; se usan únicamente el CSS y el componente real locales. La estructura es sintética y no modifica ni desactiva el guard. La selección de ejemplo solo actualiza el menú. Esta fixture manual no verifica la construcción de los tres loaders ni la carga real de lecciones; la validación visual completa de los cursos queda pendiente de un entorno seguro con respuestas simuladas. No publicar ni versionar el archivo temporal.
+
+```html
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' file:; style-src 'unsafe-inline' file:; connect-src 'none'">
+<link rel="stylesheet" href="../css/style.navbar.css">
+<script src="../js/sidebar_nav.js"></script></head><body>
+<button type="button" id="toggle-sidebar-iot" aria-controls="aside-nav-curso-iot-container" aria-expanded="true">Menú académico</button>
+<div id="aside-nav-curso-iot-container"><aside class="sidebar"><ul>
+<li class="has-submenu"><a href="#" data-lesson="modulo">Módulo</a>
+<button type="button" class="submenu-toggle" aria-label="Expandir o contraer Módulo" aria-expanded="false" aria-controls="manual-modulo">▸</button>
+<ul id="manual-modulo" hidden><li class="has-submenu"><a href="#" data-lesson="seccion">Sección</a>
+<button type="button" class="submenu-toggle" aria-label="Expandir o contraer Sección" aria-expanded="false" aria-controls="manual-seccion">▸</button>
+<ul id="manual-seccion" hidden><li><a href="#" data-lesson="leccion">Lección</a></li></ul></li></ul></li>
+</ul></aside></div>
+<script>document.querySelectorAll('[data-lesson]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); window.QuynzaSidebarNav.highlight('aside-nav-curso-iot-container', a.dataset.lesson); }));</script>
+</body></html>
+```
+
+Con ratón y, en un dispositivo disponible, tacto, expandir y contraer ambos niveles y seleccionar la lección. Repetir con Tab y Shift+Tab, Enter y Espacio; observar foco visible, orden y estado, incluso al cerrar el panel. Comprobar que los enlaces ocultos no reciben foco. Repetir con viewport móvil y comparar visualmente con la presentación existente; el panel conserva su comportamiento responsive. Revisar consola y Network para confirmar que no hay conexiones. El resultado de esta fixture no demuestra compatibilidad con lectores de pantalla ni con los servicios académicos.
+
 ## FE-ROB-01.B: componentes compartidos
 
 `node tests/fe-rob-01b-shared-components.cjs` cubre con DOM y respuestas simuladas el inicio temprano y único, solicitudes selectivas y paralelas, fallos HTTP, de red, lectura e inserción, navegación alternativa y control de registro. T16 verifica condiciones básicas de FE-ROB-01.A e INT-09; las suites `fe-rob-01a-initial-render.cjs` e `int-09-dependencies.cjs` siguen siendo necesarias para sus garantías completas. Estas pruebas no se ejecutaron durante la intervención y no sustituyen un navegador real.

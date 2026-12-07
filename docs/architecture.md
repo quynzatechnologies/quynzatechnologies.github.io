@@ -20,7 +20,7 @@ Bootstrap 3 utiliza 768, 992 y 1200 px para su rejilla. Las hojas propias incluy
 
 Cada loader conserva la construcción de su jerarquía y genera botones y listas asociadas. `sidebar_nav.js` gestiona por delegación el estado de expansión, la selección y el colapso del panel, sin solicitar datos ni escribir progreso. Al ocultar una región que contiene el foco lo devuelve a su control. La interacción de teclado es nativa; no hay atajos globales. Los identificadores de listas usan el curso y el orden de construcción.
 
-Sitio estático corporativo y plataforma educativa publicados mediante GitHub Pages. El código de `js/` comparte servicios de API, sesión y guard; las páginas académicas y administrativas consumen el backend. Los recursos estáticos son públicos y la autorización efectiva pertenece al servidor. El cliente apunta a `https://api.quynza.co/api`, cuya configuración y validación reales deben confirmarse.
+Sitio estático corporativo y plataforma educativa publicados mediante GitHub Pages. El código de `js/` comparte servicios de API, sesión y guard; las páginas académicas y administrativas consumen el backend. Los recursos estáticos son públicos y la autorización efectiva pertenece al servidor. El cliente apunta a `https://api.quynza.co/api`, configurado y validado en la puesta en servicio del 7 de diciembre de 2026.
 
 Consultar [sesiones](authentication.md), [plataforma académica](academic-platform.md), [administración](administration.md) y [contacto](contact.md).
 

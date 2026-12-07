@@ -1,14 +1,14 @@
 # Sesiones y acceso
 
-El comportamiento descrito corresponde al código versionado; no acredita publicación ni validación contra servicios reales. El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
+El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
 
 ## Servicio de sesión
 
-El cliente apunta a https://api.quynza.co/api, pendiente de configuración. El registro es público y no crea sesión. El servicio QuynzaSession ofrece login(role, credentials), getSession(role), logout(role) e identity(role); admite student y admin. No se guardan contraseñas ni tokens. La sesión student se comparte entre cursos y sus derechos se verifican por curso.
+El cliente apunta a https://api.quynza.co/api, configurado. El registro es público y no crea sesión. El servicio QuynzaSession ofrece login(role, credentials), getSession(role), logout(role) e identity(role); admite student y admin. No se guardan contraseñas ni tokens. La sesión student se comparte entre cursos y sus derechos se verifican por curso.
 
 El login solo se confirma después de consultar la sesión y comparar la identidad. Logout distingue revocación confirmada, ausencia de sesión utilizable y revocación no confirmada. Un timeout o error de red no confirma que el navegador haya recibido la eliminación de la cookie. La interfaz impide redirecciones automáticas que reabran una sesión cuyo logout no se pudo confirmar.
 
-La integración administrativa y académica está completada en el frontend: las páginas usan sesiones verificadas y guard, y los cursos comparten logout académico. El progreso local se separa por identificador de estudiante y curso y se reconcilia con el servidor según la política de INT-04. La configuración y validación productiva de dominio, CORS, cookies y migraciones siguen pendientes. Este resultado no implica que la plataforma esté lista para producción.
+La integración administrativa y académica está completada en el frontend: las páginas usan sesiones verificadas y guard, y los cursos comparten logout académico. El progreso local se separa por identificador de estudiante y curso y se reconcilia con el servidor según la política de INT-04. El 7 de diciembre de 2026 se verificaron en navegador real autenticación académica y administrativa, cookies y sesiones; también se verificaron CORS autorizado, rechazo de orígenes externos y acceso sin sesión.
 
 Las expectativas de INT-02.1 se adaptaron a la nueva URL, al login seguido de consulta y a la ausencia de flags persistentes; se conservan las pruebas de errores, registro, concurrencia y timeouts. El interceptor opcional de INT-02.2 ahora reconoce la nueva URL.
 
@@ -69,6 +69,6 @@ almacenamiento, se impiden los cambios remotos de identidad y se bloquea el acce
 Se requieren Web Locks, localStorage accesible y crypto.randomUUID en un contexto
 seguro compatible. La coordinación es cooperativa entre páginas del mismo origen:
 no garantiza el comportamiento de clientes externos, solicitudes remotas inciertas
-ni cambios de cookies fuera de ella, ni deshace operaciones ya enviadas. Siguen
-pendiente la validación productiva en navegadores reales. El tratamiento del progreso
+ni cambios de cookies fuera de ella, ni deshace operaciones ya enviadas. La
+validación productiva posterior se resume arriba. El tratamiento del progreso
 histórico y su reconciliación se describe en INT-04.

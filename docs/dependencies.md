@@ -1,6 +1,6 @@
 # Dependencias externas
 
-El comportamiento descrito corresponde al código versionado; no acredita publicación ni validación contra servicios reales. El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
+El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
 
 ## Versiones y actualización
 
@@ -20,4 +20,4 @@ El cargador compartido conserva jQuery para la animación del registro; Bootstra
 
 En el contenedor de MicroPython, Skulpt 1.2.0, su biblioteca estándar y Ace 1.23.4 estaban en el `head` como scripts clásicos bloqueantes. Ahora usan `defer`, con las mismas URL, versiones, SRI y `crossorigin`; el navegador puede procesar el HTML durante su descarga y ejecuta los scripts diferidos en el orden declarado antes de `DOMContentLoaded`. Skulpt precede a su biblioteca estándar; Ace y el runner quedan disponibles antes de que el loader inicie la carga de lecciones en ese evento. El loader se evalúa antes de estas bibliotecas, pero solo las utiliza posteriormente. No se añade `async` ni carga bajo demanda; esta última exigiría coordinar solicitudes, errores y autoridad de la lección sin un beneficio aquí demostrado.
 
-Siguen siendo bloqueantes jQuery y Bootstrap en los documentos que los declaran de forma convencional (en inicio están al final del cuerpo), Chart.js y Matrix en estadísticas, y los servicios y la navegación convencionales de los contenedores académicos. Se conserva su orden y su momento de ejecución; diferirlos requeriría revisar sus consumidores y el efecto sobre inicialización y seguridad en cada página. Los scripts diferidos también pueden retrasar `DOMContentLoaded`; esta modificación no demuestra una reducción de tiempos. La validación integrada y las mediciones reales de carga quedan pendientes hasta resolver DNS y disponer de un entorno autorizado.
+Siguen siendo bloqueantes jQuery y Bootstrap en los documentos que los declaran de forma convencional (en inicio están al final del cuerpo), Chart.js y Matrix en estadísticas, y los servicios y la navegación convencionales de los contenedores académicos. Se conserva su orden y su momento de ejecución; diferirlos requeriría revisar sus consumidores y el efecto sobre inicialización y seguridad en cada página. Los scripts diferidos también pueden retrasar `DOMContentLoaded`; esta modificación no demuestra una reducción de tiempos. Las mediciones reales de carga no están acreditadas; la validación visual general posterior fue reportada satisfactoria.

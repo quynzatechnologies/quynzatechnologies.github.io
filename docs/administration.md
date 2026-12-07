@@ -1,6 +1,6 @@
 # Administración
 
-El comportamiento descrito corresponde al código versionado; no acredita publicación ni validación contra servicios reales. El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
+El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
 
 ## Consistencia administrativa
 
@@ -16,7 +16,7 @@ El panel permite consultar y registrar explícitamente el JSON de un curso, vali
 
 El panel conserva las páginas y controles existentes. La cabecera permite que el título y el cierre de sesión se ajusten; el campo de registro, el editor JSON y sus acciones respetan el ancho disponible. La lista de cursos y las tablas estadísticas tienen desplazamiento horizontal local; el contenedor de mensajes desplaza su tabla generada dinámicamente y permite partir textos largos. Las rejillas de indicadores y gráficas pueden contraerse sin cambiar la configuración ni los datos de Chart.js. Los breakpoints específicos utilizados son 991 y 767 px, además de la rejilla Bootstrap existente. No se cambiaron las operaciones ni los scripts administrativos.
 
-La validación integrada de las páginas protegidas queda pendiente de resolver la configuración DNS y disponer de un entorno autorizado y seguro. La inspección estática no demuestra el resultado visual ni la interacción real; consultar los escenarios en [pruebas](testing.md).
+El responsable comprobó satisfactoriamente el panel y las estadísticas y reportó validación visual y responsive satisfactoria. Véanse los límites de evidencia en [pruebas](testing.md).
 # FE-ROB-06: formularios y foco
 
 El ingreso administrativo y los filtros de mensajes cuentan con etiquetas asociadas. El mensaje de ingreso se expone como alerta. Cuando se reconstruye la tabla de mensajes con foco dentro de ella, este vuelve al botón de actualización; no se mueve el foco de otros controles. Los estados existentes de mensajes y cursos se conservan.

@@ -1,6 +1,6 @@
 # Frontend de Quynza
 
-Sitio corporativo y plataforma educativa estática de Quynza. El código de `develop` no acredita publicación ni integración operativa.
+Sitio corporativo y plataforma educativa estática de Quynza. El sitio está disponible en [quynza.co](https://quynza.co); el cierre operativo del 7 de diciembre de 2026 se detalla en la documentación.
 
 ## Capacidades principales
 
@@ -42,7 +42,7 @@ Consultar [pruebas y validaciones](docs/testing.md), incluidos los límites de m
 
 ## Despliegue
 
-El sitio utiliza GitHub Pages. Para progreso, validar primero la migración y el backend compatible antes de publicar este frontend; consultar [plataforma académica](docs/academic-platform.md) y el [runbook del backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/docs/operations-runbook.md).
+El sitio utiliza GitHub Pages. Para cambios posteriores de progreso, coordinar el esquema y el backend compatible; consultar [plataforma académica](docs/academic-platform.md) y el [runbook del backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/docs/operations-runbook.md).
 
 ## Documentación / cómo orientarse
 

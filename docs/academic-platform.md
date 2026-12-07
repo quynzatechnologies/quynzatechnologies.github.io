@@ -1,0 +1,37 @@
+# Plataforma académica
+
+El comportamiento descrito corresponde al código versionado; no acredita publicación ni validación contra servicios reales. El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
+
+## Servicios académicos compartidos
+
+Los servicios requieren `QuynzaAuthGuard` autorizado con rol `student` antes de cargar datos o iniciar progreso. INT-03.5B.2 incorporó la sesión y el guard a las páginas académicas y hace que sus loaders esperen una sesión válida y detengan la inicialización si deja de estar vigente. INT-03.6A adapta también la página de ejercicios de MicroPython al guard y al logout compartido.
+
+La estructura se solicita con `academic-get`; el progreso usa `/progreso?action=obtener` y `guardar` con el identificador textual de la identidad verificada. El almacenamiento local usa `progreso_local_v2:<id codificado>:<curso codificado>`. Las claves históricas sin propietario permanecen intactas.
+
+## Derechos académicos
+
+El registro envía código, usuario, contraseña y curso de origen; el backend determina el producto y sus derechos. QMT-020 activa IoT y MicroPython, y QLT-010 activa Lógica. Una respuesta incierta puede corresponder a una cuenta creada: se recomienda intentar iniciar sesión antes de repetir el registro.
+
+La consulta de sesión académica devuelve `courseIds`, una lista obligatoria de identificadores sin duplicados. Una lista vacía representa una sesión válida sin cursos; el formulario permite cambiar de cuenta. Los derechos se conservan solo en memoria. El guard exige el curso declarado y una sesión vigente antes de iniciar contenido o progreso. El backend vuelve a comprobar los derechos en los endpoints protegidos; una denegación o una imposibilidad explícita de comprobación bloquea la página.
+
+La estructura remota tiene prioridad. Con un derecho confirmado y vigente se puede recuperar la caché o el JSON estático ante fallos temporales compatibles, nunca para sustituir una denegación. El progreso local y remoto requiere el mismo derecho; al perderlo se conservan los datos y pendientes sin utilizarlos hasta verificar nuevamente el acceso. Se mantiene la reconciliación de INT-04.
+
+Los HTML estáticos publicados en GitHub Pages son públicos. Los derechos en memoria pueden desactualizarse temporalmente si se pierde la comunicación y no existe revocación instantánea del contenido ya cargado. La expiración se comprueba al evaluar el contexto, sin temporizador permanente. No se garantiza consistencia distribuida del progreso. Siguen pendientes las verificaciones productivas de dominio, CORS, cookies, migraciones y acceso real con PostgreSQL; las pruebas simuladas de navegador no las acreditan.
+
+## Reconciliación del progreso
+
+Los registros por lección son la fuente de los indicadores de completado. Tras una lectura remota satisfactoria prevalece el estado del servidor salvo que exista una modificación explícita local pendiente. El objeto `pendientes` en la misma clave local conserva por lección el valor booleano solicitado, tanto para marcar como para desmarcar; una visita no crea ese pendiente. Se conservan los registros remotos históricos aunque ya no estén en el curso, y solo se puede visitar o modificar una lección de la estructura actual. Si los datos locales son incompatibles no se sobrescribe silenciosamente la clave y se muestra el aviso de almacenamiento.
+
+Durante una indisponibilidad se puede seguir estudiando y las modificaciones quedan en el navegador, siempre que su almacenamiento funcione. El aviso permite sincronizar: primero se verifica la sesión y se vuelve a leer el servidor; si ya refleja el valor pendiente se retira la marca sin volver a escribir, y en caso contrario se intenta guardar. Un fallo conserva el pendiente y el aviso. Las visitas sin lectura remota no envían un estado de completado supuesto. La última lección se elige entre fechas de visita válidas de registros conocidos, limitada a la estructura actual; sin fechas se usa una referencia disponible válida.
+
+Entre dispositivos, una modificación explícita pendiente de este navegador prevalece sobre la lectura del servidor y puede sobrescribir un cambio simultáneo de otro dispositivo. No se garantiza consistencia distribuida ni se resuelven conflictos avanzados. Las claves `progreso_local_iot`, `progreso_local_logica` y `progreso_local_micropython` quedan intactas y no se asignan a ningún estudiante. No se modifican datos históricos del servidor.
+
+La medición del tiempo de lectura y el rediseño de estadísticas administrativas son mejoras opcionales posteriores.
+
+## Visitas y estado de finalización
+
+Las visitas envían `modo: "visita"` sin `completado`. Marcar, desmarcar y recuperar pendientes envían `modo: "estado"` con un booleano. El servidor devuelve la fila autoritativa, incluida `fecha_completado`, que puede ser histórica y nula. El navegador la reconcilia con el registro y los indicadores locales, conservando la visita local más reciente. Una respuesta tardía no modifica la última lección ni desplaza una modificación explícita posterior; las escrituras se serializan por lección. Tras una lectura fallida se suspenden escrituras hasta sincronizar mediante una nueva lectura. No hay reintentos automáticos.
+
+La serialización es local: cambios explícitos simultáneos entre dispositivos pueden sobrescribirse según el orden de llegada al servidor, sin resolución distribuida de conflictos. Una respuesta incierta no confirma la operación. Los registros de lecciones históricas y las claves locales existentes se conservan.
+
+**Activación obligatoriamente coordinada:** primero aplicar y validar la migración atómica, luego activar y validar el backend compatible, y solo después publicar este frontend. No publicar el frontend nuevo contra el backend anterior: este puede ignorar `modo` e interpretar la ausencia de `completado` como `false`, borrando una finalización. No existe negociación de versiones ni fallback para esa transición.

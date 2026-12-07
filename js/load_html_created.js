@@ -1,43 +1,66 @@
-// Función para cargar el contenido del archivo nav.html en un contenedor específico
-function loadNavigation() {
-  fetch('/html/nav_header_main.html')  // Cargar el archivo nav.html
-    .then(response => response.text())  // Convertir la respuesta a texto
-    .then(data => {
-      // Insertar el contenido de nav.html en el contenedor con el id 'sidebar-container'
-      document.getElementById('header-nav-main-container').innerHTML = data;
-    })
-    .catch(error => console.error('Error al cargar el panel de navegación:', error));
-  
-  fetch('/html/footer_main.html')  // Cargar el archivo nav.html
-    .then(response => response.text())  // Convertir la respuesta a texto
-    .then(data => {
-      // Insertar el contenido de nav.html en el contenedor con el id 'sidebar-container'
-      document.getElementById('footer-main-container').innerHTML = data;
-    })
-    .catch(error => console.error('Error al cargar el panel de navegación:', error));
-  
-  fetch('/html/footer_copyright.html')  // Cargar el archivo nav.html
-    .then(response => response.text())  // Convertir la respuesta a texto
-    .then(data => {
-      // Insertar el contenido de nav.html en el contenedor con el id 'sidebar-container'
-      document.getElementById('footer-copyright-container').innerHTML = data;
-    })
-    .catch(error => console.error('Error al cargar el panel de navegación:', error));
-  
-  fetch('/html/header_comm.html')  // Cargar el archivo nav.html
-    .then(response => response.text())  // Convertir la respuesta a texto
-    .then(data => {
-      // Insertar el contenido de nav.html en el contenedor con el id 'sidebar-container'
-      document.getElementById('header-comm-container').innerHTML = data;
-    })
-    .catch(error => console.error('Error al cargar el panel de navegación:', error));
-  
-  // Añadir funcionalidad de jQuery para alternar la visibilidad del formulario de registro
-  $("#toggle-register").click(function(e){
-      e.preventDefault();
-      $("#register-form-container").slideToggle();
-  });
-}
-  
-// Llamamos a la función cuando la página haya cargado completamente
-window.onload = loadNavigation;
+// Los fragmentos son independientes y solo se solicitan si existe su contenedor.
+(function () {
+  if (window.__quynzaSharedComponentsStarted) return;
+  window.__quynzaSharedComponentsStarted = true;
+
+  const components = [
+    { id: 'header-nav-main-container', url: '/html/nav_header_main.html', navigation: true },
+    { id: 'footer-main-container', url: '/html/footer_main.html' },
+    { id: 'footer-copyright-container', url: '/html/footer_copyright.html' },
+    { id: 'header-comm-container', url: '/html/header_comm.html' }
+  ];
+
+  function navigationFallback(container) {
+    // Enlaces locales fijos: no se incorpora contenido de la respuesta fallida.
+    container.innerHTML = '<nav aria-label="Navegación principal" class="container">' +
+      '<p>No se pudo cargar la navegación. <a href="/">Inicio</a> · ' +
+      '<a href="/products/">Productos</a> · <a href="/servicios/">Servicios</a> · ' +
+      '<a href="/quehacemos/">¿Qué hacemos?</a> · <a href="/quienessomos/">¿Quiénes somos?</a> · ' +
+      '<a href="/contact/">Contacto</a></p></nav>';
+  }
+
+  async function loadComponent(component, container) {
+    let stage = 'red';
+    try {
+      const response = await fetch(component.url);
+      stage = 'HTTP';
+      if (!response.ok) throw new Error('HTTP');
+      stage = 'lectura';
+      const html = await response.text();
+      stage = 'inserción';
+      container.innerHTML = html;
+    } catch (error) {
+      // No incluir errores de red ni cuerpos de respuesta que puedan contener datos sensibles.
+      console.error('No se pudo cargar el componente compartido ' + component.id + ' (' + stage + ').');
+      if (component.navigation) {
+        try { navigationFallback(container); }
+        catch (fallbackError) { console.error('No se pudo mostrar la navegación alternativa.'); }
+      }
+    }
+  }
+
+  function initialize() {
+    for (const component of components) {
+      const container = document.getElementById(component.id);
+      if (container) loadComponent(component, container);
+    }
+
+    // El control y el formulario de registro pertenecen al documento, no a un fragmento.
+    if (document.getElementById('toggle-register')) {
+      try {
+        $('#toggle-register').click(function (event) {
+          event.preventDefault();
+          $('#register-form-container').slideToggle();
+        });
+      } catch (error) {
+        console.error('No se pudo inicializar el control de registro.');
+      }
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialize, { once: true });
+  } else {
+    initialize();
+  }
+}());

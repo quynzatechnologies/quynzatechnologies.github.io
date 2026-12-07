@@ -13,3 +13,5 @@ Bootstrap 3 ya no recibe soporte y puede conservar vulnerabilidades sin corregir
 ## Recursos de presentaci?n inicial
 
 Los documentos completos que usan el cargador compartido declaran directamente Roboto y Montserrat, Font Awesome 5.11.2, Bootstrap CSS 3.4.1 y las tres hojas locales, en ese orden. Se conservan las URL y los atributos SRI y `crossorigin` existentes; Roboto conserva su URL relativa al protocolo. Los iconos y metadatos previamente suministrados por `head_config.html` tambi?n est?n en cada documento. Entre ellos permanecen referencias hist?ricas a `localhost:1313`; su correcci?n queda fuera de esta intervenci?n.
+
+El cargador compartido conserva jQuery para la animación del registro; Bootstrap 3 y jQuery mantienen su orden existente y los menús usan los eventos delegados de Bootstrap. No se cambiaron atributos ni orden de scripts: estudiar una reorganización más amplia y la carga diferida de bibliotecas pesadas queda pendiente de validación independiente.

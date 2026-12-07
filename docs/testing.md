@@ -1,5 +1,11 @@
 # Pruebas y validaciones
 
+## FE-ROB-01.B: componentes compartidos
+
+`node tests/fe-rob-01b-shared-components.cjs` cubre con DOM y respuestas simuladas el inicio temprano y único, solicitudes selectivas y paralelas, fallos HTTP, de red, lectura e inserción, navegación alternativa y control de registro. T16 verifica condiciones básicas de FE-ROB-01.A e INT-09; las suites `fe-rob-01a-initial-render.cjs` e `int-09-dependencies.cjs` siguen siendo necesarias para sus garantías completas. Estas pruebas no se ejecutaron durante la intervención y no sustituyen un navegador real.
+
+Para la validación manual, servir la raíz con un servidor HTTP ya instalado, sin abrir los documentos como archivos. En DevTools, desactivar caché y revisar Network y consola. Comprobar navegación, cabecera y pies, desplegables y registro en páginas públicas y en los tres accesos académicos; no enviar formularios ni usar credenciales reales. Repetir en viewport móvil, con red lenta e imágenes o vídeos pendientes, verificando que los componentes se solicitan antes del evento `load`. Bloquear `/html/nav_header_main.html` desde DevTools y recargar: verificar los enlaces alternativos y que los otros componentes carguen; bloquear también un fragmento secundario por separado. Recargar sin bloqueo y verificar que no haya duplicados, errores inesperados ni solicitudes de fragmentos sin contenedor. Para páginas protegidas, usar exclusivamente backend simulado y datos sintéticos.
+
 El comportamiento descrito corresponde al código versionado; no acredita publicación ni validación contra servicios reales. El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia. Los resultados que siguen son históricos, con mocks y navegador simulado cuando se indica; no son validaciones de esta reorganización.
 
 ## INT-03.5A-R1.3B: cierre de pruebas administrativas

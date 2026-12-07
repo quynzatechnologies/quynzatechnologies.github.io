@@ -11,3 +11,9 @@ La zona usada depende de la configuracion del navegador y los cambios de zona ho
 ## Administración de estructuras académicas
 
 El panel permite consultar y registrar explícitamente el JSON de un curso, validar su estructura y comprobar sus archivos HTML. Registrar una estructura no publica sus recursos ni habilita el curso; abrirlo requiere una sesión de estudiante con el derecho correspondiente. Una escritura sin confirmación exige volver a consultar el curso antes de intentarla de nuevo. La lectura académica consulta primero el servicio y usa caché o JSON estático solo ante fallos temporales compatibles y con autorización vigente.
+
+## Adaptación responsive administrativa (FE-ROB-04.D)
+
+El panel conserva las páginas y controles existentes. La cabecera permite que el título y el cierre de sesión se ajusten; el campo de registro, el editor JSON y sus acciones respetan el ancho disponible. La lista de cursos y las tablas estadísticas tienen desplazamiento horizontal local; el contenedor de mensajes desplaza su tabla generada dinámicamente y permite partir textos largos. Las rejillas de indicadores y gráficas pueden contraerse sin cambiar la configuración ni los datos de Chart.js. Los breakpoints específicos utilizados son 991 y 767 px, además de la rejilla Bootstrap existente. No se cambiaron las operaciones ni los scripts administrativos.
+
+La validación integrada de las páginas protegidas queda pendiente de resolver la configuración DNS y disponer de un entorno autorizado y seguro. La inspección estática no demuestra el resultado visual ni la interacción real; consultar los escenarios en [pruebas](testing.md).

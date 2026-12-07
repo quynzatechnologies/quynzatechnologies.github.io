@@ -858,3 +858,47 @@
   #hero-banner .btn { margin-bottom: 10px; }
   #cta .bg-contact { padding: 30px 15px; }
 }
+
+/* FE-ROB-04.D: límites locales del panel administrativo. */
+#usuario-admin { overflow-wrap: anywhere; }
+#usuario-admin + .row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+#usuario-admin + .row h1 { min-width: 0; overflow-wrap: break-word; }
+#usuario-admin + .row .btn { max-width: 100%; white-space: normal; }
+#course-id-register { max-width: 100%; }
+#json-editor { box-sizing: border-box; max-width: 100%; }
+.courses-layout button { max-width: 100%; white-space: normal; margin-bottom: 5px; }
+#validation-results, #course-summary, #curso-seleccionado-label,
+#courses-status, #messages-status, #stats-status { overflow-wrap: anywhere; }
+#messages-container { max-width: 100%; overflow-x: auto; }
+#messages-container table { width: 100%; }
+#messages-container td { overflow-wrap: anywhere; }
+#messages-container .message-body { min-width: 160px; }
+#content-curso #content #tablaCursos,
+#content-curso #content .admin-table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+#content-curso #content #messages-container table {
+  display: table;
+  max-width: none;
+  overflow: visible;
+}
+#stats-content .kpi-grid { grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); }
+#stats-content .charts-grid { grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); }
+#stats-content .kpi-card, #stats-content .chart-card { min-width: 0; }
+#stats-content .kpi-card { overflow-wrap: anywhere; }
+#stats-content .chart-card canvas { max-width: 100%; }
+#login-admin-form input { max-width: 100%; box-sizing: border-box; }
+@media (max-width: 991px) {
+  .courses-list { border-right: 0; padding-right: 15px; }
+}
+@media (max-width: 767px) {
+  #usuario-admin + .row h1 { padding-left: 10px; }
+}

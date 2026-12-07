@@ -9,6 +9,8 @@ let COURSE_DATA = null;
 let ID_TO_NODE = {};
 let PATHS = {};
 let ORDER = [];
+let lessonRequest = 0;
+let presentedLesson = null;
 
 /* ============================================================
    INICIALIZACIÓN
@@ -157,17 +159,21 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     if (!identity) return;
     const lesson = ID_TO_NODE[lessonId];
     if (!lesson) return console.error("Lección no encontrada:", lessonId);
+    const request = ++lessonRequest;
+    const current = () => request === lessonRequest && authorizedStudent() === identity;
 
     try {
         const html = await fetch(`/products/curso_micropython/contenido/${lesson.archivo}`)
             .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
-        if (authorizedStudent() !== identity) return;
+        if (!current()) return;
         document.getElementById("content").innerHTML = html;
+        presentedLesson = {};
         insertCompletionButton("micropython", lessonId);
     } catch (err) {
-        if (authorizedStudent() !== identity) return;
+        if (!current()) return;
         console.error("Error cargando archivo:", err);
         document.getElementById("content").innerHTML = "<p>Error cargando contenido.</p>";
+        presentedLesson = null;
         return;
     }
 
@@ -202,13 +208,17 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     // Registrar progreso
     if (!authorizedStudent()) return;
     const progressContext = ProgresoState.getState("micropython");
+    const displayedLesson = presentedLesson;
+    const displayedContent = document.getElementById("content");
     const displayedButton = document.getElementById("btn-completar");
     Promise.resolve(ProgresoState.onLessonChange("micropython", lessonId)).then(result => {
-        if (!result?.ok || authorizedStudent() !== identity ||
+        if (!result?.ok || !progressContext || authorizedStudent() !== identity ||
+            presentedLesson !== displayedLesson || document.getElementById("content") !== displayedContent ||
             !window.QuynzaAuthGuard.hasCourseAccess("micropython") ||
             ProgresoState.getState("micropython") !== progressContext) return;
         highlightCompletedLessons("micropython");
-        if (document.getElementById("btn-completar") === displayedButton)
+        if (displayedButton && document.getElementById("btn-completar") === displayedButton &&
+            displayedContent.contains(displayedButton))
             insertCompletionButton("micropython", lessonId);
     });
 

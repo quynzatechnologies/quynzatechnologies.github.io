@@ -65,10 +65,8 @@ test('documentos, accesibilidad y dependencias representativas', () => {
 });
 
 // Control histórico de alcance de FE-ROB-04.C, no una prohibición de cambios futuros.
-test('alcance histórico: currículo y lógica sin cambios desde 2ee78bd', () => {
-  execFileSync('git', ['diff', '--exit-code', '2ee78bd', '--', 'products/curso_iot', 'products/curso_logica', 'products/curso_micropython', 'js'], { cwd: root, stdio: 'pipe' });
-  const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '--', 'products/curso_iot', 'products/curso_logica', 'products/curso_micropython', 'js'], { cwd: root, encoding: 'utf8' });
-  assert.equal(untracked.trim(), '');
+test('alcance histórico: currículo y lógica entre 2ee78bd y 1562d84', () => {
+  execFileSync('git', ['diff', '--exit-code', '2ee78bd', '1562d84', '--', 'products/curso_iot', 'products/curso_logica', 'products/curso_micropython', 'js'], { cwd: root, stdio: 'pipe' });
 });
 console.log('Inspección estática: no acredita funcionamiento ni presentación visual.');
 process.exitCode = failures ? 1 : 0;

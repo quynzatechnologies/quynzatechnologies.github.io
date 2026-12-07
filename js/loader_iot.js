@@ -20,6 +20,8 @@ let COURSE_DATA = null;
 let ID_TO_NODE = {};
 let PATHS = {};
 let ORDER = [];
+let lessonRequest = 0;
+let presentedLesson = null;
 
 /* ============================================================
    INICIALIZACIÓN
@@ -168,18 +170,22 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     if (!identity) return;
     const lesson = ID_TO_NODE[lessonId];
     if (!lesson) return console.error("Lección no encontrada:", lessonId);
+    const request = ++lessonRequest;
+    const current = () => request === lessonRequest && authorizedStudent() === identity;
 
     try {
         const html = await fetch(`/products/curso_iot/contenido/${lesson.archivo}`)
             .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
-        if (authorizedStudent() !== identity) return;
+        if (!current()) return;
         document.getElementById("content").innerHTML = html;
+        presentedLesson = {};
         insertCompletionButton("iot", lessonId); // Insertar botón "Marcar completado / No completado"
     } catch (error) {
-        if (authorizedStudent() !== identity) return;
+        if (!current()) return;
         console.error("Error cargando archivo HTML:", error);
         document.getElementById("content").innerHTML =
             "<p>Error cargando contenido.</p>";
+        presentedLesson = null;
         return;
     }
 
@@ -215,13 +221,17 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     // --------------------------------------------------------
     if (!authorizedStudent()) return;
     const progressContext = ProgresoState.getState("iot");
+    const displayedLesson = presentedLesson;
+    const displayedContent = document.getElementById("content");
     const displayedButton = document.getElementById("btn-completar");
     Promise.resolve(ProgresoState.onLessonChange("iot", lessonId)).then(result => {
-        if (!result?.ok || authorizedStudent() !== identity ||
+        if (!result?.ok || !progressContext || authorizedStudent() !== identity ||
+            presentedLesson !== displayedLesson || document.getElementById("content") !== displayedContent ||
             !window.QuynzaAuthGuard.hasCourseAccess("iot") ||
             ProgresoState.getState("iot") !== progressContext) return;
         highlightCompletedLessons("iot");
-        if (document.getElementById("btn-completar") === displayedButton)
+        if (displayedButton && document.getElementById("btn-completar") === displayedButton &&
+            displayedContent.contains(displayedButton))
             insertCompletionButton("iot", lessonId);
     });
 

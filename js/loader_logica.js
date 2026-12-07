@@ -25,6 +25,8 @@ let COURSE_DATA = null;        // JSON completo
 let ID_TO_NODE = {};           // { id: nodo }
 let PATHS = {};                // { id: [ {id,titulo}, ... ] }
 let ORDER = [];                // Lista lineal de IDs en orden de navegación
+let lessonRequest = 0;
+let presentedLesson = null;
 
 
 /* ============================================================
@@ -199,17 +201,21 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
         console.error("Lección no encontrada:", lessonId);
         return;
     }
+    const request = ++lessonRequest;
+    const current = () => request === lessonRequest && authorizedStudent() === identity;
 
     try {
         const html = await fetch(`/products/curso_logica/contenido/${lesson.archivo}`)
             .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
-        if (authorizedStudent() !== identity) return;
+        if (!current()) return;
         document.getElementById("content").innerHTML = html;
+        presentedLesson = {};
         insertCompletionButton("logica", lessonId);
     } catch (err) {
-        if (authorizedStudent() !== identity) return;
+        if (!current()) return;
         console.error("Error cargando archivo HTML:", err);
         document.getElementById("content").innerHTML = "<p>Error cargando contenido.</p>";
+        presentedLesson = null;
         return;
     }
 
@@ -243,13 +249,17 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     // Registrar progreso
     if (!authorizedStudent()) return;
     const progressContext = ProgresoState.getState("logica");
+    const displayedLesson = presentedLesson;
+    const displayedContent = document.getElementById("content");
     const displayedButton = document.getElementById("btn-completar");
     Promise.resolve(ProgresoState.onLessonChange("logica", lessonId)).then(result => {
-        if (!result?.ok || authorizedStudent() !== identity ||
+        if (!result?.ok || !progressContext || authorizedStudent() !== identity ||
+            presentedLesson !== displayedLesson || document.getElementById("content") !== displayedContent ||
             !window.QuynzaAuthGuard.hasCourseAccess("logica") ||
             ProgresoState.getState("logica") !== progressContext) return;
         highlightCompletedLessons("logica");
-        if (document.getElementById("btn-completar") === displayedButton)
+        if (displayedButton && document.getElementById("btn-completar") === displayedButton &&
+            displayedContent.contains(displayedButton))
             insertCompletionButton("logica", lessonId);
     });
 

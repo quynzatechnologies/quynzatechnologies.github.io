@@ -59,10 +59,8 @@ test('sin ocultación horizontal global en las hojas propias', () => {
   }
 });
 // Control histórico de esta intervención, fijado a su commit inicial.
-test('alcance histórico: HTML y lógica administrativa sin cambios desde 1562d84', () => {
-  execFileSync('git', ['diff', '--exit-code', '1562d840ba44ac0de8a95e3881cc7618ceb67ba9', '--', 'admin', 'js'], { cwd: root, stdio: 'pipe' });
-  const untracked = execFileSync('git', ['ls-files', '--others', '--exclude-standard', '--', 'admin', 'js'], { cwd: root, encoding: 'utf8' });
-  assert.equal(untracked.trim(), '');
+test('alcance histórico: HTML y lógica administrativa entre 1562d84 y af079d0', () => {
+  execFileSync('git', ['diff', '--exit-code', '1562d840ba44ac0de8a95e3881cc7618ceb67ba9', 'af079d0', '--', 'admin', 'js'], { cwd: root, stdio: 'pipe' });
 });
 console.log('Comprobaciones estáticas: no acreditan funcionamiento ni presentación visual.');
 process.exitCode = failures ? 1 : 0;

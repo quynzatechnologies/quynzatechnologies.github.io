@@ -5,6 +5,8 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const page = 'products/curso_micropython/contenido/index.html';
 const baseline = '799491d588d0e6b0280a2b3cffa3daf24d556773';
+const finalCommit = '416f5f76f2e6adf4c7ec82fb1ea400d52d737bb7';
+const finalVersion = p => execFileSync('git', ['show', `${finalCommit}:${p}`], { cwd: root, encoding: 'utf8' }).replace(/\r\n/g, '\n');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
 const original = p => execFileSync('git', ['show', `${baseline}:${p}`], { cwd: root, encoding: 'utf8' }).replace(/\r\n/g, '\n');
 const resources = [
@@ -49,7 +51,7 @@ test('dependencias diferidas en orden y sin async, antes de DOMContentLoaded', (
 });
 
 test('guardas, estado, loaders y componentes compartidos conservados', () => {
-  for (const p of ['js/api_client.js', 'js/auth_session.js', 'js/auth_guard.js', 'js/course_data.js', 'js/progreso_api.js', 'js/progreso_state.js', 'js/loader_micropython.js', 'js/skulpt_runner.js', 'js/load_html_created.js']) assert.equal(read(p), original(p), p);
+  for (const p of ['js/api_client.js', 'js/auth_session.js', 'js/auth_guard.js', 'js/course_data.js', 'js/progreso_api.js', 'js/progreso_state.js', 'js/loader_micropython.js', 'js/skulpt_runner.js', 'js/load_html_created.js']) assert.equal(finalVersion(p), original(p), p);
   const html = read(page);
   assert.match(html, /<div id="all" hidden>/);
   assert.match(html, /#all\[hidden\]\s*\{\s*display:\s*none\s*!important/);

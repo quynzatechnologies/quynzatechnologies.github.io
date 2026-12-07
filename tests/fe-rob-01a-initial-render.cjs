@@ -18,6 +18,44 @@ const inserted = block.split('\n').map(line => line ? '    ' + line : '').join('
 const scripts = s => [...s.matchAll(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi)].map(m => m[0]);
 const head = s => (s.match(/<head\b[^>]*>[\s\S]*?<\/head\s*>/i) || [])[0] || '';
 const links = s => [...s.matchAll(/<link\b[^>]*>/gi)].map(m => m[0]);
+function replaceOnce(s, current, previous, p) {
+  assert.equal(s.split(current).length - 1, 1, p + ': diferencia autorizada única');
+  return s.replace(current, previous);
+}
+function normalizeAccessibility(s, p) {
+  const replace = (current, previous) => { s = replaceOnce(s, current, previous, p); };
+  const labelInput = (id, text, input) => {
+    assert.equal(s.split(`id="${id}"`).length - 1, 1, p + ': campo ' + id);
+    replace(`<label class="sr-only" for="${id}">${text}</label>\n${input}`, input.trimStart());
+  };
+  if (p === 'html/nav_header_main.html') {
+    labelInput('navbar-search', 'Buscar', '                    <input type="text" id="navbar-search" class="form-control" placeholder="Search">');
+    replace('<input type="text" id="navbar-search" class="form-control" placeholder="Search">', '<input type="text" class="form-control" placeholder="Search">');
+    replace('<button type="submit" class="btn btn-neutral" aria-label="Buscar"><i class="fas fa-search"></i></button>', '<button type="submit" class="btn btn-neutral"><i class="fas fa-search"></i></button>');
+  } else if (p === 'admin/login_admin.html') {
+    labelInput('admin-usuario', 'Usuario', '                                            <input placeholder="Usuario" type="text" id="admin-usuario"');
+    labelInput('admin-contraseña', 'Contraseña', '                                            <input placeholder="Contraseña" type="password" id="admin-contraseña"');
+    replace('<p id="admin-login-error" role="alert" style="color:red; margin-top:10px;"></p>', '<p id="admin-login-error" style="color:red; margin-top:10px;"></p>');
+  } else if (p === 'admin/messages_admin.html') {
+    for (const [id, text, control] of [
+      ['search-input', 'Buscar:', '<input id="search-input"'],
+      ['filter-subject', 'Motivo:', '<select id="filter-subject"'],
+      ['filter-date-from', 'Fecha desde:', '<input id="filter-date-from"'],
+      ['filter-date-to', 'Fecha hasta:', '<input id="filter-date-to"']
+    ]) {
+      assert.equal(s.split(`id="${id}"`).length - 1, 1, p + ': campo ' + id);
+      replace(`<label for="${id}"><strong>${text}</strong></label>\n                                    ${control}`, `<label><strong>${text}</strong></label>\n                                    ${control}`);
+    }
+    replace('<button id="refresh-messages" type="button" onclick="cargarMensajes()">Actualizar mensajes</button>', '<button type="button" onclick="cargarMensajes()">Actualizar mensajes</button>');
+  } else if (['iot', 'logica', 'micropython'].some(course => p === `products/curso_${course}/login.html`)) {
+    for (const [id, text, type, indent] of [
+      ['usuario', 'Usuario', 'text', 44], ['contraseña', 'Contraseña', 'password', 44],
+      ['code', 'Código de activación', 'text', 48], ['new-usuario', 'Usuario', 'text', 48],
+      ['new-contraseña', 'Contraseña', 'password', 48]
+    ]) labelInput(id, text, ' '.repeat(indent) + `<input placeholder="${text}" type="${type}" id="${id}" name="${id}" required>`);
+  }
+  return s;
+}
 let fails = 0;
 function test(id, label, fn) { try { fn(); console.log(`${id} OK ${label}`); } catch (e) { fails++; console.error(`${id} FAIL ${label}: ${e.message}`); } }
 test('T01', 'inventario de documentos completos', () => {
@@ -35,13 +73,13 @@ test('T07', 'sin carga dinámica duplicada', () => { const s = read('js/load_htm
 test('T08', 'sin reconstrucción del head', () => assert.doesNotMatch(read('js/load_html_created.js'), /document\s*\.\s*head\s*\.\s*innerHTML/i));
 test('T09', 'componentes compartidos conservados', () => { const s = read('js/load_html_created.js'); for (const name of ['nav_header_main', 'footer_main', 'footer_copyright', 'header_comm']) assert.ok(s.includes('/html/' + name + '.html'), name); for (const p of affected) for (const id of ['header-nav-main-container', 'footer-main-container', 'footer-copyright-container', 'header-comm-container']) assert.equal(read(p).includes(id), original(p).includes(id), p + ': ' + id); });
 test('T10', 'orden y atributos de scripts conservados en FE-ROB-01.A', () => { for (const p of affected) assert.deepEqual(scripts(git('show', `${initialRenderCommit}:${p}`).replace(/\r\n/g, '\n')), scripts(original(p)), p); });
-test('T11', 'fragmentos y demás HTML sin cambios', () => { for (const p of files.filter(p => !affected.includes(p) && p !== 'html/head_config.html')) assert.equal(read(p), original(p), p); });
+test('T11', 'fragmentos y demás HTML sin cambios', () => { for (const p of files.filter(p => !affected.includes(p) && p !== 'html/head_config.html')) { assert.equal(git('show', `${initialRenderCommit}:${p}`).replace(/\r\n/g, '\n'), original(p), p + ': alcance histórico'); assert.equal(normalizeAccessibility(read(p), p), original(p), p); } });
 test('T12', 'rutas, contenido y resto del documento conservados', () => {
   const courses = ['iot', 'logica', 'micropython'];
   const coursePaths = new Map(courses.map(course => [`products/curso_${course}/contenido/index.html`, course]));
   for (const p of coursePaths.keys()) assert.ok(affected.includes(p), p);
   for (const p of affected) {
-    let s = read(p);
+    let s = normalizeAccessibility(read(p), p);
     if (p === 'products/curso_micropython/contenido/index.html') {
       s = s.replace(/(<script src="https:\/\/(?:cdn\.jsdelivr\.net\/npm\/skulpt@1\.2\.0\/dist\/(?:skulpt\.min|skulpt-stdlib)\.js|cdnjs\.cloudflare\.com\/ajax\/libs\/ace\/1\.23\.4\/ace\.js)"[^>]*?) defer(><\/script>)/g, '$1$2');
     }

@@ -42,3 +42,8 @@ Los tres loaders mantienen una generación local por selección válida. Comprue
 ## Resiliencia del editor de MicroPython
 
 La transformación de cada bloque conserva sus nodos originales hasta configurar Ace y sus controles; ante una excepción restaura el contenido y destruye la instancia parcial cuando Ace la expone. El código se entrega a Ace como texto, sin interpolarlo en HTML. El runner comprueba las capacidades de Skulpt y distingue su inicialización fallida de los errores del programa. No se modifican la generación de solicitudes ni la identidad presentada de FE-ROB-05.A. Skulpt conserva estado global y no ofrece aquí aislamiento o cancelación entre ejecuciones.
+# Accesibilidad residual FE-ROB-06
+
+Los ingresos y filtros intervenidos tienen etiquetas HTML asociadas; el buscador compartido también identifica su botón. El foco de los campos del ingreso tiene contorno, y los cambios de lección y de tabla administrativa recuperan el foco únicamente si se elimina el elemento enfocado. La comprobación de vigencia de lección precede al cambio de foco y al error anunciado. Los errores de ingreso administrativo y de carga de lección disponen de alerta; contacto y estados administrativos ya tenían regiones de estado.
+
+La preferencia de movimiento reducido se consulta en cada desplazamiento académico y en el desplegado del registro. Se eliminan transiciones propias de desplazamiento visual en selectores concretos; no se desactivan globalmente transiciones de Bootstrap. Sin dicha preferencia se mantienen los efectos anteriores. Estas garantías son de inspección del código y requieren confirmación en navegador y tecnologías de asistencia.

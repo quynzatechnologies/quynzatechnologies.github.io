@@ -82,11 +82,13 @@
 
                                     <form id="login-admin-form">
                                         <div class="textbox">
+                                            <label class="sr-only" for="admin-usuario">Usuario</label>
                                             <input placeholder="Usuario" type="text" id="admin-usuario"
                                                 name="admin-usuario" required>
                                         </div>
 
                                         <div class="textbox">
+                                            <label class="sr-only" for="admin-contraseña">Contraseña</label>
                                             <input placeholder="Contraseña" type="password" id="admin-contraseña"
                                                 name="admin-contraseña" required>
                                         </div>
@@ -94,7 +96,7 @@
                                         <button type="submit" class="btn btn-neutral">Ingresar</button>
                                     </form>
 
-                                    <p id="admin-login-error" style="color:red; margin-top:10px;"></p>
+                                    <p id="admin-login-error" role="alert" style="color:red; margin-top:10px;"></p>
 
                                 </div>
                             </div>

@@ -172,19 +172,28 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     if (!lesson) return console.error("Lección no encontrada:", lessonId);
     const request = ++lessonRequest;
     const current = () => request === lessonRequest && authorizedStudent() === identity;
+    const preserveContentFocus = () => {
+        const content = document.getElementById("content");
+        if (document.activeElement && content.contains(document.activeElement)) {
+            const heading = document.querySelector("#heading-breadcrumbs h1");
+            if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus(); }
+        }
+    };
 
     try {
         const html = await fetch(`/products/curso_iot/contenido/${lesson.archivo}`)
             .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); });
         if (!current()) return;
+        preserveContentFocus();
         document.getElementById("content").innerHTML = html;
         presentedLesson = {};
         insertCompletionButton("iot", lessonId); // Insertar botón "Marcar completado / No completado"
     } catch (error) {
         if (!current()) return;
+        preserveContentFocus();
         console.error("Error cargando archivo HTML:", error);
         document.getElementById("content").innerHTML =
-            "<p>Error cargando contenido.</p>";
+            "<p role=\"alert\">Error cargando contenido.</p>";
         presentedLesson = null;
         return;
     }
@@ -204,12 +213,12 @@ async function loadLesson(lessonId, pushState = true, anchorId = null) {
     if (anchorId) {
         const el = document.getElementById(anchorId);
         if (el) {
-            el.scrollIntoView({ behavior: "smooth" });
+            el.scrollIntoView({ behavior: (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "instant" : "smooth" });
         } else {
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            window.scrollTo({ top: 0, behavior: (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "instant" : "smooth" });
         }
     } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ? "instant" : "smooth" });
     }
 
     if (pushState) {
@@ -249,6 +258,7 @@ function insertCompletionButton(courseId, lessonId) {
 
     // Eliminar botón previo si recargamos una lección
     const oldBtn = document.getElementById("btn-completar");
+    const restoreFocus = oldBtn && document.activeElement === oldBtn;
     if (oldBtn) oldBtn.remove();
 
     const btn = document.createElement("button");
@@ -278,6 +288,7 @@ function insertCompletionButton(courseId, lessonId) {
     });
 
     contentDiv.appendChild(btn);
+    if (restoreFocus) btn.focus();
 }
 
 function toggleCompletionState(courseId, lessonId) {

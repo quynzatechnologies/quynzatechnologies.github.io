@@ -481,8 +481,11 @@
 }
 #blog-post .textbox input:focus {
   border-color: var(--green-730);
-  outline: none;
+  outline: 2px solid var(--green-730);
+  outline-offset: 2px;
 }
+
+
 #blog-post .row .col-md-4,
 #blog-post .row .col-md-6 {
   padding-left: 5px;
@@ -901,4 +904,21 @@
 }
 @media (max-width: 767px) {
   #usuario-admin + .row h1 { padding-left: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #content .image-container,
+  #features .image-container,
+  #specialties .image-container,
+  #how-we-work .image-container,
+  #benefits .image-container,
+  #detalle-servicio .image-container,
+  #video-gallery img,
+  #video-gallery .image-container,
+  #courses img,
+  #courses .image-container,
+  #related-products .image-container,
+  #related-products .image-container img {
+    transition: none;
+  }
 }

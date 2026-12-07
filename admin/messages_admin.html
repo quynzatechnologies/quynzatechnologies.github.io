@@ -111,13 +111,13 @@
                             <div class="row" style="margin-bottom: 20px;">
 
                                 <div class="col-md-3">
-                                    <label><strong>Buscar:</strong></label>
+                                    <label for="search-input"><strong>Buscar:</strong></label>
                                     <input id="search-input" type="text" class="form-control"
                                            placeholder="Buscar por nombre, correo o mensaje...">
                                 </div>
 
                                 <div class="col-md-3">
-                                    <label><strong>Motivo:</strong></label>
+                                    <label for="filter-subject"><strong>Motivo:</strong></label>
                                     <select id="filter-subject" class="form-control">
                                         <option value="">Todos</option>
                                         <option value="soporte">Soporte</option>
@@ -128,19 +128,19 @@
                                 </div>
 
                                 <div class="col-md-3">
-                                    <label><strong>Fecha desde:</strong></label>
+                                    <label for="filter-date-from"><strong>Fecha desde:</strong></label>
                                     <input id="filter-date-from" type="date" class="form-control">
                                 </div>
 
                                 <div class="col-md-3">
-                                    <label><strong>Fecha hasta:</strong></label>
+                                    <label for="filter-date-to"><strong>Fecha hasta:</strong></label>
                                     <input id="filter-date-to" type="date" class="form-control">
                                 </div>
 
                             </div>
 
                             <p id="messages-status" role="status"></p>
-                            <button type="button" onclick="cargarMensajes()">Actualizar mensajes</button>
+                            <button id="refresh-messages" type="button" onclick="cargarMensajes()">Actualizar mensajes</button>
                             <div id="messages-container">
                                 <p>Cargando mensajes...</p>
                             </div>

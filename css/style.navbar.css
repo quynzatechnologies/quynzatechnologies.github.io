@@ -801,6 +801,18 @@ fieldset[disabled] .navbar-default .btn-link:focus {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+@media (prefers-reduced-motion: reduce) {
+  .navbar ul.dropdown-menu li a,
+  .navbar .yamm-content ul li a,
+  #aside-nav-curso-micropython-container,
+  #aside-nav-curso-iot-container,
+  #aside-nav-curso-logica-container,
+  #aside-nav-curso-micropython-container .submenu-toggle,
+  #aside-nav-curso-iot-container .submenu-toggle,
+  #aside-nav-curso-logica-container .submenu-toggle {
+    transition: none;
+  }
+}
 @media (max-width: 767px) {
   #navbar .navbar-brand img {
     display: block !important; /* Bootstrap oculta hidden-xs. */

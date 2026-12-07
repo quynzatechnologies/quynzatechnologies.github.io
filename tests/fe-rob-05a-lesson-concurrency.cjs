@@ -22,7 +22,8 @@ function fixture(course, realButton = false) {
   const elements = { content, 'btn-prev': { style: {}, dataset: {} }, 'btn-next': { style: {}, dataset: {} } };
   const document = { title: '', addEventListener() {}, getElementById: id => elements[id] || null,
     querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ style: {},
-      addEventListener(type, fn) { this[type] = fn; }, remove() { if (elements[this.id] === this) delete elements[this.id]; } }) };
+      addEventListener(type, fn) { this[type] = fn; }, focus() { document.activeElement = this; },
+      remove() { if (elements[this.id] === this) delete elements[this.id]; } }) };
   const guard = { isAuthorized: () => !!identity && allowed, identity: () => identity, hasCourseAccess: () => !!identity && allowed };
   const ctx = { document, console: { error: (...a) => errors.push(a) }, URLSearchParams,
     history: { pushState: s => events.push(['history', s.lessonId]) }, location: { search: '' }, scrollTo() {},
@@ -44,7 +45,7 @@ function fixture(course, realButton = false) {
   if (course === 'micropython') ctx.activarMiniIDEs = () => events.push(['editor', content.innerHTML]);
   function start(id) { return ctx.loadLesson(id); }
   function respond(i, body) { requests[i].resolve({ ok: true, text: () => Promise.resolve(body) }); }
-  return { ctx, requests, visits, events, errors, writes, elements, content, progress, start, respond,
+  return { ctx, document, requests, visits, events, errors, writes, elements, content, progress, start, respond,
     changeIdentity: () => { identity = { role: 'student', user: { id: 'other' } }; },
     changeProgress: () => { progressContext = { completadas: new Set() }; },
     block: () => { allowed = false; } };
@@ -56,6 +57,24 @@ async function test(name, fn) {
 }
 async function run() {
   for (const course of courses) {
+    await test(`${course} foco del contenido y respuesta obsoleta`, async () => {
+      const f = fixture(course, true);
+      const first = f.start('A'); f.respond(0, 'A'); await first;
+      let focused = 0;
+      f.document.activeElement = f.elements['btn-completar'];
+      f.document.querySelector = () => ({ setAttribute() {}, focus() { focused++; } });
+      const old = f.start('B'), current = f.start('C');
+      f.respond(1, 'B'); await old;
+      assert.equal(focused, 0); assert.equal(f.content.innerHTML, 'A');
+      f.respond(2, 'C'); await current;
+      assert.equal(focused, 1); assert.equal(f.content.innerHTML, 'C');
+    });
+    await test(`${course} reemplazo del botón completado conserva el foco`, async () => {
+      const f = fixture(course, true), first = f.start('A'); f.respond(0, 'A'); await first;
+      const button = f.elements['btn-completar']; button.focus(); button.click();
+      assert.notEqual(f.elements['btn-completar'], button);
+      assert.equal(f.document.activeElement, f.elements['btn-completar']);
+    });
     await test(`${course} T01 normal y T08 selección`, async () => {
       const f = fixture(course), p = f.start('A'); f.respond(0, 'A'); await p;
       assert.equal(f.content.innerHTML, 'A'); assert.deepEqual(f.visits.map(v => v.id), ['A']);

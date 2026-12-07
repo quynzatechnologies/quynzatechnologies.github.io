@@ -104,6 +104,10 @@ function filtrarMensajes() {
 // ==========================
 function renderizarTabla(lista) {
     const container = document.getElementById("messages-container");
+    // Solo mover el foco si la tabla que lo contiene va a ser reemplazada.
+    if (document.activeElement && container.contains(document.activeElement)) {
+        document.getElementById("refresh-messages").focus();
+    }
 
     if (lista.length === 0) {
         const mensaje = document.createElement("p");

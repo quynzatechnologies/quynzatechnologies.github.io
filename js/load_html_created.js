@@ -1,13 +1,5 @@
 // Función para cargar el contenido del archivo nav.html en un contenedor específico
 function loadNavigation() {
-  fetch('/html/head_config.html')
-  .then(response => response.text())  // Convertir la respuesta a texto
-  .then(data => {
-    // Insertar el contenido de head-config.html en el head de la página
-    document.head.innerHTML += data;
-  })
-  .catch(error => console.error('Error al cargar las configuraciones en el head:', error));
-  
   fetch('/html/nav_header_main.html')  // Cargar el archivo nav.html
     .then(response => response.text())  // Convertir la respuesta a texto
     .then(data => {

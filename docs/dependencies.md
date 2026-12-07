@@ -9,3 +9,7 @@ Se conservan jQuery 3.7.1, Bootstrap 3.4.1 (CSS y JavaScript), Font Awesome 5.11
 Para actualizar una dependencia, verificar compatibilidad y URL exacta en la documentación del proveedor, descargar el archivo de esa URL y calcular SHA-384 sobre sus bytes (por ejemplo, `openssl dgst -sha384 -binary archivo | openssl base64 -A`); actualizar versión e `integrity`, conservar `crossorigin="anonymous"` y comprobar carga y funciones en navegador. `node tests/int-09-dependencies.cjs` verifica referencias estáticas, no verifica los bytes remotos ni sustituye la prueba en navegador.
 
 Bootstrap 3 ya no recibe soporte y puede conservar vulnerabilidades sin corregir. SRI no cubre los módulos que Ace carga dinámicamente ni las fuentes descargadas por CSS; Google Fonts sirve recursos dinámicos y no tiene SRI fijado aquí. Los recursos externos siguen dependiendo de sus proveedores.
+
+## Recursos de presentaci?n inicial
+
+Los documentos completos que usan el cargador compartido declaran directamente Roboto y Montserrat, Font Awesome 5.11.2, Bootstrap CSS 3.4.1 y las tres hojas locales, en ese orden. Se conservan las URL y los atributos SRI y `crossorigin` existentes; Roboto conserva su URL relativa al protocolo. Los iconos y metadatos previamente suministrados por `head_config.html` tambi?n est?n en cada documento. Entre ellos permanecen referencias hist?ricas a `localhost:1313`; su correcci?n queda fuera de esta intervenci?n.

@@ -29,7 +29,6 @@ const int09Html = [
   "admin/messages_admin.html",
   "admin/stats_admin.html",
   "contact/index.html",
-  "html/head_config.html",
   "index.html",
   "products/curso_ia/index.html",
   "products/curso_iot/contenido/index.html",

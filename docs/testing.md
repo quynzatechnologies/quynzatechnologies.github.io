@@ -33,3 +33,9 @@ Las regresiones automatizadas INT-03.5B.2, INT-03.5B.1, INT-03.5A, INT-03.5A-R1.
 Los fragmentos curriculares conservan comprobaciones históricas de `logueado-*`: los loaders las insertan mediante `innerHTML`, donde esos scripts no se ejecutan, pero pueden ejecutarse al abrir los archivos directamente. Los flags históricos no autorizan las páginas integradas; se conservan pruebas negativas. Los archivos estáticos no quedan protegidos de acceso directo por el guard visual.
 
 Durante la activación controlada quedan por comprobar las cookies reales de `api.quynza.co`, CORS productivo, la revocación efectiva en Supabase, la coordinación real de `Set-Cookie` entre pestañas y la disponibilidad de las librerías CDN. Una prueba local de Edge con backend simulado no demuestra estas propiedades.
+
+## FE-ROB-01.A: carga visual inicial
+
+`node tests/fe-rob-01a-initial-render.cjs` compara el inventario y los documentos con el commit inicial `b9662dbcb6ea9d9f38d41080de4d581e0d23c23d`; requiere Git y acceso a ese commit. Comprueba recursos, cascada, scripts, componentes, contenido y fragmentos, adem?s de las garant?as est?ticas de INT-09. Ejecutar tambi?n `node tests/int-09-dependencies.cjs`. Estas comprobaciones no prueban el renderizado ni los bytes remotos. No se ejecutaron durante esta intervenci?n.
+
+Para validaci?n manual, servir el sitio desde la ra?z mediante un servidor HTTP local y comparar con el commit inicial servido por separado. En DevTools, desactivar cach?, simular red lenta y recargar: observar primera presentaci?n y orden de solicitudes de fuentes y CSS, comprobar estilos, tipograf?as, navegaci?n y componentes compartidos, y revisar consola y errores SRI. Repetir en escritorio y viewport m?vil. Usar p?ginas p?blicas o un backend simulado; no usar credenciales reales ni efectuar escrituras al backend productivo.

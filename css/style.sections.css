@@ -73,6 +73,7 @@
 
 #content-curso {
   flex:1;
+  min-width: 0;
   background:#fff;
   padding:20px;
   border-radius:6px;

@@ -1,5 +1,13 @@
 # Arquitectura del frontend
 
+## Fundamentos responsive
+
+Bootstrap 3.4.1 precede a las hojas propias en los documentos completos compartidos y aporta su modelo de caja `border-box` y su rejilla. `style.default.clean.css` reúne estilos generales, contenedores y elementos académicos; `style.sections.css`, secciones públicas y contenido de curso; `style.navbar.css`, navegación pública y académica. También existen estilos internos específicos, anteriores a estas hojas. Los fragmentos curriculares se insertan en el documento de curso y no son documentos completos equivalentes.
+
+El hijo `.main` de Grid y `#content-curso`, hijo de Flex, permiten contraerse con `min-width: 0`; esto no adapta por sí solo tablas, código o multimedia internos. Las imágenes de `.image-container` conservan su límite del 50 % y altura automática. No se impone ocultación horizontal global ni una regla universal para multimedia; las dimensiones especializadas y los desplazamientos locales requieren revisión en sus componentes.
+
+Bootstrap 3 utiliza 768, 992 y 1200 px para su rejilla. Las hojas propias incluyen 480 px en orientación horizontal, 767/768 px para navegación y utilidades, 991 px para copyright, 768 px inclusive para hero y algunos controles de navegación, y 992 px inclusive para apilar el área académica; esta última vuelve a columnas a partir de 993 px. Las diferencias en 768 y 992 px son específicas de componentes y no se han unificado sin validación visual. Hay además media queries vacías históricas. El hero, el menú académico, tablas, multimedia curricular y panel administrativo quedan para FE-ROB-04.B, C y D según corresponda.
+
 ## Navegación de cursos
 
 Cada loader conserva la construcción de su jerarquía y genera botones y listas asociadas. `sidebar_nav.js` gestiona por delegación el estado de expansión, la selección y el colapso del panel, sin solicitar datos ni escribir progreso. Al ocultar una región que contiene el foco lo devuelve a su control. La interacción de teclado es nativa; no hay atajos globales. Los identificadores de listas usan el curso y el orden de construcción.

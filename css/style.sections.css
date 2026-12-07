@@ -84,6 +84,52 @@
   margin: 0 auto;
 }
 
+/* FE-ROB-04.C: contenido curricular dentro de su propio espacio. */
+#content-curso #content img {
+  max-width: 100%;
+  height: auto;
+}
+#content-curso #content iframe[width="560"][height="315"] {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+#content-curso #content pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+#content-curso #content math {
+  display: inline-block;
+  max-width: 100%;
+  overflow: auto;
+  vertical-align: middle;
+}
+#content-curso #content math[display="block"] { display: block; }
+#content-curso #content table td,
+#content-curso #content table th { overflow: visible; }
+#content-curso .mini-ide-container,
+#content-curso .editor-python { min-width: 0; max-width: 100%; }
+#content-curso .mini-ide-buttons { flex-wrap: wrap; }
+#content-curso .output-python { overflow-wrap: anywhere; }
+#content-curso #btn-completar,
+#content-curso .btn-course button { max-width: 100%; white-space: normal; }
+#content-curso .btn-course [role="navigation"] {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+}
+@media (max-width: 767px) {
+  #content-curso { padding: 15px; }
+  #content-curso #content table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  #content-curso .wy-breadcrumbs { padding-left: 0; overflow-wrap: break-word; }
+}
+
 
 /* ============================================================
    HERO BANNER

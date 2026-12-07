@@ -1,5 +1,11 @@
 # Plataforma académica
 
+## FE-ROB-04.C: presentación responsive
+
+Los tres cursos conservan sus documentos, fragmentos, loaders y navegación accesible. El menú lateral utiliza 320 px en la distribución de columnas y se apila hasta 992 px; sus títulos largos pueden ocupar varias líneas. El área de lectura limita imágenes, videos de IoT de 560 × 315, código y MathML; en móvil las tablas tienen desplazamiento horizontal propio. Los controles de progreso, anterior/siguiente y los botones y salida del mini IDE de MicroPython se adaptan al espacio disponible. No se modificaron lecciones, progresos ni autorización.
+
+Estas decisiones se basan en inspección estática: el comportamiento de tablas, MathML, editor Ace, foco y multimedia requiere validación visual y de teclado real. La disponibilidad integrada sigue pendiente de la limitación DNS y de un entorno seguro; no se ha resuelto aquí.
+
 ## Navegación académica
 
 Los títulos siguen siendo enlaces de lección y las flechas son botones nativos independientes. Cada botón identifica su lista y comunica si está expandida; las listas cerradas quedan ocultas. La lección seleccionada lleva `aria-current="page"`. El botón del menú completo comunica su estado y el panel contraído queda fuera de la interacción. Expandir o contraer no registra visitas ni cambia el progreso. La selección de una lección conserva el flujo de autorización, carga y progreso existente.

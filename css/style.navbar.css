@@ -564,7 +564,8 @@ fieldset[disabled] .navbar-default .btn-link:focus {
 #aside-nav-curso-micropython-container, 
 #aside-nav-curso-iot-container, 
 #aside-nav-curso-logica-container {
-  flex:0 0 580px;
+  flex:0 0 320px;
+  min-width:0;
   background:#f2f2f2;
   border-radius:6px;
   padding:10px;
@@ -769,6 +770,30 @@ fieldset[disabled] .navbar-default .btn-link:focus {
 #aside-nav-curso-micropython-container.is-collapsed,
 #aside-nav-curso-iot-container.is-collapsed,
 #aside-nav-curso-logica-container.is-collapsed { visibility: hidden; }
+
+/* Los loaders insertan enlace, botón y lista como hermanos directos. */
+#aside-nav-curso-micropython-container .sidebar li.has-submenu,
+#aside-nav-curso-iot-container .sidebar li.has-submenu,
+#aside-nav-curso-logica-container .sidebar li.has-submenu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#aside-nav-curso-micropython-container .sidebar li.has-submenu > a,
+#aside-nav-curso-iot-container .sidebar li.has-submenu > a,
+#aside-nav-curso-logica-container .sidebar li.has-submenu > a {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: break-word;
+}
+#aside-nav-curso-micropython-container .sidebar li.has-submenu > ul,
+#aside-nav-curso-iot-container .sidebar li.has-submenu > ul,
+#aside-nav-curso-logica-container .sidebar li.has-submenu > ul { grid-column: 1 / -1; }
+#aside-nav-curso-micropython-container .sidebar a,
+#aside-nav-curso-iot-container .sidebar a,
+#aside-nav-curso-logica-container .sidebar a { overflow-wrap: break-word; }
+#aside-nav-curso-micropython-container .sidebar > ul,
+#aside-nav-curso-iot-container .sidebar > ul,
+#aside-nav-curso-logica-container .sidebar > ul { padding-left: 16px; }
 
 
 /* FE-ROB-04.B: navegación compartida en espacios estrechos. */

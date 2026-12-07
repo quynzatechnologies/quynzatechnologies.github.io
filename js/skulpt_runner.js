@@ -4,14 +4,9 @@
 // Ejecuta código Python dentro de Skulpt
 //
 
-// Función de impresión (print)
-function skulptOut(text) {
-    skulptRunner.output += text + "\n";
-}
-
 // Función para lectura de archivos stdlib de Skulpt
 function builtinRead(x) {
-    if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+    if (!Sk.builtinFiles || !Sk.builtinFiles.files || Sk.builtinFiles.files[x] === undefined) {
         throw "No se encontró archivo: " + x;
     }
     return Sk.builtinFiles["files"][x];
@@ -19,23 +14,30 @@ function builtinRead(x) {
 
 // Objeto runner global
 const skulptRunner = {
-    output: "",
-
     ejecutar: async function (codigo, outputElement) {
-        this.output = "";
+        let output = "";
         outputElement.textContent = "Ejecutando...";
 
         try {
+            if (typeof Sk === "undefined" || typeof Sk.configure !== "function" ||
+                typeof Sk.importMainWithBody !== "function" || !Sk.misceval ||
+                typeof Sk.misceval.asyncToPromise !== "function" ||
+                !Sk.builtinFiles || !Sk.builtinFiles.files) throw new Error("Skulpt no disponible");
             Sk.configure({
-                output: skulptOut,
+                output: text => { output += text + "\n"; },
                 read: builtinRead
             });
+        } catch (err) {
+            outputElement.textContent = "El ejecutor de Python no está disponible.";
+            return;
+        }
 
-            const result = await Sk.misceval.asyncToPromise(() =>
+        try {
+            await Sk.misceval.asyncToPromise(() =>
                 Sk.importMainWithBody("<stdin>", false, codigo, true)
             );
 
-            outputElement.textContent = this.output || "(Sin salida)";
+            outputElement.textContent = output || "(Sin salida)";
         } catch (err) {
             outputElement.textContent = "Error:\n" + err.toString();
         }

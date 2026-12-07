@@ -109,3 +109,9 @@ Cuando se resuelva DNS y exista un entorno autorizado y seguro, revisar login, n
 T11b comprueba que el progreso reconciliado de A actualiza el menú y su botón mientras B espera y después falla. Los escenarios R2 cubren también el éxito de B, la confirmación después de un error o de recargar A, cambios de contexto, sustitución del botón y acciones explícitas de finalización. Las pruebas de R2 no se ejecutaron durante la intervención.
 
 Los controles históricos de FE-ROB-04.C y D comparan respectivamente `2ee78bd..1562d84` y `1562d84..af079d0`, incluidos los mismos ámbitos protegidos, y requieren esos commits. No examinan cambios posteriores del árbol de trabajo. Las pruebas de esta intervención no se ejecutaron; la revisión integrada de cursos sigue aplazada por DNS. La recuperación de Ace y Skulpt y la carga de bibliotecas quedan para FE-ROB-05.B y C.
+
+## FE-ROB-05.B: resiliencia del editor
+
+`node tests/fe-rob-05b-editor-resilience.cjs` prepara fixtures deterministas que cargan el loader y el runner reales: funcionamiento normal, código y caracteres especiales, Ace ausente o parcialmente inicializado, aislamiento, Skulpt ausente o incompleto, fallo de configuración, error Python, navegación, progreso y respuesta obsoleta. Debe complementarse con FE-ROB-05.A, INT-03.5B.2, INT-08C.2, FE-ROB-02 y FE-ROB-04.C. Las fixtures históricas revisadas no requieren cambios. Estas pruebas no se ejecutaron durante la intervención y no acreditan el comportamiento de las bibliotecas reales ni del navegador.
+
+Cuando se resuelva DNS, realizar una comprobación integrada en un entorno autorizado: abrir lecciones con varios bloques, editar, ejecutar y copiar; comprobar salida y errores Python, fallos de Ace y de Skulpt, navegación anterior/siguiente, selección y progreso, incluida una ejecución pendiente durante un cambio de lección. Revisar también consola, presentación y recursos CDN. No se han realizado estas validaciones.

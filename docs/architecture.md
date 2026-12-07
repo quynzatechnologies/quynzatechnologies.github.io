@@ -36,3 +36,7 @@ FE-ROB-04.D añade reglas acotadas a los identificadores y clases administrativo
 # Concurrencia de lecciones
 
 Los tres loaders mantienen una generación local por selección válida. Comprueban generación e identidad después de la lectura asíncrona del cuerpo y al tratar errores. La continuación visual de progreso comprueba la identidad de la instancia presentada, la sesión, el acceso y el contexto de progreso; para reemplazar el botón comprueba también su identidad. Una nueva solicitud no invalida la instancia visible, pero sí su reemplazo por contenido o por un error. La inserción, navegación e inicialización de Ace ocurren sin espera intermedia. Esta protección no cancela solicitudes ni interfiere con la serialización y reconciliación de progreso. Las generaciones y bloqueo del guard siguen aislando la sesión; no se modifica su contrato.
+
+## Resiliencia del editor de MicroPython
+
+La transformación de cada bloque conserva sus nodos originales hasta configurar Ace y sus controles; ante una excepción restaura el contenido y destruye la instancia parcial cuando Ace la expone. El código se entrega a Ace como texto, sin interpolarlo en HTML. El runner comprueba las capacidades de Skulpt y distingue su inicialización fallida de los errores del programa. No se modifican la generación de solicitudes ni la identidad presentada de FE-ROB-05.A. Skulpt conserva estado global y no ofrece aquí aislamiento o cancelación entre ejecuciones.

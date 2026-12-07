@@ -888,6 +888,11 @@ address {
     margin-bottom: 10px;
 }
 
+.ide-python-fallback {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
 .output-python {
     background: #1e1e1e;
     color: #fff;

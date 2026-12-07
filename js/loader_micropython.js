@@ -455,79 +455,65 @@ function activarMiniIDEs() {
     const bloques = document.querySelectorAll(".ide-python");
 
     bloques.forEach((bloque, index) => {
-
-        // Obtener código inicial
-        const codigoInicial = bloque.textContent.trim();
-
-        // Limpiar el div
-        bloque.innerHTML = "";
-
-        // Crear contenedor
-        const ide = document.createElement("div");
-        ide.className = "mini-ide-container";
-        ide.innerHTML = `
+        // Conservar los nodos originales hasta que el editor esté listo.
+        const originales = Array.from(bloque.childNodes);
+        const codigoInicial = bloque.textContent;
+        let ide, editor, editorElement;
+        try {
+            if (typeof ace === "undefined" || typeof ace.edit !== "function") throw new Error("Ace no disponible");
+            ide = document.createElement("div");
+            ide.className = "mini-ide-container";
+            ide.innerHTML = `
                 <div id="editor-${index}" class="editor-python"></div>
-
                 <div class="mini-ide-buttons">
                     <button class="btn btn-neutral ejecutar-btn" data-editor="${index}">Ejecutar</button>
                     <button class="btn btn-neutral copiar-btn" data-editor="${index}">Copiar</button>
                     <span class="copiar-feedback" id="copiar-feedback-${index}"></span>
                 </div>
+                <pre class="output-python" id="output-${index}"></pre>`;
+            bloque.appendChild(ide);
+            editorElement = ide.querySelector(".editor-python");
+            editor = ace.edit(`editor-${index}`);
+            editor.setTheme("ace/theme/chrome");
+            editor.session.setMode("ace/mode/python");
+            editor.setValue(codigoInicial || "# Escribe tu código aquí...");
+            editor.clearSelection();
+            editor.moveCursorTo(0, 0);
+            editor.blur();
+            editor.setOptions({ fontSize: "14px", minLines: 2, maxLines: Infinity, autoScrollEditorIntoView: true });
 
-                <pre class="output-python" id="output-${index}"></pre>
-        `;
-
-        bloque.appendChild(ide);
-
-        // Crear ACE editor
-        const editor = ace.edit(`editor-${index}`);
-        editor.setTheme("ace/theme/chrome");
-        editor.session.setMode("ace/mode/python");
-        editor.setValue(codigoInicial || "# Escribe tu código aquí...");
-
-        
-        editor.clearSelection();   // Quita selección automática
-        editor.moveCursorTo(0, 0); // Lleva el cursor al inicio
-        editor.blur();             // Quita el foco del editor
-
-        editor.setOptions({ fontSize: "14px", minLines: 2, maxLines: Infinity, autoScrollEditorIntoView: true });
-
-    });
-
-    // Eventos de ejecución
-    document.querySelectorAll(".ejecutar-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-            const id = btn.getAttribute("data-editor");
-            const editor = ace.edit(`editor-${id}`);
-            const codigo = editor.getValue();
-
-            const salida = document.getElementById(`output-${id}`);
-            skulptRunner.ejecutar(codigo, salida);
-        });
-    });
-
-    // Eventos de COPIAR
-    document.querySelectorAll(".copiar-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-            const id = btn.getAttribute("data-editor");
-            const editor = ace.edit(`editor-${id}`);
-            const codigo = editor.getValue();
-
-            try {
-                await navigator.clipboard.writeText(codigo);
-
-                const feedback = document.getElementById(`copiar-feedback-${id}`);
-                feedback.textContent = "Copiado";
-                feedback.style.color = "green";
-
-                setTimeout(() => {
-                    feedback.textContent = "";
-                }, 1200);
-            }
-            catch (err) {
-                alert("No se pudo copiar el código.");
-            }
-        });
+            const salida = ide.querySelector(".output-python");
+            const feedback = ide.querySelector(".copiar-feedback");
+            ide.querySelector(".ejecutar-btn").addEventListener("click", () => {
+                try {
+                    if (typeof skulptRunner === "undefined" || typeof skulptRunner.ejecutar !== "function") throw new Error("Ejecutor no disponible");
+                    Promise.resolve(skulptRunner.ejecutar(editor.getValue(), salida)).catch(() => {
+                        salida.textContent = "El ejecutor de Python no está disponible.";
+                    });
+                } catch (err) {
+                    salida.textContent = "El ejecutor de Python no está disponible.";
+                }
+            });
+            ide.querySelector(".copiar-btn").addEventListener("click", async () => {
+                try {
+                    await navigator.clipboard.writeText(editor.getValue());
+                    feedback.textContent = "Copiado";
+                    feedback.style.color = "green";
+                    setTimeout(() => { feedback.textContent = ""; }, 1200);
+                } catch (err) {
+                    alert("No se pudo copiar el código.");
+                }
+            });
+            originales.forEach(nodo => bloque.removeChild(nodo));
+        } catch (err) {
+            // Ace puede haber asociado una instancia al elemento antes de fallar.
+            const parcial = editor || (editorElement && editorElement.env && editorElement.env.editor);
+            try { if (parcial && typeof parcial.destroy === "function") parcial.destroy(); } catch (_) { /* conservar el original */ }
+            if (ide && ide.parentNode === bloque) bloque.removeChild(ide);
+            originales.forEach(nodo => bloque.appendChild(nodo));
+            bloque.classList.add("ide-python-fallback");
+            console.error("No se pudo iniciar el editor de Python:", err);
+        }
     });
 }
 

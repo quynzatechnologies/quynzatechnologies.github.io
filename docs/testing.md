@@ -2,6 +2,10 @@
 
 La raíz HTTP actual es `src/frontend/`. Desde la raíz del repositorio, servirla con `python -m http.server 8000 --directory src/frontend`; ejecutar las suites `node tests/...` desde la raíz del repositorio. Los commits históricos anteriores al traslado se sirven desde su propia raíz.
 
+## GEN-02.J1: recursos auxiliares
+
+`tests/gen-02j1-auxiliary.cjs` prepara comprobaciones estáticas de 404, rutas absolutas, RSS, retirada de la previsualización y sitemap. FE-ROB-01.A conserva sus comparaciones históricas y utiliza `ab85c70` exclusivamente para 404; requiere ese commit disponible. No se ejecutaron suites durante esta intervención. Quedan pendientes las regresiones pertinentes y la revisión en navegador de 404 a distintos tamaños, con teclado y con JavaScript o fragmentos deshabilitados. Los controles estáticos no acreditan el diseño ni la accesibilidad reales.
+
 ## GEN-02.0.A-R1: prueba histórica de formularios
 
 T12 de FE-ROB-01.A comprueba las dos ayudas de registro y sus asociaciones `aria-describedby` en IoT, Lógica y MicroPython, y normaliza exclusivamente los fragmentos introducidos por INT-11 (`8c8413d`) antes de conservar la comparación histórica completa. El 7 de diciembre de 2026, `node tests/fe-rob-01a-initial-render.cjs` aprobó T01–T13.

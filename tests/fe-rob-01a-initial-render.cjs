@@ -17,7 +17,7 @@ const serviceDetails = new Set(['servicios/consultoria_ia/index.html', 'servicio
 const courseDetails = new Set(['products/curso_logica/index.html', 'products/curso_micropython/index.html', 'products/curso_iot/index.html', 'products/curso_ia/index.html']);
 const institutionalPages = new Set(['quehacemos/index.html', 'quienessomos/index.html']);
 const comparison = p => {
-  const commit = p === 'index.html' ? '0531971' : p === 'contact/index.html' ? 'dbe3473' : productDetails.has(p) ? '7f114a04bbdbcdb1648c1991457eb63993f58c18' : serviceDetails.has(p) ? '8777bfac492f8a69371292c459dd96cac149cdaf' : courseDetails.has(p) ? 'dc19855' : institutionalPages.has(p) ? '73a3f7c' : null;
+  const commit = p === '404.html' ? 'ab85c70' : p === 'index.html' ? '0531971' : p === 'contact/index.html' ? 'dbe3473' : productDetails.has(p) ? '7f114a04bbdbcdb1648c1991457eb63993f58c18' : serviceDetails.has(p) ? '8777bfac492f8a69371292c459dd96cac149cdaf' : courseDetails.has(p) ? 'dc19855' : institutionalPages.has(p) ? '73a3f7c' : null;
   return commit ? git('show', `${commit}:src/frontend/${p}`).replace(/\r\n/g, '\n') : read(p);
 };
 const original = p => git('show', `${baseline}:${p}`).replace(/\r\n/g, '\n');

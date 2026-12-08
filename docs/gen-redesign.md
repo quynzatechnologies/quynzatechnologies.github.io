@@ -14,9 +14,9 @@ Mantener recursos compartidos en `css/core/` y `css/components/`, estilos partic
 
 Reutilizar los servicios funcionales existentes de `js/`, incluidos cliente API, sesión, guardas, contacto y progreso, y los scripts de cursos y administración cuando corresponda; preservar sus contratos, orden de carga y selectores necesarios. La presentación nueva no cambia autenticación, API ni comportamiento del servidor. Véase [arquitectura](architecture.md) y la documentación de cada flujo antes de migrarlo.
 
-## Previsualización temporal
+## Recursos auxiliares GEN-02.J1
 
-`src/frontend/_preview/index.html` es una página independiente de evaluación, sin enlaces desde el sitio público y con `noindex, nofollow`. Servir `src/frontend` localmente y abrir `http://localhost:8000/_preview/`, por ejemplo con `npx http-server src/frontend -p 8000` si esa herramienta está instalada. Sus enlaces apuntan a páginas existentes; las muestras de botones no realizan acciones. `noindex` no restringe el acceso y el flujo actual empaqueta todo `src/frontend`: **eliminar `_preview/` antes del lanzamiento definitivo**. Revisar también si `css/pages/design-preview.css` sigue siendo necesario y retirarlo junto con la previsualización cuando deje de utilizarse.
+La página 404 utiliza los fundamentos y fragmentos compartidos, con acciones directas al inicio y contacto disponibles sin JavaScript. El RSS conserva las entradas de Quynza con destinos públicos existentes y omite fechas desconocidas. Se retiraron la previsualización temporal y su hoja exclusiva; los tokens y componentes compartidos permanecen. El sitemap conserva sus 20 rutas públicas.
 
 ## Componentes compartidos GEN-02.B
 

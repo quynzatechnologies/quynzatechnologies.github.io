@@ -1,210 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="/js/load_html_created.js" defer></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
-    
-    <title>Entrenador de Lógica Digital</title>
-    <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-    <link href='https://fonts.googleapis.com/css?family=Montserrat:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.11.2/css/all.css" integrity="sha384-KA6wR/X5RY4zFAHpv/CnoG2UW1uogYfdnP67Uv7eULvTveboZJg0qUpmJZb5VqzN" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="/css/style.default.clean.css" id="theme-stylesheet-default">
-    <link rel="stylesheet" href="/css/style.sections.css" id="theme-stylesheet-sections">
-    <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
-
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-
-    <link rel="alternate" href="http://localhost:1313/index.xml" type="application/rss+xml" title="Quynza Technologies">
-
-    <meta property="og:locale" content="es">
-    <meta property="og:site_name" content="Quynza Technologies">
-    <meta property="og:title" content="Tags">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="http://localhost:1313/tags/" />
-    <meta property="og:description" content="Página web de Quynza Technologies">
-    <meta property="og:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="800">
-    <meta property="og:image:height" content="420">
-    <meta property="og:updated_time" content="2021-08-01T21:29:20&#43;0200">
-
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Tags">
-    <meta name="twitter:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta name="twitter:description" content="Página web de Quynza Technologies">
-    <meta name="robots" content="all,follow">
-    <meta name="googlebot" content="index,follow,snippet,archive">
-
-    <meta name="author" content="" />
-    <meta name="description" content="Página web de Quynza Technologies">
-    <meta name="generator" content="Hugo 0.134.1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entrenador de Lógica Digital | Quynza Technologies</title>
+  <meta name="description" content="Plataforma didáctica modular para experimentar con circuitos digitales y aprender electrónica mediante la práctica.">
+  <link rel="canonical" href="https://quynza.co/products/entrenadorlogica/">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Quynza Technologies">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Entrenador de Lógica Digital | Quynza Technologies">
+  <meta property="og:description" content="Plataforma didáctica modular para experimentar con circuitos digitales y aprender electrónica mediante la práctica.">
+  <meta property="og:url" content="https://quynza.co/products/entrenadorlogica/">
+  <meta property="og:image" content="https://quynza.co/img/entrenador_logica-sinbg.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Entrenador de Lógica Digital | Quynza Technologies">
+  <meta name="twitter:description" content="Plataforma didáctica modular para experimentar con circuitos digitales y aprender electrónica mediante la práctica.">
+  <meta name="twitter:image" content="https://quynza.co/img/entrenador_logica-sinbg.png">
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+  <link rel="alternate" href="/index.xml" type="application/rss+xml" title="Quynza Technologies">
+  <link rel="stylesheet" href="/css/core/tokens.css">
+  <link rel="stylesheet" href="/css/core/base.css">
+  <link rel="stylesheet" href="/css/components/buttons.css">
+  <link rel="stylesheet" href="/css/components/cards.css">
+  <link rel="stylesheet" href="/css/components/header.css">
+  <link rel="stylesheet" href="/css/components/navigation.css">
+  <link rel="stylesheet" href="/css/components/footer.css">
+  <link rel="stylesheet" href="/css/components/product-detail.css">
+  <link rel="stylesheet" href="/css/pages/product-logica.css">
+  <script src="/js/load_html_created.js" defer></script>
 </head>
-
 <body>
-    <div id="all">
-        <!-- Header -->
-        <header id="header-comm-container"></header>
-        <header id="header-nav-main-container"></header>
-
-        <!-- Hero Section -->
-        <div id="hero-banner" class="hero-full-background" style="background: url('/img/banner_kit_logica.png') no-repeat center center;">
-            <div class="row">
-                <div class="col-md-7" style="padding-left: 160px;">
-                    <h1>Entrenador de Lógica Digital</h1>
-                    <p>Plataforma didáctica diseñada para el aprendizaje práctico de los fundamentos de la lógica digital y la electrónica, desde nivel introductorio hasta aplicaciones más avanzadas.</p>
-                    <p>Permite experimentar de forma directa con compuertas lógicas, circuitos combinacionales y secuenciales, facilitando la comprensión real del funcionamiento interno de los sistemas digitales.</p>
-                    <a href="/products/curso_logica/" class="btn btn-neutral">Curso de Lógica Digital</a>
-                    <a href="/contact/" class="btn btn-neutral">Soporte técnico</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Características -->
-        <div id="features">
-            <div class="container bg-light">
-                <div class="row">
-                    <div class="col-md-12 text-center">
-                        <h2>Características principales</h2>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/modular.png" alt="Diseño Modular" class="img-fluid icon-hover"> -->
-                            <h4>Diseño Modular</h4>
-                            <p>Arquitectura modular que permite construir, modificar y analizar distintos circuitos digitales, favoreciendo la comprensión progresiva de la lógica digital.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/intuitivo.png" alt="Uso Intuitivo" class="img-fluid icon-hover"> -->
-                            <h4>Uso Intuitivo</h4>
-                            <p>Interfaz de uso clara y directa que facilita la experimentación práctica sin requerir experiencia previa en electrónica.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/versatil.png" alt="Versatilidad" class="img-fluid icon-hover"> -->
-                            <h4>Versatilidad</h4>
-                            <p>Adecuado para diferentes niveles de formación, desde educación media hasta cursos técnicos y universitarios en electrónica y sistemas digitales.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Beneficios -->
-        <div id="benefits">
-            <div class="container bg-light">
-                <div class="row">
-                    <div class="col-md-12 text-center">
-                        <h2>Beneficios para el usuario</h2>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/skills.png" alt="Habilidades Analíticas" class="img-fluid icon-hover"> -->
-                            <h4>Habilidades Analíticas</h4>
-                            <p>Desarrolla habilidades para analizar, montar y verificar el comportamiento de circuitos digitales reales.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/practical.png" alt="Experiencia Práctica" class="img-fluid icon-hover"> -->
-                            <h4>Experiencia Práctica</h4>
-                            <p>Permite implementar y probar ejercicios clásicos como tablas de verdad, sumadores, flip-flops, contadores y álgebra booleana.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/low_cost.png" alt="Bajo Costo" class="img-fluid icon-hover"> -->
-                            <h4>Bajo Costo</h4>
-                            <p>Ofrece una solución educativa completa y accesible para instituciones educativas y aprendizaje individual.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Cursos Gratis -->
-        <div id="courses" class="container bg-light">
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <h2>Material Educativo Incluido</h2>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <img src="/img/manual_logica-sinbg.png" alt="Manual de Lógica Digital" class="img-fluid icon-hover">
-                    <h4>Manual de Lógica Digital</h4>
-                    <p>Incluye material educativo estructurado que cubre desde los conceptos básicos de compuertas lógicas hasta ejercicios prácticos avanzados, acompañado de solucionario para autoaprendizaje.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Otros Productos -->
-        <div id="related-products" class="container bg-light">
-            <hr>
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <h2>Explora otros productos de nuestra empresa</h2>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/products/entrenadoresp32/">
-                            <img src="/img/entrenador_esp32-sinbg.png" alt="Entrenador de ESP32" class="img-fluid icon-hover">
-                            <h4>Entrenador de ESP32</h4>
-                        </a>
-                        <p>Plataforma de entrenamiento para sistemas embebidos e IoT basada en el microcontrolador ESP32.</p>
-                        <a href="/products/entrenadoresp32/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/products/curso_ia/">
-                            <img src="/img/curso_ia.png" alt="Curso de IA" class="img-fluid icon-hover">
-                            <h4>Curso de Inteligencia Artificial</h4>
-                        </a>
-                        <p>Aprende los fundamentos de la inteligencia artificial aplicada a proyectos reales.</p>
-                        <a href="/products/curso_ia/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/products/tractomula/">
-                            <img src="/img/proy_tractomula-sin-bg.png" alt="Tractomula a escala 1:10" class="img-fluid icon-hover">
-                            <h4>Tractomula a Escala 1:10</h4>
-                        </a>
-                        <p>Experimenta con un modelo funcional diseñado para el aprendizaje práctico en ingeniería mecánica y electrónica.</p>
-                        <a href="/products/tractomula/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- CTA -->
-        <div id="cta" class="text-light text-center">
-            <div class="container bg-contact">
-                <h2>¿Quieres fortalecer tus bases en electrónica digital?</h2>
-                <p>El Entrenador de Lógica Digital es ideal para comprender los principios fundamentales sobre los que se construyen los sistemas electrónicos modernos.</p>
-                <a href="/contact/" class="btn btn-neutral">Hablar con soporte técnico</a>
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <footer class="footer" id="footer-main-container"></footer>
-        <div class="copyright" id="footer-copyright-container"></div>
-    </div>
+  <a class="detail-skip" href="#contenido">Saltar al contenido</a>
+  <header id="header-comm-container"></header>
+  <div id="header-nav-main-container"></div>
+  <main id="contenido" class="detail detail--logica">
+    <section id="hero-banner" class="detail-hero" aria-labelledby="hero-title"><div class="container"><nav class="detail-breadcrumb" aria-label="Ruta de navegación"><a href="/products/">← Productos</a><span aria-hidden="true">/</span><span aria-current="page">Entrenador de Lógica Digital</span></nav><div class="detail-hero__layout"><div class="detail-hero__copy"><p class="detail-kicker">Electrónica digital · Formación</p><h1 id="hero-title">Entrenador de Lógica Digital</h1><p class="detail-hero__lead">Los fundamentos digitales, en tus manos</p><p>Una plataforma didáctica para experimentar con compuertas lógicas y circuitos combinacionales y secuenciales, desde los fundamentos hasta aplicaciones más avanzadas.</p><div class="detail-actions"><a class="button button--primary" href="#courses">Conocer el material educativo</a><a class="button button--secondary" href="/products/curso_logica/">Curso de Lógica Digital</a></div></div><div class="detail-hero__visual"><img src="/img/entrenador_logica-sinbg.png" width="610" height="409" alt="Entrenador de Lógica Digital"></div></div></div></section>
+    <section id="features" class="detail-section" aria-labelledby="features-title"><div class="container"><div class="detail-heading"><p class="detail-kicker">Características</p><h2 id="features-title">Tecnología para experimentar</h2></div><div class="detail-grid detail-grid--three"><article class="detail-feature"><span aria-hidden="true">01</span><h3>Diseño modular</h3><p>Construye, modifica y analiza diferentes circuitos para avanzar progresivamente.</p></article><article class="detail-feature"><span aria-hidden="true">02</span><h3>Experimentación directa</h3><p>Una interfaz clara facilita la práctica incluso sin experiencia previa en electrónica.</p></article><article class="detail-feature"><span aria-hidden="true">03</span><h3>Para distintos niveles</h3><p>Un recurso para educación media y formación técnica y universitaria en sistemas digitales.</p></article></div></div></section>
+    <section id="benefits" class="detail-benefits" aria-labelledby="benefits-title"><div class="container detail-benefits__layout"><div><p class="detail-kicker">Aplicaciones y beneficios</p><h2 id="benefits-title">Comprender haciendo</h2></div><p>Analiza, monta y verifica circuitos reales. Practica con tablas de verdad, sumadores, flip-flops, contadores y álgebra booleana para fortalecer habilidades analíticas.</p></div></section>
+    <section id="courses" class="detail-section detail-section--soft" aria-labelledby="courses-title"><div class="container detail-manual"><div class="detail-manual__image"><img src="/img/manual_logica-sinbg.png" width="463" height="539" loading="lazy" alt="Manual de Lógica Digital"></div><div><p class="detail-kicker">Material educativo incluido</p><h2 id="courses-title">Una guía para acompañar la práctica</h2><p>El manual de Lógica Digital reúne conceptos de compuertas y ejercicios prácticos avanzados, con solucionario para el autoaprendizaje.</p><a class="button button--secondary" href="/products/curso_logica/">Explorar curso de Lógica Digital</a></div></div></section>
+    <section id="related-products" class="detail-section" aria-labelledby="related-title"><div class="container detail-related"><div><p class="detail-kicker">Sigue explorando</p><h2 id="related-title">Productos y recursos relacionados</h2></div><ul><li><a href="/products/entrenadoresp32/">Entrenador de ESP32 <span aria-hidden="true">↗</span></a></li><li><a href="/products/curso_ia/">Curso de Inteligencia Artificial <span aria-hidden="true">↗</span></a></li><li><a href="/products/tractomula/">Tractomula escala 1:10 <span aria-hidden="true">↗</span></a></li></ul></div></section>
+    <section id="cta" class="detail-contact" aria-labelledby="cta-title"><div class="container detail-contact__layout"><div><p class="detail-kicker">Hablemos</p><h2 id="cta-title">¿Quieres fortalecer tus bases en electrónica digital?</h2><p>Consulta con Quynza para conocer el entrenador y recibir soporte técnico.</p></div><a class="button button--primary" href="/contact/">Contactar a Quynza →</a></div></section>
+  </main>
+  <footer id="footer-main-container"></footer>
+  <div id="footer-copyright-container"></div>
 </body>
 </html>

@@ -162,3 +162,9 @@ No se ejecutó ninguna suite durante GEN-02.D. Queda pendiente ejecutar las regr
 ### GEN-02.D.R1 — refinamiento visual
 
 Los controles existentes esperan ahora la hoja específica `academic-portal.css` para el portal. No se ejecutaron suites. Queda pendiente revisar también el portal y los tres catálogos en navegadores reales, incluidos tamaños intermedios, imágenes, desbordamientos, contraste, foco, teclado y lector de pantalla, además de ejecutar las regresiones pertinentes cuando se autoricen.
+
+## GEN-02.E: fichas individuales de productos
+
+`node tests/gen-02e-product-details.cjs` comprueba estáticamente rutas, recursos, anclas, contenido, componentes, metadatos, cargador, hojas CSS, ausencia de dependencias heredadas, dimensiones de imágenes y video. FE-ROB-01.A T04–T06 y T12 conservan sus comparaciones históricas de las tres fichas mediante `7f114a04bbdbcdb1648c1991457eb63993f58c18:src/frontend/products/`; la referencia de inicio permanece en `0531971` y las demás páginas mantienen sus comparaciones previas. Inventario, UTF-8, viewport y componentes compartidos siguen verificando los archivos actuales. Estas referencias requieren los commits disponibles en Git. FE-ROB-04.B conserva su comprobación del video y sus referencias originales, e INT-09 T10 compara commits históricos, no el árbol actual. No se ejecutaron suites durante GEN-02.E.R1.
+
+Pendiente: ejecutar las suites modificadas y las regresiones pertinentes; servir `src/frontend` y revisar las tres rutas en navegador a 320, 390, 768, 992, 1024, 1366 y 1920 px, incluyendo anchos intermedios. Comprobar proporciones, desbordamientos, foco, teclado, navegación alternativa con el fragmento de navegación bloqueado y controles del video. Las comprobaciones estáticas no acreditan el diseño ni la interacción real.

@@ -1,0 +1,47 @@
+﻿.detail-skip { position: absolute; z-index: 100; top: .5rem; left: .5rem; padding: .75rem 1rem; background: var(--white); color: var(--petrol); transform: translateY(-150%); }
+.detail-skip:focus { transform: translateY(0); }
+.detail { overflow-wrap: break-word; }
+.detail-kicker { margin: 0 0 .8rem; color: #3c6268; font: 700 .75rem/1.4 var(--font-heading); letter-spacing: .1em; text-transform: uppercase; }
+.detail-hero { background: var(--light); }
+.detail-breadcrumb { display: flex; flex-wrap: wrap; gap: .65rem; padding-top: 1.5rem; font-size: .875rem; }
+.detail-breadcrumb a { font-weight: 700; }
+.detail-hero__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 5vw, 5rem); padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3rem, 6vw, 5.5rem); }
+.detail-hero__copy h1 { max-width: 16ch; font-size: clamp(2.25rem, 4.5vw, 4rem); }
+.detail-hero__copy > p:not(.detail-kicker) { max-width: 55ch; margin-top: 1rem; }
+.detail-hero__lead { color: var(--petrol); font: 600 clamp(1.15rem, 2vw, 1.5rem)/1.4 var(--font-heading); }
+.detail-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+.detail-actions .button, .detail-contact .button { max-width: 100%; }
+.detail-hero__visual { display: grid; place-items: center; min-width: 0; min-height: 23rem; padding: clamp(1rem, 3vw, 2.5rem); border: 1px solid #d4e4e4; border-radius: var(--radius-lg); background-color: #edf7f6; background-image: linear-gradient(rgb(20 47 54 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(20 47 54 / 4%) 1px, transparent 1px); background-size: 32px 32px; }
+.detail-hero__visual img { width: 100%; max-height: 28rem; object-fit: contain; }
+.detail-section { padding-block: clamp(3.5rem, 7vw, 6rem); }
+.detail-section--soft { background: var(--light); }
+.detail-heading { max-width: 65ch; margin-bottom: 2rem; }
+.detail-heading > p:last-child:not(.detail-kicker) { margin-top: .9rem; }
+.detail-grid { display: grid; gap: 1.25rem; }
+.detail-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.detail-grid--two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.detail-feature { min-width: 0; padding: 1.5rem; border-top: 3px solid var(--green); background: var(--light); border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.detail-feature:nth-child(2) { border-color: var(--cyan); }
+.detail-feature:nth-child(3) { border-color: var(--red); }
+.detail-feature > span { display: block; margin-bottom: 1.4rem; color: #496b70; font: 700 .8rem var(--font-heading); }
+.detail-feature h3 { margin-bottom: .65rem; }
+.detail-benefits { padding-block: clamp(3rem, 6vw, 5rem); background: var(--petrol); color: #e2eff0; }
+.detail-benefits__layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: center; }
+.detail-benefits h2 { color: var(--white); }
+.detail-benefits .detail-kicker, .detail-contact .detail-kicker { color: var(--cyan); }
+.detail-resource { display: flex; flex-direction: column; }
+.detail-resource > img { width: 100%; height: 11rem; padding: .75rem; object-fit: contain; background: var(--white); }
+.detail-resource .card__body { flex: 1; align-content: start; }
+.detail-related { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+.detail-related ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid #d4e4e4; }
+.detail-related li { border-bottom: 1px solid #d4e4e4; }
+.detail-related a { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; font-weight: 700; }
+.detail-related a span { color: #a5272c; }
+.detail-contact { padding-block: clamp(3rem, 6vw, 4.5rem); border-top: 4px solid var(--green); background: var(--petrol); color: #e2eff0; }
+.detail-contact__layout { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
+.detail-contact h2 { max-width: 25ch; color: var(--white); }
+.detail-contact p:not(.detail-kicker) { margin-top: .8rem; }
+.detail-contact .button { flex-shrink: 0; }
+.detail-benefits a:focus-visible, .detail-contact a:focus-visible { outline-color: var(--white); }
+@media (max-width: 52rem) { .detail-hero__layout, .detail-benefits__layout, .detail-related { grid-template-columns: minmax(0, 1fr); } .detail-hero__visual { min-height: 18rem; } .detail-grid--three { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .detail-grid--three, .detail-grid--two { grid-template-columns: minmax(0, 1fr); } .detail-contact__layout { align-items: flex-start; flex-direction: column; } .detail-hero__visual { min-height: 14rem; } }

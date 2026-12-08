@@ -1,231 +1,48 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="/js/load_html_created.js" defer></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
-    
-    <title>Tractomula Escala 1:10</title>
-    <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-    <link href='https://fonts.googleapis.com/css?family=Montserrat:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.11.2/css/all.css" integrity="sha384-KA6wR/X5RY4zFAHpv/CnoG2UW1uogYfdnP67Uv7eULvTveboZJg0qUpmJZb5VqzN" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="/css/style.default.clean.css" id="theme-stylesheet-default">
-    <link rel="stylesheet" href="/css/style.sections.css" id="theme-stylesheet-sections">
-    <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
-
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-
-    <link rel="alternate" href="http://localhost:1313/index.xml" type="application/rss+xml" title="Quynza Technologies">
-
-    <meta property="og:locale" content="es">
-    <meta property="og:site_name" content="Quynza Technologies">
-    <meta property="og:title" content="Tags">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="http://localhost:1313/tags/" />
-    <meta property="og:description" content="Página web de Quynza Technologies">
-    <meta property="og:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="800">
-    <meta property="og:image:height" content="420">
-    <meta property="og:updated_time" content="2021-08-01T21:29:20&#43;0200">
-
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Tags">
-    <meta name="twitter:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta name="twitter:description" content="Página web de Quynza Technologies">
-    <meta name="robots" content="all,follow">
-    <meta name="googlebot" content="index,follow,snippet,archive">
-
-    <meta name="author" content="" />
-    <meta name="description" content="Página web de Quynza Technologies">
-    <meta name="generator" content="Hugo 0.134.1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tractomula escala 1:10 | Quynza Technologies</title>
+  <meta name="description" content="Plataforma robótica a escala que integra diseño mecánico, impresión 3D, electrónica y control inalámbrico.">
+  <link rel="canonical" href="https://quynza.co/products/tractomula/">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Quynza Technologies">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tractomula escala 1:10 | Quynza Technologies">
+  <meta property="og:description" content="Plataforma robótica a escala que integra diseño mecánico, impresión 3D, electrónica y control inalámbrico.">
+  <meta property="og:url" content="https://quynza.co/products/tractomula/">
+  <meta property="og:image" content="https://quynza.co/img/proy_tractomula-sin-bg.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tractomula escala 1:10 | Quynza Technologies">
+  <meta name="twitter:description" content="Plataforma robótica a escala que integra diseño mecánico, impresión 3D, electrónica y control inalámbrico.">
+  <meta name="twitter:image" content="https://quynza.co/img/proy_tractomula-sin-bg.png">
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+  <link rel="alternate" href="/index.xml" type="application/rss+xml" title="Quynza Technologies">
+  <link rel="stylesheet" href="/css/core/tokens.css">
+  <link rel="stylesheet" href="/css/core/base.css">
+  <link rel="stylesheet" href="/css/components/buttons.css">
+  <link rel="stylesheet" href="/css/components/cards.css">
+  <link rel="stylesheet" href="/css/components/header.css">
+  <link rel="stylesheet" href="/css/components/navigation.css">
+  <link rel="stylesheet" href="/css/components/footer.css">
+  <link rel="stylesheet" href="/css/components/product-detail.css">
+  <link rel="stylesheet" href="/css/pages/product-tractomula.css">
+  <script src="/js/load_html_created.js" defer></script>
 </head>
-
 <body>
-    <div id="all">
-        <!-- Header -->
-        <header id="header-comm-container"></header>
-        <header id="header-nav-main-container"></header>
-
-        <!-- Hero Section -->
-        <div id="hero-banner" class="hero-full-background" style="background: url('/img/banner_proy_tractomula.png') no-repeat center center;">
-            <div class="row">
-                <div class="col-md-7" style="padding-left: 160px;">
-                    <h1>Tractomula Escala 1:10</h1>
-                    <p>Una plataforma robótica a escala que integra diseño mecánico, electrónica embebida y control inalámbrico para una experiencia realista y funcional.</p>
-                    <p>Diseñada como producto demostrativo, educativo y de entretenimiento avanzado, combina impresión 3D, emulación de sonido, sistemas de iluminación y control remoto tipo simulador.</p>
-                    <a href="/contact/" class="btn btn-neutral">Contacto con soporte</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Características -->
-        <div id="features">
-            <div class="container bg-light">
-                <div class="row">
-                    <div class="col-md-12 text-center">
-                        <h2>Características principales</h2>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/escala.png" alt="Diseño a escala" class="img-fluid icon-hover"> -->
-                            <h4>Diseño a Escala</h4>
-                            <p>Modelado y construcción a escala 1:10 con atención al detalle mecánico, incluyendo trailer desmontable y sistemas de enganche funcionales.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/impresora-3d.png" alt="Impresión 3D" class="img-fluid icon-hover"> -->
-                            <h4>Impresión 3D de Alta Calidad</h4>
-                            <p>Estructura fabricada mediante impresión 3D, optimizada para resistencia mecánica, modularidad y facilidad de mantenimiento.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/tecnologia-de-chips.png" alt="Control WiFi" class="img-fluid icon-hover"> -->
-                            <h4>Control WiFi</h4>
-                            <p>Sistema de control inalámbrico vía WiFi que permite gestionar movimiento, luces, sonido y transmisión, replicando funciones reales de una tractomula.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Beneficios -->
-        <div id="benefits">
-            <div class="container bg-light">
-                <div class="row">
-                    <div class="col-md-12 text-center">
-                        <h2>Beneficios para el usuario</h2>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/jugando-videojuego.png" alt="Entretenimiento" class="img-fluid icon-hover"> -->
-                            <h4>Entretenimiento Realista</h4>
-                            <p>Experiencia inmersiva con sonido de motor, luces funcionales y control de movimiento progresivo, ofreciendo una sensación cercana a la operación real.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/libro.png" alt="Educación" class="img-fluid icon-hover"> -->
-                            <h4>Aplicaciones Educativas</h4>
-                            <p>Ideal como herramienta educativa para comprender sistemas de transmisión, control, electrónica embebida y fabricación digital aplicada.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <!-- <img src="img/customizacion.png" alt="Durabilidad" class="img-fluid icon-hover"> -->
-                            <h4>Durabilidad Probada</h4>
-                            <p>Diseño estructural probado para operar en superficies irregulares y soportar impactos a baja velocidad durante su uso normal.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Video y Galería -->
-        <div id="video-gallery" class="container">
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <h2>Galería y Video</h2>
-                    <p>Observa la Tractomula Escala 1:10 en operación y conoce sus capacidades mecánicas, electrónicas y de control.</p>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <video controls class="img-fluid">
-                        <source src="/img/video-tractomula.mp4" type="video/mp4">
-                        Tu navegador no soporta la reproducción de video.
-                    </video>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <img src="/img/tractomula-sinbg.png" alt="Tractomula" class="img-fluid icon-hover">
-                        <p>Plataforma robótica a escala 1:10 con sistemas de luces, sonido, transmisión, suspensión y control de velocidad por marchas.</p>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <img src="/img/control-sinbg.png" alt="Control remoto" class="img-fluid icon-hover" width="100%">
-                        <p>Control remoto tipo simulador con volante, palanca direccional, llave de encendido y selector de marchas para una operación realista.</p>
-                    </div>
-                </div>
-                <div class="col-md-4" style="padding: 20px;">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <img src="/img/trailer-sinbg.png" alt="Trailer" class="img-fluid icon-hover" width="100%">
-                        <p>Trailer con sistema de enganche funcional, amortiguación independiente y módulos de iluminación integrados.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Productos Relacionados -->
-		<div id="related-products" class="container bg-light">
-            <hr>
-			<div class="row">
-				<div class="col-md-12 text-center">
-					<h2>Productos Relacionados</h2>
-				</div>
-			</div>
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/products/entrenadoresp32/">
-                            <img src="/img/entrenador_esp32-sinbg.png" alt="Entrenador de ESP32" class="img-fluid icon-hover">
-                            <h4>Entrenador de ESP32</h4>
-                        </a>
-                        <p>Un sistema versátil diseñado para aprender y experimentar con microcontroladores avanzados y aplicaciones IoT.</p>
-                        <a href="/products/entrenadoresp32/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/products/curso_micropython/">
-                            <img src="/img/curso_esp32.png" alt="Curso de Programación Micropython" class="img-fluid icon-hover">
-                            <h4>Curso de Programación Micropython</h4>
-                        </a>
-                        <p>Aprende a programar microcontroladores con facilidad y eficiencia usando el lenguaje de programación Micropython.</p>
-                        <a href="/products/curso_micropython/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/products/curso_iot/">
-                            <img src="/img/curso_iot.png" alt="Curso de IoT" class="img-fluid icon-hover">
-                            <h4>Curso de IoT</h4>
-                        </a>
-                        <p>Domina las tecnologías IoT y explora las posibilidades del Internet de las Cosas en aplicaciones industriales y domésticas.</p>
-                        <a href="/products/curso_iot/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-            </div>
-		</div>
-
-        <!-- CTA -->
-        <div id="cta" class="text-light text-center">
-            <div class="container bg-contact">
-                <h2>¿Quieres conocer más sobre este producto?</h2>
-                <p>Contáctanos para soporte, demostraciones o información técnica adicional sobre la Tractomula Escala 1:10.</p>
-                <a href="/contact/" class="btn btn-neutral">Hablar con soporte</a>
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <footer class="footer" id="footer-main-container"></footer>
-        <div class="copyright" id="footer-copyright-container"></div>
-    </div>
+  <a class="detail-skip" href="#contenido">Saltar al contenido</a>
+  <header id="header-comm-container"></header>
+  <div id="header-nav-main-container"></div>
+  <main id="contenido" class="detail detail--tractomula">
+    <section id="hero-banner" class="detail-hero" aria-labelledby="hero-title"><div class="container"><nav class="detail-breadcrumb" aria-label="Ruta de navegación"><a href="/products/">← Productos</a><span aria-hidden="true">/</span><span aria-current="page">Tractomula escala 1:10</span></nav><div class="detail-hero__layout"><div class="detail-hero__copy"><p class="detail-kicker">Robótica · Control inalámbrico</p><h1 id="hero-title">Tractomula escala 1:10</h1><p class="detail-hero__lead">Ingeniería en movimiento</p><p>Una plataforma robótica a escala que reúne diseño mecánico, impresión 3D, electrónica embebida y control inalámbrico en un proyecto demostrativo y educativo.</p><div class="detail-actions"><a class="button button--primary" href="#video-gallery">Ver galería y video</a><a class="button button--secondary" href="/contact/">Información técnica</a></div></div><div class="detail-hero__visual"><img src="/img/proy_tractomula-sin-bg.png" width="1156" height="901" alt="Tractomula escala 1:10"></div></div></div></section>
+    <section id="features" class="detail-section" aria-labelledby="features-title"><div class="container"><div class="detail-heading"><p class="detail-kicker">Características</p><h2 id="features-title">Tecnología para experimentar</h2></div><div class="detail-grid detail-grid--three"><article class="detail-feature"><span aria-hidden="true">01</span><h3>Diseño a escala</h3><p>Modelo 1:10 con tráiler desmontable y sistema de enganche funcional.</p></article><article class="detail-feature"><span aria-hidden="true">02</span><h3>Fabricación y electrónica</h3><p>La estructura impresa en 3D integra sistemas de iluminación y emulación de sonido.</p></article><article class="detail-feature"><span aria-hidden="true">03</span><h3>Control inalámbrico</h3><p>El control por Wi-Fi gestiona movimiento, luces, sonido y transmisión.</p></article></div></div></section>
+    <section id="benefits" class="detail-benefits" aria-labelledby="benefits-title"><div class="container detail-benefits__layout"><div><p class="detail-kicker">Aplicaciones y beneficios</p><h2 id="benefits-title">Una plataforma para explorar</h2></div><p>Conoce la relación entre sistemas de transmisión, control, electrónica embebida y fabricación digital a través de un modelo para demostración, educación y entretenimiento.</p></div></section>
+    <section id="video-gallery" class="detail-section detail-section--soft" aria-labelledby="gallery-title"><div class="container"><div class="detail-heading"><p class="detail-kicker">En detalle</p><h2 id="gallery-title">Galería y video</h2><p>Conoce el vehículo, su control remoto y el tráiler.</p></div><div class="detail-video"><video controls preload="metadata" poster="/img/proy_tractomula-sin-bg.png"><source src="/img/video-tractomula.mp4" type="video/mp4">Tu navegador no soporta la reproducción de video.</video></div><div class="detail-gallery"><figure><img src="/img/tractomula-sinbg.png" width="546" height="457" loading="lazy" alt="Tractomula a escala"><figcaption><strong>Tractomula</strong><span>Luces, sonido, transmisión y suspensión en una plataforma a escala.</span></figcaption></figure><figure><img src="/img/control-sinbg.png" width="499" height="465" loading="lazy" alt="Control remoto tipo simulador"><figcaption><strong>Control remoto</strong><span>Volante, palanca direccional, llave de encendido y selector de marchas.</span></figcaption></figure><figure><img src="/img/trailer-sinbg.png" width="883" height="283" loading="lazy" alt="Tráiler de la tractomula"><figcaption><strong>Tráiler</strong><span>Enganche funcional, amortiguación independiente e iluminación.</span></figcaption></figure></div></div></section>
+    <section id="related-products" class="detail-section" aria-labelledby="related-title"><div class="container detail-related"><div><p class="detail-kicker">Sigue explorando</p><h2 id="related-title">Productos y recursos relacionados</h2></div><ul><li><a href="/products/entrenadoresp32/">Entrenador de ESP32 <span aria-hidden="true">↗</span></a></li><li><a href="/products/curso_micropython/">Curso de MicroPython <span aria-hidden="true">↗</span></a></li><li><a href="/products/curso_iot/">Curso de IoT <span aria-hidden="true">↗</span></a></li></ul></div></section>
+    <section id="cta" class="detail-contact" aria-labelledby="cta-title"><div class="container detail-contact__layout"><div><p class="detail-kicker">Hablemos</p><h2 id="cta-title">¿Quieres conocer más sobre la tractomula?</h2><p>Contáctanos para soporte, demostraciones o información técnica adicional.</p></div><a class="button button--primary" href="/contact/">Contactar a Quynza →</a></div></section>
+  </main>
+  <footer id="footer-main-container"></footer>
+  <div id="footer-copyright-container"></div>
 </body>
 </html>

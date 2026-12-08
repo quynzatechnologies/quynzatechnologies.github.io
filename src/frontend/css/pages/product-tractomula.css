@@ -1,0 +1,10 @@
+﻿.detail--tractomula .detail-hero__visual { background-color: #eef7f9; }
+.detail-video { padding: 1rem; border-radius: var(--radius-lg); background: var(--petrol); }
+.detail-video video { display: block; width: 100%; max-height: 40rem; height: auto; background: #0b2025; object-fit: contain; }
+.detail-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 1.5rem; }
+.detail-gallery figure { min-width: 0; margin: 0; padding: 1.25rem; border: 1px solid #d4e4e4; border-radius: var(--radius-md); background: var(--white); }
+.detail-gallery img { width: 100%; height: 13rem; object-fit: contain; }
+.detail-gallery figcaption { display: grid; gap: .4rem; padding-top: 1rem; }
+.detail-gallery strong { color: var(--petrol); font-family: var(--font-heading); }
+@media (max-width: 52rem) { .detail-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .detail-gallery { grid-template-columns: minmax(0, 1fr); } }

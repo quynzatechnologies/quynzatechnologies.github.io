@@ -49,3 +49,7 @@ Cada catálogo carga respectivamente `css/pages/products.css`, `services.css` o 
 Productos conserva las fotografías proporcionadas y añade retículas y acciones más claras; Servicios usa iconografía técnica local para sus cinco servicios, pues las imágenes existentes son portadas con texto integrado. Cursos conserva sus tarjetas y distingue el acceso para estudiantes de las presentaciones públicas. El portal conserva los tres accesos existentes y el enlace al catálogo.
 
 La arquitectura académica objetivo contempla un único inicio de sesión y un panel de aprendizaje desde el que cada estudiante accederá a sus cursos habilitados. Esta etapa no implementa esa arquitectura ni modifica autenticación, registro, sesiones, backend o flujos de acceso existentes.
+
+## Fichas de productos GEN-02.E
+
+Las fichas públicas de ESP32, Lógica Digital y Tractomula usan `components/product-detail.css` y las hojas particulares `pages/product-esp32.css`, `product-logica.css` y `product-tractomula.css`, además de la base y los componentes compartidos. Conservan el cargador, las anclas de contenido, los destinos relacionados y contacto. ESP32 destaca sus dos cursos gratuitos; Lógica conserva su manual y curso; Tractomula presenta las tres imágenes de la galería y el video local con controles nativos, sin reproducción automática y con precarga de metadatos. Estas páginas ya no cargan Bootstrap, jQuery, Font Awesome ni CSS heredado; las demás páginas conservan sus propias dependencias.

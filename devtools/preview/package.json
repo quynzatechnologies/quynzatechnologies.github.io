@@ -6,6 +6,9 @@
   "engines": {
     "node": ">=20"
   },
+  "scripts": {
+    "prepare-resources": "node prepare-resources.cjs"
+  },
   "dependencies": {
     "playwright": "1.65.2"
   }

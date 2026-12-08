@@ -4,6 +4,7 @@ const net = require('node:net');
 const path = require('node:path');
 const { scenarios } = require('./fixtures/mock-scenarios.cjs');
 const { backendOrigin, createMockApi } = require('./fixtures/mock-api.cjs');
+const { loadResources, localResponse } = require('./resource-cache.cjs');
 
 const name = process.argv[2];
 const port = Number(process.argv[3] ?? 5500);
@@ -78,6 +79,7 @@ function checkStopping() {
 async function main() {
   const api = createMockApi(scenarios[name], frontendRoot);
   try {
+    const educationalResources = loadResources();
     try { await listen(server, port); }
     catch (error) {
       if (error.code === 'EADDRINUSE') throw new Error(`El puerto ${port} está ocupado. Elige otro con --port.`);
@@ -108,6 +110,8 @@ async function main() {
       const request = route.request();
       const url = new URL(request.url());
       if (url.origin === origin && ['GET', 'HEAD'].includes(request.method())) { await route.continue(); return; }
+      const resource = localResponse(request.url(), request.method(), educationalResources);
+      if (resource) { await route.fulfill(resource); return; }
       if (url.origin !== backendOrigin) { await route.abort('blockedbyclient'); return; }
       const method = request.method();
       const intendedMethod = method === 'OPTIONS' ? request.headers()['access-control-request-method'] : method;

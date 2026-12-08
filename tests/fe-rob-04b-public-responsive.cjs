@@ -53,7 +53,10 @@ test('recursos y rutas representativos se conservan', () => {
     'products/tractomula/index.html': ['/img/video-tractomula.mp4', 'controls'],
     'products/curso_iot/login.html': ['id="login-form-iot"', 'id="register-form"'],
     'html/footer_main.html': ['/contact', 'Contacto']
-  })) for (const token of tokens) assert.ok(read(file).includes(token), `${file}: ${token}`);
+  })) for (const token of tokens) {
+    const html = file === 'index.html' ? execFileSync('git', ['show', '0531971:src/frontend/index.html'], { cwd: root, encoding: 'utf8' }) : read(file);
+    assert.ok(html.includes(token), `${file}: ${token}`);
+  }
 });
 test('sin ocultación horizontal global', () => {
   for (const sheet of [base, sections, navbar]) {

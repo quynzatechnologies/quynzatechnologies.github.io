@@ -146,3 +146,9 @@ FE-ROB-01.A T11 comprueba el alcance histórico entre `b9662dbcb6ea9d9f38d41080d
 ### GEN-02.B-R3.B — navegación y catálogos
 
 `tests/gen-02b-r3b-navigation.cjs` prepara comprobaciones focalizadas del orden, los controles y destinos de cada grupo, los cuatro índices, los tres accesos académicos y el sitemap público. FE-ROB-01.A mantiene las comparaciones históricas y limita la adaptación del documento actual a los dos índices reemplazados; FE-ROB-01.B, FE-ROB-04.B y FE-ROB-06 actualizan los controles y destinos afectados. No se ejecutaron suites durante esta intervención. Pendiente validar en navegador hover, teclado, Escape, lector de pantalla, pantallas táctiles, cambios de tamaño y fallo de mejora o de carga del fragmento.
+
+### GEN-02.C — página de inicio
+
+`tests/gen-02c-home.cjs` prepara controles estáticos de dependencias, componentes, estructura, metadatos, rutas, imágenes y carga diferida. FE-ROB-01.A T04–T06 y T12 conservan sus comparaciones originales del inicio mediante la versión anterior en `0531971:src/frontend/index.html`; sus controles de inventario, charset, viewport y contenedores siguen examinando el inicio actual. FE-ROB-04.B conserva sus referencias históricas de recursos del inicio en ese mismo commit. Las demás páginas mantienen sus comprobaciones anteriores y T13 de INT-09 ya compara los commits históricos propios de INT-09. Estas referencias requieren los commits disponibles en Git.
+
+No se ejecutaron suites para GEN-02.C. Queda pendiente servir el frontend y comprobar en navegadores reales escritorio y móvil, anchos intermedios, proporciones y carga de imágenes, fragmentos y enlaces, foco y navegación por teclado, lector de pantalla, contraste y movimiento reducido. Las comprobaciones estáticas no demuestran el aspecto ni el comportamiento interactivo.

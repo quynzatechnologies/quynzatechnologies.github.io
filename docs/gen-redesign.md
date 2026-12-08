@@ -33,3 +33,7 @@ Los cuatro índices usan `core/`, los componentes compartidos y `css/pages/catal
 Temporalmente, `style.navbar.css` importa `core/tokens.css` y las tres hojas de componentes; todos los documentos que cargan estos fragmentos incluyen esa hoja. No se importa `core/base.css` en páginas heredadas. Para una página nueva, cargar tokens y las hojas de componentes explícitamente, sin duplicar la integración temporal. Mantener las hojas heredadas hasta migrar sus consumidores.
 
 La identidad tecnológica puede expresarse mediante retículas o pistas discretas que no compitan con el contenido. Mantener contraste suficiente sobre petróleo oscuro, priorizar fotografía real y usar microinteracciones breves y funcionales que respeten `prefers-reduced-motion`; evitar movimiento continuo.
+
+## Inicio GEN-02.C
+
+La portada usa los fundamentos y componentes aprobados y `css/pages/home.css` para sus estilos propios, con un ancho máximo de 1152 px. Presenta las tres líneas de negocio, los tres productos, los cinco servicios, las cuatro presentaciones de cursos, metodología, públicos y contacto. El catálogo educativo y el portal de estudiantes tienen enlaces diferenciados; el inicio no incorpora autenticación. La composición reutiliza las imágenes existentes de los entrenadores y la Tractomula, sin alterar los fragmentos compartidos ni el cargador. Bootstrap, jQuery, Font Awesome y las hojas heredadas dejan de cargarse únicamente en esta página y permanecen disponibles para las demás.

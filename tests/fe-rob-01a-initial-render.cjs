@@ -11,6 +11,8 @@ const redesignedIndexes = new Set(['products/index.html', 'servicios/index.html'
 const initialRenderCommit = '3bc46d4d54954e9eb42d300f545c6036dcb13dc3';
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
 const read = p => fs.readFileSync(path.join(root, p.startsWith('tests/') ? p : path.join('src', 'frontend', p)), 'utf8').replace(/\r\n/g, '\n');
+// Inicio fue reconstruido en GEN-02.C; conservar las comparaciones anteriores en su versión previa.
+const comparison = p => p === 'index.html' ? git('show', `0531971:src/frontend/${p}`).replace(/\r\n/g, '\n') : read(p);
 const original = p => git('show', `${baseline}:${p}`).replace(/\r\n/g, '\n');
 const files = git('ls-tree', '-r', '--name-only', baseline).trim().split('\n').filter(p => p.endsWith('.html'));
 const loader = '/js/load_html_created.js';
@@ -70,9 +72,9 @@ test('T01', 'inventario de documentos completos', () => {
 });
 test('T02', 'UTF-8 temprano', () => { for (const p of affected) { const s = read(p); const m = /<meta\s+charset=["']UTF-8["']\s*\/?\s*>/i.exec(head(s)); assert.ok(m && s.indexOf(m[0]) + Buffer.byteLength(m[0]) <= 1024, p); } });
 test('T03', 'viewport directo y único', () => { for (const p of affected) assert.equal(head(read(p)).split(viewport).length - 1, 1, p); });
-test('T04', 'recursos esenciales directos', () => { for (const p of affected.filter(p => !redesignedIndexes.has(p))) for (const tag of links(config)) assert.ok(head(read(p)).includes(tag), p + ': ' + tag); });
-test('T05', 'cascada original y estilos internos', () => { const expected = links(config); for (const p of affected.filter(p => !redesignedIndexes.has(p))) { const h = head(read(p)); assert.deepEqual(links(h), expected, p); const lastStyle = h.lastIndexOf('</style>'); assert.ok(lastStyle < h.indexOf(expected[0]), p); } });
-test('T06', 'versiones, SRI, crossorigin y rutas originales', () => { for (const p of affected.filter(p => !redesignedIndexes.has(p))) assert.deepEqual(links(head(read(p))), links(config), p); });
+test('T04', 'recursos esenciales directos', () => { for (const p of affected.filter(p => !redesignedIndexes.has(p))) for (const tag of links(config)) assert.ok(head(comparison(p)).includes(tag), p + ': ' + tag); });
+test('T05', 'cascada original y estilos internos', () => { const expected = links(config); for (const p of affected.filter(p => !redesignedIndexes.has(p))) { const h = head(comparison(p)); assert.deepEqual(links(h), expected, p); const lastStyle = h.lastIndexOf('</style>'); assert.ok(lastStyle < h.indexOf(expected[0]), p); } });
+test('T06', 'versiones, SRI, crossorigin y rutas originales', () => { for (const p of affected.filter(p => !redesignedIndexes.has(p))) assert.deepEqual(links(head(comparison(p))), links(config), p); });
 test('T07', 'sin carga dinámica duplicada', () => { const s = read('js/load_html_created.js'); assert.doesNotMatch(s, /head_config\.html|fonts\.googleapis|fontawesome|bootstrap.*\.css|style\.(?:default|sections|navbar)/i); assert.ok(!fs.existsSync(path.join(root, 'src', 'frontend', 'html/head_config.html'))); });
 test('T08', 'sin reconstrucción del head', () => assert.doesNotMatch(read('js/load_html_created.js'), /document\s*\.\s*head\s*\.\s*innerHTML/i));
 test('T09', 'componentes compartidos conservados', () => { const s = read('js/load_html_created.js'); for (const name of ['nav_header_main', 'footer_main', 'footer_copyright', 'header_comm']) assert.ok(s.includes('/html/' + name + '.html'), name); for (const p of affected) for (const id of ['header-nav-main-container', 'footer-main-container', 'footer-copyright-container', 'header-comm-container']) assert.equal(read(p).includes(id), original(p).includes(id), p + ': ' + id); });
@@ -85,7 +87,7 @@ test('T12', 'rutas, contenido y resto del documento conservados', () => {
   const registrationPaths = courses.map(course => `products/curso_${course}/login.html`);
   for (const p of registrationPaths) assert.ok(affected.includes(p), p);
   for (const p of affected.filter(p => !redesignedIndexes.has(p))) {
-    let s = read(p);
+    let s = comparison(p);
     if (registrationPaths.includes(p)) {
       for (const [id, text, type, helpId, helpText] of [
         ['code', 'Código de activación', 'text', 'code-help', 'Introduce el código único de activación suministrado con tu producto, no el código identificador del equipo.'],

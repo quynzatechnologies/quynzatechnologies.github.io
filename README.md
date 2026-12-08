@@ -42,7 +42,11 @@ Consultar [pruebas y validaciones](docs/testing.md), incluidos los límites de m
 
 ## Despliegue
 
-El sitio utiliza GitHub Pages. Tras este traslado, la configuración productiva no se ha modificado y no está preparada para publicar `src/frontend/` como raíz: será necesario preparar GitHub Actions en una intervención posterior antes de publicar esta estructura. Para cambios posteriores de progreso, coordinar el esquema y el backend compatible; consultar [plataforma académica](docs/academic-platform.md) y el [runbook del backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/docs/operations-runbook.md).
+El sitio utiliza GitHub Pages. El workflow `.github/workflows/deploy-pages.yml` prepara `src/frontend/` como raíz del sitio: en `feature/gen-web-redesign` solo empaqueta el artefacto y en `main` también permite desplegarlo. La configuración productiva actual no se ha modificado.
+
+Al finalizar la reconstrucción visual, registrar la fuente y rama/carpeta de publicación actuales, integrar el workflow y el sitio en `main` y seleccionar GitHub Actions como fuente en Settings > Pages. Ejecutar el workflow en `main` y comprobar el dominio, las rutas existentes y los recursos: al publicar el contenido de `src/frontend/` en la raíz se conservan sus rutas relativas y el archivo `CNAME`. La conservación efectiva de las URLs debe verificarse tras la transición.
+
+Si surgen problemas, restaurar en Settings > Pages la fuente y rama/carpeta registradas y republicar una revisión estable compatible con esa ubicación; verificar de nuevo el dominio y las rutas. Para cambios posteriores de progreso, coordinar el esquema y el backend compatible; consultar [plataforma académica](docs/academic-platform.md) y el [runbook del backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/docs/operations-runbook.md).
 
 ## Documentación / cómo orientarse
 

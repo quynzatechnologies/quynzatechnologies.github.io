@@ -26,16 +26,34 @@ function createMockApi(scenario, frontendRoot) {
   const response = (status, data) => ({ status, data });
   function endpoint(url, method) {
     const action = url.searchParams.get('action');
-    return (url.pathname === '/api/register' && method === 'POST' && action === null) ||
+    return (url.pathname === '/api/register' && ['POST', 'GET'].includes(method)) ||
       (url.pathname === '/api/login' && ((method === 'GET' && action === 'session') ||
       (method === 'POST' && (action === null || action === 'logout')))) ||
       (url.pathname === '/api/admin/courses' && method === 'GET' && action === 'academic-get') ||
       (url.pathname === '/api/progreso' && ((method === 'GET' && action === 'obtener') || (method === 'POST' && action === 'guardar')));
   }
-  function handle(url, method, body) {
+  function handle(url, method, body, headers = { 'content-type': 'application/json' }) {
     if (!endpoint(url, method)) return null;
     if (scenario.unavailable) return { unavailable: true };
-    if (url.pathname === '/api/register') return session.register(body);
+    if (url.pathname === '/api/register') {
+      const actions = url.searchParams.getAll('action');
+      if (actions.length && (actions.length !== 1 || actions[0] !== 'activate' ||
+          [...url.searchParams.keys()].some(key => key !== 'action')))
+        return response(400, { error: 'Acción inválida' });
+      if (method !== 'POST') return response(405, { error: 'Método no permitido' });
+      if (!actions.length) return session.register(body);
+      if (!session.isAuthenticated()) return response(401, { error: 'Sesión inválida' });
+      if (typeof headers['content-type'] !== 'string' ||
+          !/^application\/json(?:\s*;\s*charset\s*=\s*(?:utf-8|"utf-8"))?\s*$/i.test(headers['content-type']))
+        return response(415, { error: 'Se requiere JSON' });
+      if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length !== 1 || !Object.hasOwn(body, 'code'))
+        return response(400, { error: 'Entrada inválida' });
+      if (typeof body.code !== 'string' || !body.code.trim() || Buffer.byteLength(body.code, 'utf8') > 256 || /[\u0000-\u001f\u007f]/.test(body.code))
+        return response(400, { error: 'Código de activación inválido', code: 'INVALID_ACTIVATION_CODE' });
+      if (scenario.activation === 'rate-limit')
+        return { status: 429, data: { error: 'Demasiados intentos' }, headers: { 'retry-after': '60' } };
+      return session.activate(body.code, scenario.activation);
+    }
     if (url.pathname === '/api/login') {
       const action = url.searchParams.get('action');
       if (action === 'logout') return response(200, session.logout());

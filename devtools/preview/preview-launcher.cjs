@@ -126,8 +126,12 @@ async function main() {
       if (method === 'OPTIONS') { await route.fulfill({ status: 204, headers }); return; }
       let body = null;
       try { body = request.postDataJSON(); } catch (_) { /* El contrato responderá 400 o 401. */ }
-      const result = api.handle(url, method, body);
+      const result = api.handle(url, method, body, request.headers());
       if (!result || result.unavailable) { await route.abort('blockedbyclient'); return; }
+      if (result.headers?.['retry-after'] && /^\d+$/.test(result.headers['retry-after'])) {
+        headers['retry-after'] = result.headers['retry-after'];
+        headers['access-control-expose-headers'] = 'retry-after';
+      }
       await route.fulfill({ status: result.status, headers: { ...headers, 'content-type': 'application/json; charset=utf-8' }, body: JSON.stringify(result.data) });
     });
     await context.addInitScript(() => {

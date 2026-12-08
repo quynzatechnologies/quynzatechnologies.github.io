@@ -13,7 +13,7 @@ function createMockSession(scenario) {
   let nextId = 1;
   let expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
   return {
-    isAuthenticated: () => current !== null,
+    isAuthenticated: () => current !== null && Date.now() < Date.parse(expiresAt),
     identity: () => current,
     session: () => ({ role: 'student', user: current.user, courseIds: [...current.courseIds], expiresAt }),
     register(body) {
@@ -28,6 +28,19 @@ function createMockSession(scenario) {
       accounts.set(username, account);
       codes.delete(code);
       return { status: 200, data: { message: 'Usuario registrado con éxito' } };
+    },
+    activate(code, outcome) {
+      const productCourses = products[codes.get(code)];
+      if (!productCourses) return { status: 400, data: { error: 'Código de activación inválido', code: 'INVALID_ACTIVATION_CODE' } };
+      const missing = productCourses.filter(id => !current.courseIds.includes(id));
+      if (!missing.length) return { status: 409, data: { error: 'La cuenta no recibe nuevos accesos', code: 'NO_NEW_ACCESS' } };
+      if (outcome !== 'unconfirmed-no-change') {
+        current.courseIds.push(...missing);
+        codes.delete(code);
+      }
+      if (outcome === 'unconfirmed-granted' || outcome === 'unconfirmed-no-change')
+        return { status: 503, data: { error: 'No se pudo confirmar la activación', code: 'ACTIVATION_UNCONFIRMED' } };
+      return { status: 200, data: { status: 'activated', grantedCount: missing.length } };
     },
     login(body) {
       const account = body && accounts.get(body.username);

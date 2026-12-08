@@ -343,3 +343,16 @@ Por instrucción no se ejecutaron suites ni navegador. Cuando se autorice, ejecu
 Las pruebas H.1 y H.2 preparan los cuatro casos de los dos códigos QMT-020 con MicroPython o IoT como selección inicial y comprueban ambos derechos tras ingresar. También cubren QLT-010 con solo Lógica Digital, selecciones incompatibles que no consumen el código y la independencia de los dos códigos QMT. Se conservan los casos de unicidad, consumo, validación UTF-8, aislamiento de identidad y progreso y restablecimiento. Cuando se autorice, ejecutar `node --test tests/gen-03h1-preview-register.cjs tests/gen-03h2-academic-registration.cjs` y las regresiones indicadas arriba. En una revisión manual posterior con el simulador, repetir ambas selecciones QMT para ambos códigos, comprobar los dos cursos habilitados y los rechazos sin consumo, además de los derechos exclusivos de QLT. Cada código se restablece al reiniciar el simulador.
 
 En esta intervención solo se realizan comprobaciones sintácticas y revisión estática; no se ejecutan suites ni se abre navegador. GEN-03.I queda pendiente para activar nuevos productos y derechos desde una cuenta académica existente.
+
+## GEN-03.I.3: activación adicional simulada
+
+`tests/gen-03i3-preview-activation.cjs` prepara casos para activación en ambos sentidos, cuenta sin cursos, derechos parciales o existentes, códigos inválidos y consumo compartido con registro, sesiones inválidas, validación UTF-8, identidad y progreso aislados, sesión actualizada, 429 con espera, resultados inciertos y reinicio. También comprueba escenarios previos y elementos del aislamiento. GEN-03.H.1 conserva sus comprobaciones y adapta la expectativa de acción inválida al nuevo contrato HTTP.
+
+Por instrucción no se ejecutaron suites ni se abrió un navegador. Cuando se autorice, ejecutar:
+
+```bash
+node --test tests/gen-03i3-preview-activation.cjs tests/gen-03h1-preview-register.cjs tests/gen-03h2-academic-registration.cjs
+node devtools/preview/check-resources.cjs
+```
+
+Para revisión visual posterior, iniciar `bash scripts/run_local.sh --scenario logica`, `--scenario micropython-iot`, `--scenario tres-cursos`, `--scenario sin-cursos` y `--scenario sin-sesion`. Repetir con `--scenario activacion-limite`, `--scenario activacion-incierta-con-derechos` y `--scenario activacion-incierta-sin-cambios`: comprobar 429 y `Retry-After`, ambos 503 y la sesión posterior. [La guía del simulador](../devtools/README.md#activación-adicional-simulada) incluye solicitudes manuales y resultados esperados; todavía no hay formulario de activación en el dashboard. La revisión simulada no acredita la API desplegada ni la migración productiva.

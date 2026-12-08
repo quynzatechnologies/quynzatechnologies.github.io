@@ -135,7 +135,13 @@ La estructura del formulario permite añadir después información y controles d
 
 El simulador asocia `QZDEMA2345` a QLT-010, que habilita Lógica Digital, y los códigos independientes `QZDEMB2345` y `QZDEMC2345` a QMT-020, que habilita MicroPython e IoT. Cualquiera de los dos cursos QMT sirve como selección inicial para cualquiera de esos códigos; una selección incompatible se rechaza sin consumirlo. Esta relación reproduce la asignación de derechos por producto documentada para `register_student`. El selector continúa porque el contrato productivo requiere `course_id`, y el formulario explica que se habilitan todos los cursos incluidos en el producto.
 
-GEN-03.I queda como intervención futura para activar nuevos productos y derechos desde una cuenta académica existente; esta etapa no implementa esa activación.
+GEN-03.I.3 añade la activación simulada descrita a continuación; el formulario del dashboard sigue pendiente de GEN-03.I.4.
+
+## GEN-03.I.3: activación adicional en el simulador
+
+La operación local `POST /api/register?action=activate` usa la identidad académica activa, concede únicamente los cursos faltantes y comparte con el registro la reserva de códigos ficticios. Devuelve `NO_NEW_ACCESS` sin consumo cuando no añade derechos. La sesión, la contraseña y el progreso se conservan; las consultas posteriores reflejan los derechos realmente concedidos. Se mantienen los códigos QLT-010 `QZDEMA2345` y QMT-020 `QZDEMB2345` y `QZDEMC2345` y los escenarios anteriores.
+
+Los escenarios independientes `activacion-limite`, `activacion-incierta-con-derechos` y `activacion-incierta-sin-cambios` simulan respectivamente 429 con `Retry-After: 60` y 503 con `ACTIVATION_UNCONFIRMED` con o sin cambios efectivos. El detalle, los comandos y la revisión manual figuran en [herramientas de desarrollo](../devtools/README.md#activación-adicional-simulada). La API y migración reales siguen pendientes de despliegue y aplicación; la simulación no acredita su funcionamiento desplegado. No se modifica el frontend productivo ni se implementa el formulario de GEN-03.I.4.
 
 # GEN-03.G: rutas académicas y compatibilidad
 

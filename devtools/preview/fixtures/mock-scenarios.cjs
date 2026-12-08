@@ -13,6 +13,9 @@ const scenarios = Object.freeze({
   'progreso-parcial': { courseIds: ['logica', 'micropython', 'iot'], partial: true },
   'sin-sesion': { courseIds: ['micropython', 'iot'], signedOut: true },
   'sin-cursos': { courseIds: [] },
+  'activacion-limite': { courseIds: ['logica'], activation: 'rate-limit' },
+  'activacion-incierta-con-derechos': { courseIds: ['logica'], activation: 'unconfirmed-granted' },
+  'activacion-incierta-sin-cambios': { courseIds: ['logica'], activation: 'unconfirmed-no-change' },
   'backend-indisponible': { courseIds: [], unavailable: true },
   'sesion-expirada': { courseIds: ['logica', 'micropython', 'iot'], expired: true }
 });

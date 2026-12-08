@@ -23,7 +23,8 @@ Opciones:
   --help                Muestra esta ayuda.
 
 Escenarios: micropython-iot, logica, tres-cursos, progreso-parcial, sin-cursos, sin-sesion,
-            backend-indisponible, sesion-expirada.
+            backend-indisponible, sesion-expirada, activacion-limite,
+            activacion-incierta-con-derechos, activacion-incierta-sin-cambios.
 Instalación y límites: devtools/README.md. Detener con Ctrl+C.
 EOF
 }

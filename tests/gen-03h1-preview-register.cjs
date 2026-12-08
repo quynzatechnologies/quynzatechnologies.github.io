@@ -140,7 +140,7 @@ test('escenarios anteriores y aislamiento de red conservados', () => {
     assert.deepEqual(session(api).data.courseIds, config.courseIds);
     logout(api);
     assert.equal(session(api).status, 401);
-    assert.equal(api.endpoint(new URL(backendOrigin + '/api/register?other=1&action=unexpected'), 'POST'), false);
+    assert.equal(call(api, '/api/register?other=1&action=unexpected', 'POST', {}).status, 400);
     assert.equal(api.endpoint(new URL(backendOrigin + '/api/unknown'), 'POST'), false);
   }
   const launcher = read('devtools/preview/preview-launcher.cjs');

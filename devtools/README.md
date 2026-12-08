@@ -43,7 +43,7 @@ bash scripts/run_local.sh --scenario progreso-parcial --port 5501
 bash scripts/run_local.sh --help
 ```
 
-El escenario predeterminado es `micropython-iot` y el puerto predeterminado es 5500; también se acepta un puerto numérico como `bash scripts/run_local.sh 5501`. Consultar [pruebas y validaciones](../docs/testing.md) para los ocho escenarios. Se abre Chromium visible en el portal académico; cerrar el navegador o usar Ctrl+C para finalizar. El perfil temporal es independiente y se descarta al cerrar. El servidor escucha solo en `127.0.0.1` y sirve exclusivamente `src/frontend/`. Si el puerto está ocupado, elegir otro con `--port`. No abrir esa URL en un navegador externo al lanzador: la interceptación y el indicador pertenecen al contexto de Playwright.
+El escenario predeterminado es `micropython-iot` y el puerto predeterminado es 5500; también se acepta un puerto numérico como `bash scripts/run_local.sh 5501`. Los escenarios se enumeran más abajo. Se abre Chromium visible en el portal académico; cerrar el navegador o usar Ctrl+C para finalizar. El perfil temporal es independiente y se descarta al cerrar. El servidor escucha solo en `127.0.0.1` y sirve exclusivamente `src/frontend/`. Si el puerto está ocupado, elegir otro con `--port`. No abrir esa URL en un navegador externo al lanzador: la interceptación y el indicador pertenecen al contexto de Playwright.
 
 Para páginas públicas también está disponible `bash scripts/run_local.sh --static --port 5501` (Python 3). Abrir la URL indicada y detener el servidor con Ctrl+C. Este modo no ofrece simulación ni aislamiento de red y no abre el navegador. El modo simulado falla de forma explícita si faltan dependencias o falla el lanzador; no cambia automáticamente al modo estático.
 
@@ -72,4 +72,34 @@ Ejemplo de cuenta nueva: usuario `alumno-local` y contraseña `clave-local-123`.
 3. Tras la confirmación, iniciar sesión en el portal con esa cuenta y volver a introducir la contraseña. El registro no inicia sesión; la cuenta recibe todos los cursos del producto: QMT-020 habilita MicroPython e IoT y QLT-010 solo Lógica Digital. Entrar a los cursos habilitados, modificar progreso y cerrar sesión desde el aula o el portal. Los formularios anteriores permanecen disponibles para enlaces existentes.
 4. Volver a ingresar con la cuenta creada y comprobar su progreso; cerrar sesión e ingresar con `estudiante-demo` para comprobar el aislamiento.
 
-Cada código se consume una sola vez por ejecución, únicamente después de un registro exitoso; una selección incompatible, un error de validación o usuario duplicado no lo consume. Los dos códigos QMT-020 son independientes. Cerrar el navegador del simulador o detenerlo con Ctrl+C y volver a ejecutar el comando restablece cuentas, códigos, sesiones y progreso ficticios.
+Cada código se consume una sola vez por ejecución, tras un registro exitoso o una activación que conceda algún curso. Ambas operaciones comparten la reserva; una validación rechazada o una activación sin derechos nuevos no consume el código. Un 503 incierto puede corresponder a una concesión que sí lo consumió. Los dos códigos QMT-020 son independientes. Cerrar el navegador del simulador o detenerlo con Ctrl+C y volver a ejecutar el comando restablece cuentas, códigos, sesiones y progreso ficticios.
+
+## Activación adicional simulada
+
+`POST /api/register?action=activate` recibe exclusivamente `{"code":"QZDEMB2345"}` y requiere la sesión académica simulada activa. Incorpora a esa cuenta solo los cursos que le faltan y conserva identidad, contraseña, sesión y progreso. La siguiente consulta de sesión refleja los derechos actualizados. Un código inválido o consumido responde 400 con `INVALID_ACTIVATION_CODE`; un cuerpo o acción malformados devuelven 400 genérico, una sesión inválida 401 y la falta de derechos nuevos 409 con `NO_NEW_ACCESS`. Los códigos no se transforman: admiten hasta 256 bytes UTF-8, contienen texto y no admiten controles U+0000–U+001F ni U+007F. No hay formulario de activación adicional en el dashboard todavía.
+
+| Escenario | Estado inicial o resultado |
+| --- | --- |
+| `logica` | Lógica; `QZDEMB2345` concede MicroPython e IoT. |
+| `micropython-iot` | MicroPython e IoT; `QZDEMA2345` concede Lógica. |
+| `tres-cursos` | Los tres cursos; cualquier código correspondiente devuelve `NO_NEW_ACCESS` sin consumirse. |
+| `sin-cursos` | Ningún curso; un código concede todos los cursos de su producto. |
+| `sin-sesion` | Sin sesión; activación devuelve 401 hasta iniciar sesión. |
+| `progreso-parcial` | Tres cursos, con progreso en Lógica y MicroPython. |
+| `sesion-expirada` | Sesión inicial inválida; se puede volver a ingresar. |
+| `backend-indisponible` | Fallo de red simulado para las rutas del backend. |
+| `activacion-limite` | Lógica; activación válida responde 429 y `Retry-After: 60`, sin cambios. |
+| `activacion-incierta-con-derechos` | Lógica; una activación que añadiría cursos los concede y consume el código, pero responde 503 `ACTIVATION_UNCONFIRMED`. |
+| `activacion-incierta-sin-cambios` | Lógica; la misma activación responde 503 `ACTIVATION_UNCONFIRMED` sin modificar derechos ni consumir el código. |
+
+Los tres escenarios de error solo alteran la activación; las consultas de sesión, cursos y progreso siguen disponibles. Tras un 503 incierto, consultar la sesión para comprobar los derechos efectivamente concedidos; no repetir automáticamente la solicitud. Para revisión manual posterior, con caché y dependencias ya preparadas, iniciar por ejemplo `bash scripts/run_local.sh --scenario logica` o cualquiera de los tres escenarios de error. En la consola del Chromium abierto por el lanzador, con datos ficticios únicamente, se puede invocar la operación antes de que exista el formulario:
+
+```js
+await fetch('https://api.quynza.co/api/register?action=activate', {
+  method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ code: 'QZDEMB2345' })
+}).then(async r => ({ status: r.status, retryAfter: r.headers.get('Retry-After'), data: await r.json() }))
+await fetch('https://api.quynza.co/api/login?action=session', { credentials: 'include' }).then(r => r.json())
+```
+
+El lanzador intercepta estas URL dentro de su contexto aislado; no ejecutar este ejemplo en otro navegador ni usar credenciales reales. La simulación no acredita el funcionamiento del backend desplegado, la migración ni la API productiva.

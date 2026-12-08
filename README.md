@@ -21,16 +21,29 @@ src/frontend/         Raíz HTTP del sitio estático
   quienessomos/       Información corporativa
   quehacemos/ servicios/ Secciones corporativas
 tests/                Pruebas automatizadas
+devtools/             Herramientas locales de desarrollo, fuera del sitio publicado
 docs/                 Guías técnicas
 ```
 
 ## Entorno local y requisitos
 
-Usar un navegador moderno, Python 3 para el comando local propuesto y un servidor HTTP local; las sesiones requieren un contexto seguro compatible con Web Locks, `localStorage` y `crypto.randomUUID`. Los archivos se mantienen en UTF-8. Consultar [dependencias](docs/dependencies.md).
+El modo simulado requiere Bash (Git Bash en Windows), Node.js 20 o posterior, npm, Playwright 1.65.2 con Chromium y un entorno gráfico. El modo estático requiere Bash y Python 3. Los archivos se mantienen en UTF-8. Consultar [dependencias](docs/dependencies.md).
 
 ## Ejecución en desarrollo
 
-Desde la raíz del repositorio, ejecutar `python -m http.server 8000 --directory src/frontend` y abrir `http://localhost:8000`. La integración de sesión depende de orígenes, HTTPS y backend compatibles; usar un entorno aislado configurado para ello.
+Instalar una vez las dependencias locales y Chromium, desde la raíz:
+
+```bash
+cd devtools/preview
+npm install
+npx playwright install chromium
+cd ../..
+bash scripts/run_local.sh
+```
+
+El comando abre `/portal-academico/` en Chromium aislado, con el escenario ficticio `micropython-iot` y puerto 5500. Se detiene con Ctrl+C o al cerrar el navegador. Consultar `bash scripts/run_local.sh --help` para elegir escenario o puerto. Para revisar páginas públicas sin simulación ni aislamiento de red, usar explícitamente `bash scripts/run_local.sh --static` y abrir la URL indicada.
+
+Consultar [herramientas de desarrollo](devtools/README.md) para escenarios, aislamiento y límites. `devtools/` no forma parte del frontend publicado; GitHub Pages publica exclusivamente `src/frontend/`.
 
 ## Versionado y flujo Git
 

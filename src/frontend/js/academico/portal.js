@@ -12,10 +12,13 @@
     const status = document.getElementById("portal-status");
     const retry = document.getElementById("portal-retry");
     const logout = document.getElementById("portal-logout");
-    let pending = false, revision = 0, identity = null, expiryTimer = null;
+    const layout = document.getElementById("portal-login-layout");
+    let pending = false, revision = 0, identity = null, expiryTimer = null, dashboard = null;
 
     function clearView() {
         identity = null;
+        if (dashboard) dashboard.stop();
+        dashboard = null;
         window.clearTimeout(expiryTimer);
         courses.hidden = true;
         cards.forEach(card => { card.hidden = true; });
@@ -26,6 +29,7 @@
     }
     function loginView(text, canRetry) {
         clearView();
+        layout.hidden = false;
         form.hidden = false;
         message(text, canRetry);
     }
@@ -70,10 +74,17 @@
             if (allowed) ++count;
         });
         intro.hidden = count === 0;
-        empty.hidden = count !== 0;
+        empty.hidden = result.courseIds.length !== 0;
         form.hidden = true;
+        layout.hidden = true;
         courses.hidden = false;
         message("Sesión académica verificada.", false);
+        dashboard = window.QuynzaAcademicDashboard.create(result, cards, reason => {
+            ++revision;
+            window.QuynzaSession.invalidate(role);
+            loginView(reason === "rights" ? "No se pudo confirmar el acceso a un curso. Vuelve a comprobar la sesión." : "La sesión ha finalizado o ha cambiado. Inicia sesión para continuar.", reason === "rights");
+        });
+        dashboard.start();
         expire();
     }
     async function check() {
@@ -116,7 +127,7 @@
                 loginView("La sesión ha cambiado. Vuelve a comprobarla.", true); return;
             }
             showSession(confirmed);
-            status.focus();
+            if (!courses.hidden) document.getElementById("dashboard-title").focus();
         } catch (_) {
             if (turn === revision) loginView("No se pudo confirmar el ingreso. Inténtalo nuevamente.", true);
         } finally { password.value = ""; busy(false); }

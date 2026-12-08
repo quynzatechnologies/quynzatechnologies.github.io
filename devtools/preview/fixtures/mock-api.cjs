@@ -1,0 +1,67 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { user } = require('./mock-scenarios.cjs');
+const { createMockSession } = require('./mock-session.cjs');
+
+const backendOrigin = 'https://api.quynza.co';
+const courseIds = ['logica', 'micropython', 'iot'];
+
+function createMockApi(scenario, frontendRoot) {
+  const session = createMockSession(scenario);
+  const structures = Object.fromEntries(courseIds.map(id => [id, JSON.parse(fs.readFileSync(
+    path.join(frontendRoot, 'products', `curso_${id}`, 'contenido', `curso_${id}.json`), 'utf8'))]));
+  const rows = Object.fromEntries(courseIds.map(id => [id, new Map()]));
+  if (scenario.partial) {
+    for (const id of ['logica', 'micropython']) {
+      // "inicio" existe en las tres estructuras locales y es una lección real.
+      rows[id].set('inicio', { user_id: user.id, leccion_id: 'inicio', completado: true,
+        fecha_completado: '2026-01-01T12:00:00Z', ultima_visita: '2026-01-01T12:00:00Z', tiempo_lectura_seg: 120 });
+    }
+  }
+  const response = (status, data) => ({ status, data });
+  function endpoint(url, method) {
+    const action = url.searchParams.get('action');
+    return (url.pathname === '/api/login' && ((method === 'GET' && action === 'session') ||
+      (method === 'POST' && (action === null || action === 'logout')))) ||
+      (url.pathname === '/api/admin/courses' && method === 'GET' && action === 'academic-get') ||
+      (url.pathname === '/api/progreso' && ((method === 'GET' && action === 'obtener') || (method === 'POST' && action === 'guardar')));
+  }
+  function handle(url, method, body) {
+    if (!endpoint(url, method)) return null;
+    if (scenario.unavailable) return { unavailable: true };
+    if (url.pathname === '/api/login') {
+      const action = url.searchParams.get('action');
+      if (action === 'logout') return response(200, session.logout());
+      if (method === 'POST') {
+        const loggedIn = session.login(body);
+        return loggedIn ? response(200, loggedIn) : response(401, { error: 'Usuario o contraseña inválidos' });
+      }
+      return session.isAuthenticated() ? response(200, session.session()) : response(401, { error: 'Sesión no disponible' });
+    }
+    if (!session.isAuthenticated()) return response(401, { error: 'Sesión no disponible' });
+    const id = method === 'POST' ? body?.course_id : url.searchParams.get('course_id');
+    if (!courseIds.includes(id) || !scenario.courseIds.includes(id)) return response(403, { error: 'Acceso denegado' });
+    if (url.pathname === '/api/admin/courses') return response(200, { data: { course_id: id, json_data: structures[id] } });
+    if (method === 'GET') {
+      if (url.searchParams.get('user_id') !== user.id) return response(403, { error: 'Acceso denegado' });
+      const registros = [...rows[id].values()];
+      return response(200, { registros, completadas: registros.filter(row => row.completado).map(row => row.leccion_id),
+        ultima_leccion: registros.length ? registros[registros.length - 1].leccion_id : null });
+    }
+    if (!body || body.user_id !== user.id || typeof body.leccion_id !== 'string' || !body.leccion_id.trim() ||
+      !['visita', 'estado', undefined].includes(body.modo) ||
+      (body.modo !== 'visita' && typeof body.completado !== 'boolean') ||
+      typeof body.ultima_visita !== 'string' || !Number.isFinite(Date.parse(body.ultima_visita)) ||
+      typeof body.tiempo_lectura_seg !== 'number' || !Number.isFinite(body.tiempo_lectura_seg) || body.tiempo_lectura_seg < 0)
+      return response(400, { error: 'Datos inválidos' });
+    const previous = rows[id].get(body.leccion_id);
+    const completed = body.modo === 'visita' ? (previous?.completado || false) : body.completado;
+    const row = { user_id: user.id, leccion_id: body.leccion_id, completado: completed,
+      fecha_completado: completed ? (previous?.fecha_completado || body.ultima_visita) : null,
+      ultima_visita: body.ultima_visita, tiempo_lectura_seg: body.tiempo_lectura_seg };
+    rows[id].set(row.leccion_id, row);
+    return response(200, { message: 'Progreso guardado', data: [row] });
+  }
+  return { endpoint, handle };
+}
+module.exports = { backendOrigin, createMockApi };

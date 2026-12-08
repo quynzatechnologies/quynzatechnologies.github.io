@@ -1,5 +1,14 @@
 # Fundamentos del rediseño Quynza
 
+## Dashboard académico GEN-03.B
+
+El portal presenta las tarjetas de Lógica Digital, MicroPython e IoT autorizadas por `courseIds`, con nombres e imágenes del catálogo, indicadores y progreso individual. Los identificadores sin ficha conocida se indican como no disponibles; no se inventan rutas. Las acciones mantienen las rutas de contenido, cuyos loaders recuperan la última lección. La composición de ingreso, los accesos anteriores y los fragmentos públicos se conservan.
+
+`portal.js` controla el ciclo de sesión y `js/academico/dashboard.js` realiza consultas GET de currículo y progreso bajo bloqueos compartidos separados, con credenciales y comprobaciones de identidad, generación, vigencia y derechos. Se reutiliza la validación curricular de `QuynzaCourseData`; las filas de progreso siguen el contrato de `ProgresoAPI`. Solo se cuentan registros completados pertenecientes al currículo actual, una fila por identificador según el criterio de `ProgresoState`. Las consultas fallidas se presentan como no disponibles; ≥ indica que faltan datos para completar el indicador. La denegación o imposibilidad explícita de comprobar derechos retira el contenido y ofrece revalidar la sesión.
+
+Las tarjetas alinean los indicadores de progreso y sus acciones, reutilizan los botones existentes y muestran iconos decorativos en el resumen. La explicación del símbolo ≥ aparece solo mientras faltan datos de algún curso.
+
+El dashboard representa exclusivamente el progreso registrado en el servidor y puede omitir cambios pendientes de sincronización en los cursos. No consulta ni modifica pendientes locales, no inicializa `ProgresoState` ni añade persistencia. La sesión y los derechos verificados en memoria no garantizan revocación instantánea cuando no hay comunicación con el servidor.
 ## Ingreso académico unificado GEN-03.A
 
 `/portal-academico/` ofrece ingreso con cuentas existentes y una vista provisional de los cursos incluidos en `courseIds`: Lógica Digital, MicroPython e IoT. La consulta de sesión determina la vista, incluso si la cuenta no tiene cursos conocidos habilitados. El contenido sigue protegido por sus guardas y el backend; el portal no sustituye sus verificaciones. Los tres accesos anteriores y el catálogo siguen enlazados. El refinamiento del dashboard corresponde a GEN-03.B.

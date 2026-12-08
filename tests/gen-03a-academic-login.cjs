@@ -18,7 +18,7 @@ function environment(options = {}) {
     return { id, hidden: false, disabled: false, value: '', textContent: '', dataset: {}, handlers: {},
       addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, focus() { this.focused = true; } };
   }
-  const ids = ['portal-login', 'portal-username', 'portal-password', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout'];
+  const ids = ['portal-login', 'portal-username', 'portal-password', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout', 'portal-login-layout', 'dashboard-title'];
   const nodes = Object.fromEntries(ids.map(id => [id, node(id)]));
   const submit = node('submit');
   const cards = ['logica', 'micropython', 'iot'].map(id => Object.assign(node(id), { dataset: { course: id }, hidden: true }));
@@ -36,7 +36,7 @@ function environment(options = {}) {
     async logout(role) { calls.push(['logout', role]); return options.logout ? options.logout() : { ok: true, remoteRevoked: true }; }
   };
   const document = { hidden: false, getElementById: id => nodes[id], addEventListener(type, fn) { docListeners[type] = fn; } };
-  const window = { QuynzaSession: api, QuynzaAPI: { errorMessage: result => `error:${result.type}` },
+  const window = { QuynzaSession: api, QuynzaAcademicDashboard: { create() { return { start() {}, stop() {} }; } }, QuynzaAPI: { errorMessage: result => `error:${result.type}` },
     addEventListener(type, fn) { listeners[type] = fn; }, clearTimeout() {}, setTimeout(fn, ms) { timers.push({ fn, ms }); return timers.length; }, location: { reload() { calls.push(['reload']); } } };
   vm.runInNewContext(source, { window, document, Date: Clock, Number, String });
   return { nodes, cards, calls, submit, listeners, docListeners, timers, setBlocked: value => { blocked = value; }, setGeneration: value => { generation = value; }, setNow: value => { now = value; } };
@@ -69,7 +69,7 @@ test('solo la sesión verificada muestra cursos autorizados; lista vacía y desc
     await flush();
     assert.equal(e.nodes['portal-courses'].hidden, false);
     assert.deepEqual(e.cards.filter(c => !c.hidden).map(c => c.dataset.course), shown);
-    assert.equal(e.nodes['portal-empty'].hidden, shown.length !== 0);
+    assert.equal(e.nodes['portal-empty'].hidden, rights.length !== 0);
     assert.equal(e.nodes['portal-login'].hidden, true);
     assert.ok(e.calls.filter(c => c.length > 1).every(c => c[1] === 'student'));
   }

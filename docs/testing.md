@@ -1,5 +1,43 @@
 # Pruebas y validaciones
 
+## GEN-03.B.R3: refinamiento del dashboard
+
+Se revisaron la sintaxis de JavaScript, Bash y los archivos JSON, y el diff sin ejecutar suites. El lanzador del escenario simulado inició, pero su ventana no estuvo disponible en el inventario y el host de acceso al navegador no respondió; queda pendiente comprobar que el indicador permanezca visible al navegar. También están pendientes la revisión visual de la alineación, estados incompletos, botones, accesibilidad y diseño adaptable, y las regresiones indicadas para GEN-03.B y GEN-03.A.
+
+## GEN-03.B.R2: arranque local unificado
+
+Instalar una sola vez Node.js 20 o posterior y, desde Bash (Git Bash en Windows) en la raíz del repositorio, las dependencias aisladas (Playwright 1.65.2) y Chromium:
+
+```bash
+cd devtools/preview
+npm install
+npx playwright install chromium
+cd ../..
+```
+
+Desde la raíz, iniciar el escenario deseado (el primero también es el predeterminado):
+
+```bash
+bash scripts/run_local.sh
+bash scripts/run_local.sh --scenario logica
+bash scripts/run_local.sh --scenario tres-cursos
+bash scripts/run_local.sh --scenario progreso-parcial
+bash scripts/run_local.sh --scenario sin-cursos
+bash scripts/run_local.sh --scenario backend-indisponible
+bash scripts/run_local.sh --scenario sesion-expirada
+```
+
+Corresponden, respectivamente, a MicroPython e IoT, Lógica Digital, los tres cursos, progreso parcial, ningún curso, fallo de red del backend y sesión inicialmente expirada. Se abre un Chromium visible y aislado; cerrarlo o pulsar Ctrl+C termina la previsualización. El puerto predeterminado es 5500; `--port 5501` o el argumento numérico `5501` seleccionan otro. `--help` muestra las opciones. Para volver a ingresar tras cerrar sesión o en el escenario expirado, usar exclusivamente `estudiante-demo` / `demo-local`. Los datos y el progreso son ficticios y temporales. Los demás recursos externos están bloqueados y algunas fuentes o funciones pueden no cargar. Las respuestas cubiertas, el aislamiento, las limitaciones y la arquitectura extensible se detallan en [devtools/README.md](../devtools/README.md).
+
+Para revisar páginas públicas sin simulación ni aislamiento de red, usar explícitamente `bash scripts/run_local.sh --static` (requiere Python 3) y abrir la URL indicada. Si el puerto está ocupado, elegir otro con `--port`.
+
+Esta intervención no ejecutó suites ni abrió navegadores. La validación funcional, visual, de accesibilidad y los escenarios interactivos quedan pendientes; la revisión estática y sintáctica no los acreditan.
+
+## GEN-03.B: dashboard académico
+
+`tests/gen-03b-academic-dashboard.cjs` prepara escenarios simulados de derechos, cuenta vacía, cálculo de indicadores, filas duplicadas e históricas, respuestas incompatibles, identidad incorrecta, errores parciales, denegación, expiración y solicitudes obsoletas. También comprueba el carácter de solo lectura y las rutas existentes. GEN-03.A adapta su DOM simulado y conserva las garantías del ciclo de sesión.
+
+No se ejecutaron suites ni se consultó el backend durante esta intervención. Quedan pendientes GEN-03.B, GEN-03.A y las regresiones pertinentes de sesión, guard, derechos, currículo y progreso. Revisar con respuestas simuladas en navegador los estados de carga y error, revalidación, cierre y cambio de pestaña; comprobar teclado, lector de pantalla, contraste y diseño adaptable. Estas verificaciones no quedan acreditadas por la revisión estática.
 ## GEN-03.A: ingreso académico unificado
 
 `tests/gen-03a-academic-login.cjs` prepara controles de estructura, recursos y destinos, y escenarios simulados de sesión ausente, derechos múltiples o vacíos, identificadores desconocidos, bloqueo, errores, confirmación, concurrencia, cierre incierto, cambio entre pestañas y expiración. No usa el backend. Los controles de navegación anteriores conservan los tres enlaces a los accesos originales y no precisan cambios. No se ejecutó ninguna suite durante esta intervención; los escenarios simulados tampoco demuestran la integración real ni la accesibilidad visual.
@@ -16,7 +54,7 @@ Se revisó por lectura el contrato de contacto: controles y etiquetas, botón in
 
 El host de acceso al navegador no estaba disponible. Quedan pendientes las validaciones reales de presentación de contacto y 404 y la revisión representativa a 320, 390, 768, 1024, 1199, 1200, 1366 y 1920 px: desbordamiento de desplegables, hover, Escape y foco, cambio de tamaño, fallback, proporciones, contraste, movimiento reducido y consumidores heredados. También quedan pendientes tacto, lector de pantalla y regresiones autorizadas. La inspección estática y la prueba simulada no acreditan estos comportamientos ni conformidad integral de accesibilidad.
 
-La raíz HTTP actual es `src/frontend/`. Desde la raíz del repositorio, servirla con `python -m http.server 8000 --directory src/frontend`; ejecutar las suites `node tests/...` desde la raíz del repositorio. Los commits históricos anteriores al traslado se sirven desde su propia raíz.
+La raíz HTTP actual es `src/frontend/`. Desde la raíz del repositorio, usar `bash scripts/run_local.sh` para la previsualización simulada, o `bash scripts/run_local.sh --static --port 8000` para páginas públicas sin aislamiento; ejecutar las suites `node tests/...` desde la raíz del repositorio. Los commits históricos anteriores al traslado se sirven desde su propia raíz.
 
 ## GEN-02.J1: recursos auxiliares
 

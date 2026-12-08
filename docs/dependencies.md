@@ -2,6 +2,8 @@
 
 El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
 
+El entorno simulado de `devtools/preview/` usa Playwright 1.65.2 y requiere Node.js 20 o posterior; sus dependencias son independientes del frontend publicado.
+
 ## Versiones y actualización
 
 Se conservan jQuery 3.7.1, Bootstrap 3.4.1 (CSS y JavaScript), Font Awesome 5.11.2, Chart.js 4.5.1 con chartjs-chart-matrix 3.0.7, Skulpt 1.2.0 (núcleo y biblioteca estándar) y Ace 1.23.4. Matrix 1.2.0 declara compatibilidad con Chart.js 3; la versión 3.0.7 admite Chart.js 4. Se retiraron jquery-cookie, waypoints, Counter-Up, jquery-parallax y crypto-js, además del kit adicional de Font Awesome y la API de mapas sin clave; se conserva el mapa embebido.

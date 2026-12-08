@@ -24,16 +24,19 @@
   <link rel="stylesheet" href="/css/components/navigation.css">
   <link rel="stylesheet" href="/css/components/footer.css">
   <link rel="stylesheet" href="/css/pages/academic-portal.css">
+  <link rel="stylesheet" href="/css/pages/academic-dashboard.css">
   <script src="/js/load_html_created.js" defer></script>
   <script src="/js/api_client.js" defer></script>
   <script src="/js/auth_session.js" defer></script>
+  <script src="/js/course_data.js" defer></script>
+  <script src="/js/academico/dashboard.js" defer></script>
   <script src="/js/academico/portal.js" defer></script>
 </head>
 <body>
   <a class="academic-skip" href="#contenido">Saltar al contenido</a>
   <header><div id="header-comm-container"></div><div id="header-nav-main-container"></div></header>
   <main id="contenido" class="academic container">
-    <div class="academic__layout">
+    <div id="portal-login-layout" class="academic__layout">
       <section class="academic__welcome" aria-labelledby="portal-title">
         <p class="academic__eyebrow">Espacio de aprendizaje · Quynza</p>
         <h1 id="portal-title">Tu acceso al conocimiento</h1>
@@ -54,19 +57,29 @@
             <div class="academic__field"><label for="portal-password">Contraseña</label><input id="portal-password" name="password" type="password" autocomplete="current-password" required></div>
             <button class="button button--primary academic__submit" type="submit">Iniciar sesión</button>
           </form>
-          <div id="portal-courses" hidden>
-            <p id="portal-course-intro">Selecciona un curso para continuar.</p>
-            <div class="academic__courses">
-              <article class="academic__course" data-course="logica" hidden><span>01 / Electrónica</span><h3>Lógica Digital</h3><a href="/products/curso_logica/contenido/">Entrar a Lógica Digital →</a></article>
-              <article class="academic__course" data-course="micropython" hidden><span>02 / Programación</span><h3>MicroPython con ESP32</h3><a href="/products/curso_micropython/contenido/">Entrar a MicroPython →</a></article>
-              <article class="academic__course" data-course="iot" hidden><span>03 / Conectividad</span><h3>IoT con ESP32</h3><a href="/products/curso_iot/contenido/">Entrar a IoT →</a></article>
-            </div>
-            <p id="portal-empty" hidden>Esta cuenta no tiene cursos habilitados actualmente.</p>
-            <button id="portal-logout" class="button button--secondary" type="button">Cerrar sesión académica</button>
-          </div>
         </div>
       </section>
     </div>
+    <section id="portal-courses" hidden aria-labelledby="dashboard-title">
+      <div class="dashboard__hero">
+        <div><p class="dashboard__eyebrow">Tu espacio de aprendizaje · Quynza</p><h1 id="dashboard-title" tabindex="-1">Mi aprendizaje</h1><p id="dashboard-greeting"></p></div>
+        <button id="portal-logout" class="button button--secondary" type="button">Cerrar sesión académica</button>
+      </div>
+      <div class="dashboard__stats" aria-label="Resumen académico">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v2m4-2v2m4-2v2M8 20v2m4-2v2m4-2v2M2 8h2m-2 4h2m-2 4h2m16-8h2m-2 4h2m-2 4h2M8 8h8v8H8z"/></svg><strong id="dashboard-enabled">0</strong><span>Cursos habilitados</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong id="dashboard-in-progress">—</strong><span>En progreso</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/><path d="M20 12v7H4V5h10"/></svg><strong id="dashboard-completed">—</strong><span>Completados</span></div>
+      </div>
+      <div class="dashboard__heading"><div><p class="dashboard__eyebrow">Tu recorrido</p><h2>Mis cursos</h2></div><p>Progreso registrado en el servidor. Los cambios pendientes de sincronización en los cursos pueden no aparecer aquí. <span id="dashboard-incomplete" hidden>El símbolo ≥ indica que faltan datos de algunos cursos.</span></p></div>
+      <p id="portal-course-intro">Selecciona un curso para continuar.</p>
+      <div class="dashboard__courses">
+        <article class="dashboard__course" data-course="logica" hidden><img src="/img/entrenador_logica-sinbg.png" alt="" loading="lazy"><div class="dashboard__body"><span>01 / Electrónica</span><h3>Curso de Lógica Digital</h3><p class="dashboard__progress">Cargando progreso…</p><progress max="100" hidden aria-label="Progreso de Lógica Digital"></progress><p class="dashboard__last" hidden></p><a class="button button--primary" href="/products/curso_logica/contenido/">Entrar al curso →</a></div></article>
+        <article class="dashboard__course" data-course="micropython" hidden><img src="/img/curso_esp32.png" alt="" loading="lazy"><div class="dashboard__body"><span>02 / Programación</span><h3>Curso de Programación en MicroPython con ESP32</h3><p class="dashboard__progress">Cargando progreso…</p><progress max="100" hidden aria-label="Progreso de MicroPython"></progress><p class="dashboard__last" hidden></p><a class="button button--primary" href="/products/curso_micropython/contenido/">Entrar al curso →</a></div></article>
+        <article class="dashboard__course" data-course="iot" hidden><img src="/img/curso_iot.png" alt="" loading="lazy"><div class="dashboard__body"><span>03 / Conectividad</span><h3>Curso de IoT con ESP32</h3><p class="dashboard__progress">Cargando progreso…</p><progress max="100" hidden aria-label="Progreso de IoT"></progress><p class="dashboard__last" hidden></p><a class="button button--primary" href="/products/curso_iot/contenido/">Entrar al curso →</a></div></article>
+      </div>
+      <p id="dashboard-unknown" hidden>Hay cursos habilitados que aún no están disponibles en este portal.</p>
+      <p id="portal-empty" hidden>Esta cuenta no tiene cursos habilitados actualmente.</p>
+    </section>
     <details class="academic__legacy">
       <summary>Accesos anteriores por curso</summary>
       <ul>

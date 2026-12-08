@@ -1,7 +1,7 @@
 ﻿const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
-const source = f => fs.readFileSync('js/' + f + '.js', 'utf8');
+const source = f => fs.readFileSync('src/frontend/js/' + f + '.js', 'utf8');
 const structure = { estructura: [{ id: 'inicio', titulo: 'Inicio', archivo: 'inicio.html' }] };
 const empty = { ultima_leccion: null, completadas: [], registros: [] };
 const key = (id, course) => `progreso_local_v2:${encodeURIComponent(id)}:${encodeURIComponent(course)}`;

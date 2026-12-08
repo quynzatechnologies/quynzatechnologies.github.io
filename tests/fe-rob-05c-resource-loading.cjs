@@ -7,7 +7,7 @@ const page = 'products/curso_micropython/contenido/index.html';
 const baseline = '799491d588d0e6b0280a2b3cffa3daf24d556773';
 const finalCommit = '416f5f76f2e6adf4c7ec82fb1ea400d52d737bb7';
 const finalVersion = p => execFileSync('git', ['show', `${finalCommit}:${p}`], { cwd: root, encoding: 'utf8' }).replace(/\r\n/g, '\n');
-const read = p => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
+const read = p => fs.readFileSync(path.join(root, 'src', 'frontend', p), 'utf8').replace(/\r\n/g, '\n');
 const original = p => execFileSync('git', ['show', `${baseline}:${p}`], { cwd: root, encoding: 'utf8' }).replace(/\r\n/g, '\n');
 const resources = [
   'https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js',

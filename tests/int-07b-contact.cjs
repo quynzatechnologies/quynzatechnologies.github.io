@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const vm = require('node:vm');
 const { test } = require('node:test');
-const source = p => fs.readFileSync(p, 'utf8');
+const source = p => fs.readFileSync(require('path').join(__dirname, '..', p.startsWith('tests/') ? p : 'src/frontend/' + p), 'utf8');
 const html = source('contact/index.html');
 function harness(handler, options = {}) {
   const defaults = {name:'María Pérez',email:'a.b+tag@example.co',phone:'+57 (123) 456-7890',company:'Quynza',subject:'soporte',message:'Hola <script>alert(1)</script>',hp:''};

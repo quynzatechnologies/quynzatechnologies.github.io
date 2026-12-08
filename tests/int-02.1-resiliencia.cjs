@@ -1,7 +1,7 @@
 ﻿const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = p => fs.readFileSync(p, 'utf8');
+const source = p => fs.readFileSync('src/frontend/' + p, 'utf8');
 const response = (status, body) => ({ status, ok: status >= 200 && status < 300, text: async () => body });
 function harness(course, fetchImpl) {
   const handlers = {}, inputs = {usuario:'alice', 'contraseña':'secret', code:'test-code', 'new-usuario':'bob', 'new-contraseña':'password', 'admin-usuario':'alice', 'admin-contraseña':'secret'};

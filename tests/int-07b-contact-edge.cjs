@@ -10,7 +10,7 @@ if (!process.argv.includes('--edge')) {
   console.log('EDGE NO EJECUTADA: se requiere --edge');
   process.exit(0);
 }
-const root = process.cwd();
+const root = path.resolve(__dirname, '..', 'src', 'frontend');
 const edge = ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync);
 if (!edge) { console.error('EDGE NO EJECUTADA: Microsoft Edge no disponible'); process.exit(1); }
 

@@ -3,9 +3,9 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
-const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+const read = p => fs.readFileSync(path.join(root, 'src', 'frontend', p), 'utf8');
 function files(dir) { return fs.readdirSync(dir, {withFileTypes:true}).flatMap(e => { const p=path.join(dir,e.name); return e.isDirectory() ? (e.name === '.git' ? [] : files(p)) : [p]; }); }
-const html = files(root).filter(p => p.endsWith('.html')).map(p => [path.relative(root,p),fs.readFileSync(p,'utf8')]);
+const html = files(path.join(root, 'src', 'frontend')).filter(p => p.endsWith('.html')).map(p => [path.relative(path.join(root, 'src', 'frontend'),p),fs.readFileSync(p,'utf8')]);
 const tags = html.flatMap(([p,s]) => [...s.matchAll(/<(?:script|link)\b[^>]*>/gi)].map(m => [p,m[0]]));
 const relevant = /(?:code\.jquery\.com\/jquery-|bootstrapcdn\.com\/bootstrap\/|cdn\.jsdelivr\.net\/npm\/(?:chart\.js|chartjs-chart-matrix|skulpt)@|cdnjs\.cloudflare\.com\/ajax\/libs\/ace\/|use\.fontawesome\.com\/releases\/v5\.11\.2)/i;
 const filtered = tags.filter(([,t])=>relevant.test(t));
@@ -58,8 +58,8 @@ const int09Html = [
 ];
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 const baselineCommit = '5f8c73823ad1cee614711f15107a613508f8ecac';
-test('T11','UTF-8 valido en los HTML intervenidos',()=>{ for(const p of int09Html) { try { utf8.decode(fs.readFileSync(path.join(root,p))); } catch { assert.fail(p + ': UTF-8 invalido'); } } });
-test('T12','charset UTF-8 temprano en documentos completos',()=>{ for(const p of int09Html) { const bytes=fs.readFileSync(path.join(root,p)); const s=bytes.toString('latin1'); if(!/<(?:!doctype\s+html|html)\b/i.test(s)) continue; const head=/<head\b[^>]*>/i.exec(s); assert.ok(head,p + ': falta head'); const end=/<\/head\s*>/i.exec(s); const meta=/<meta\s+[^>]*charset\s*=\s*["']?\s*utf-?8\b[^>]*>/i.exec(s); assert.ok(meta && end && meta.index >= head.index + head[0].length && meta.index + meta[0].length <= Math.min(end.index,1024),p + ': falta charset UTF-8 temprano'); } });
+test('T11','UTF-8 valido en los HTML intervenidos',()=>{ for(const p of int09Html) { try { utf8.decode(fs.readFileSync(path.join(root,'src','frontend',p))); } catch { assert.fail(p + ': UTF-8 invalido'); } } });
+test('T12','charset UTF-8 temprano en documentos completos',()=>{ for(const p of int09Html) { const bytes=fs.readFileSync(path.join(root,'src','frontend',p)); const s=bytes.toString('latin1'); if(!/<(?:!doctype\s+html|html)\b/i.test(s)) continue; const head=/<head\b[^>]*>/i.exec(s); assert.ok(head,p + ': falta head'); const end=/<\/head\s*>/i.exec(s); const meta=/<meta\s+[^>]*charset\s*=\s*["']?\s*utf-?8\b[^>]*>/i.exec(s); assert.ok(meta && end && meta.index >= head.index + head[0].length && meta.index + meta[0].length <= Math.min(end.index,1024),p + ': falta charset UTF-8 temprano'); } });
 // Compara texto HTML, omitiendo scripts, estilos, comentarios y etiquetas de dependencias.
 const visibleText = s => s.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi,' ').replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi,' ').replace(/<!--[\s\S]*?-->/g,' ').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
 test('T13','contenido textual conservado frente a HEAD de INT-09',()=>{ for(const p of int09Html) { const baseline=execFileSync('git',['show',baselineCommit + ':' + p],{cwd:root,encoding:'utf8'}); const finalVersion=execFileSync('git',['show','714262e370ddba4335d3858ba73132e41bda6415:' + p],{cwd:root,encoding:'utf8'}); assert.equal(visibleText(finalVersion),visibleText(baseline),p); } });

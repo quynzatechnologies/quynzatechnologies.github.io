@@ -1,7 +1,7 @@
 ﻿const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync('js/auth_session.js', 'utf8');
+const source = fs.readFileSync('src/frontend/js/auth_session.js', 'utf8');
 const user = {id:'90071992547409931234', username:'alice'};
 const expiresAt = '2030-01-01T00:00:00Z';
 const session = role => ({ok:true, status:200, data:{role,user,expiresAt,...(role==='student'?{courseIds:['iot','logica','micropython']}:{})}});

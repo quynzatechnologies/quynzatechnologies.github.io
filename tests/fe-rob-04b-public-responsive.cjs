@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+const read = p => fs.readFileSync(path.join(root, 'src', 'frontend', p), 'utf8');
 const sections = read('css/style.sections.css');
 const navbar = read('css/style.navbar.css');
 const base = read('css/style.default.clean.css');

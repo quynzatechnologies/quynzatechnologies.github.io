@@ -1,7 +1,7 @@
 ﻿const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const code = name => fs.readFileSync('js/' + name + '.js', 'utf8');
+const code = name => fs.readFileSync('src/frontend/js/' + name + '.js', 'utf8');
 const structure = [{ id:'a', archivo:'a' }, { id:'b', archivo:'b' }];
 const key = (user='A', course='iot') => `progreso_local_v2:${user}:${course}`;
 const data = rows => ({ultima_leccion: rows[0]?.leccion_id || null, completadas: rows.filter(x=>x.completado).map(x=>x.leccion_id), registros: rows});

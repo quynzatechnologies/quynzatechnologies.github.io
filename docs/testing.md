@@ -1,5 +1,11 @@
 # Pruebas y validaciones
 
+La raíz HTTP actual es `src/frontend/`. Desde la raíz del repositorio, servirla con `python -m http.server 8000 --directory src/frontend`; ejecutar las suites `node tests/...` desde la raíz del repositorio. Los commits históricos anteriores al traslado se sirven desde su propia raíz.
+
+## GEN-02.0.A-R1: prueba histórica de formularios
+
+T12 de FE-ROB-01.A comprueba las dos ayudas de registro y sus asociaciones `aria-describedby` en IoT, Lógica y MicroPython, y normaliza exclusivamente los fragmentos introducidos por INT-11 (`8c8413d`) antes de conservar la comparación histórica completa. El 7 de diciembre de 2026, `node tests/fe-rob-01a-initial-render.cjs` aprobó T01–T13.
+
 ## Cierre de puesta en servicio — 7 de diciembre de 2026
 
 FE-ROB completó 13 de 13 intervenciones; en la regresión acumulada se ejecutaron y aprobaron 25 de 28 suites frontend. El responsable reportó satisfactoria la validación visual y responsive. Las comprobaciones productivas académicas, administrativas y de contacto figuran en sus documentos temáticos. No se afirma ejecución de cada escenario individual ni conformidad integral de accesibilidad. Los procedimientos siguientes y sus resultados describen su contexto original.
@@ -31,8 +37,8 @@ Para una inspección aislada sin DNS ni credenciales, crear temporalmente `tests
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' file:; style-src 'unsafe-inline' file:; connect-src 'none'">
-<link rel="stylesheet" href="../css/style.navbar.css">
-<script src="../js/sidebar_nav.js"></script></head><body>
+<link rel="stylesheet" href="../src/frontend/css/style.navbar.css">
+<script src="../src/frontend/js/sidebar_nav.js"></script></head><body>
 <button type="button" id="toggle-sidebar-iot" aria-controls="aside-nav-curso-iot-container" aria-expanded="true">Menú académico</button>
 <div id="aside-nav-curso-iot-container"><aside class="sidebar"><ul>
 <li class="has-submenu"><a href="#" data-lesson="modulo">Módulo</a>

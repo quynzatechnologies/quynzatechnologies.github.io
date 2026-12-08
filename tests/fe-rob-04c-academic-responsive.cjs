@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
-const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+const read = p => fs.readFileSync(path.join(root, 'src', 'frontend', p), 'utf8');
 const clean = p => read(p).replace(/\/\*[\s\S]*?\*\//g, '');
 const sections = clean('css/style.sections.css');
 const navbar = clean('css/style.navbar.css');

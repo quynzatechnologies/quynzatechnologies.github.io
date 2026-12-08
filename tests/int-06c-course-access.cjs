@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
-const read = f => fs.readFileSync(f, 'utf8');
+const read = f => fs.readFileSync(require('path').join(__dirname, '..', f.startsWith('tests/') ? f : 'src/frontend/' + f), 'utf8');
 const courses = ['iot', 'logica', 'micropython'];
 const future = '2099-01-01T00:00:00Z';
 const structure = {estructura:[{id:'inicio',titulo:'Inicio',archivo:'inicio.html'}]};

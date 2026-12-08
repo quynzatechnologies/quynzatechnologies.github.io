@@ -13,13 +13,13 @@ GitHub Pages sirve recursos estáticos; servicios JavaScript consumen la API del
 ## Estructura
 
 ```text
-admin/                Panel administrativo
-html/                 Contenido y páginas académicas
-js/                   Servicios y comportamiento del sitio
-css/ img/             Estilos y recursos gráficos
-contact/ products/    Contacto y productos
-quienessomos/         Información corporativa
-quehacemos/ servicios/ Secciones corporativas
+src/frontend/         Raíz HTTP del sitio estático
+  admin/              Panel administrativo
+  html/               Componentes compartidos
+  js/ css/ img/       Servicios, estilos y recursos gráficos
+  contact/ products/  Contacto y productos
+  quienessomos/       Información corporativa
+  quehacemos/ servicios/ Secciones corporativas
 tests/                Pruebas automatizadas
 docs/                 Guías técnicas
 ```
@@ -30,7 +30,7 @@ Usar un navegador moderno, Python 3 para el comando local propuesto y un servido
 
 ## Ejecución en desarrollo
 
-Desde la raíz puede servirse el sitio con `python -m http.server 8000` y abrir `http://localhost:8000`. La integración de sesión depende de orígenes, HTTPS y backend compatibles; usar un entorno aislado configurado para ello.
+Desde la raíz del repositorio, ejecutar `python -m http.server 8000 --directory src/frontend` y abrir `http://localhost:8000`. La integración de sesión depende de orígenes, HTTPS y backend compatibles; usar un entorno aislado configurado para ello.
 
 ## Versionado y flujo Git
 
@@ -42,7 +42,7 @@ Consultar [pruebas y validaciones](docs/testing.md), incluidos los límites de m
 
 ## Despliegue
 
-El sitio utiliza GitHub Pages. Para cambios posteriores de progreso, coordinar el esquema y el backend compatible; consultar [plataforma académica](docs/academic-platform.md) y el [runbook del backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/docs/operations-runbook.md).
+El sitio utiliza GitHub Pages. Tras este traslado, la configuración productiva no se ha modificado y no está preparada para publicar `src/frontend/` como raíz: será necesario preparar GitHub Actions en una intervención posterior antes de publicar esta estructura. Para cambios posteriores de progreso, coordinar el esquema y el backend compatible; consultar [plataforma académica](docs/academic-platform.md) y el [runbook del backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/docs/operations-runbook.md).
 
 ## Documentación / cómo orientarse
 

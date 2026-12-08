@@ -1,5 +1,5 @@
 ﻿const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm');
-const read = p => fs.readFileSync(p, 'utf8');
+const read = p => fs.readFileSync(require('path').join(__dirname, '..', p.startsWith('tests/') ? p : 'src/frontend/' + p), 'utf8');
 const course = title => ({titulo:title, estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]});
 class Element {
  constructor(){this.children=[];this.style={};this.value='';this._textContent='';this.disabled=false;this.dataset={};this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x)};}

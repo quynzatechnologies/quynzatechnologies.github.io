@@ -15,7 +15,7 @@ function environment(script, response = () => []) {
     const context = { URLSearchParams, console, document: {getElementById:get, querySelector:get, createElement:()=>new Element(), createTextNode:t=>({textContent:t}), addEventListener(){}},
         QuynzaAuthGuard: {isAuthorized:()=>true, ready:async()=>({user:{username:'admin'}}), request:async path=>{calls.push(path); return {ok:true,data: path.includes('/messages/') ? response(path) : {data:response(path)}};}},
         Chart: function(node, config) { charts.push({node,config}); }, confirm:()=>true };
-    vm.createContext(context); vm.runInContext(fs.readFileSync(script,'utf8'), context);
+    vm.createContext(context); vm.runInContext(fs.readFileSync(require('path').join(__dirname, '..', 'src/frontend', script),'utf8'), context);
     return {context,get,charts,calls,run:s=>vm.runInContext(s,context)};
 }
 const messages = [

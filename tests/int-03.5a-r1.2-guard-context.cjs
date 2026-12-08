@@ -1,5 +1,5 @@
 ﻿const assert = require('node:assert/strict'), fs = require('node:fs'), vm = require('node:vm'), crypto = require('node:crypto');
-const sessionSource = fs.readFileSync('js/auth_session.js','utf8'), guardSource = fs.readFileSync('js/auth_guard.js','utf8');
+const sessionSource = fs.readFileSync('src/frontend/js/auth_session.js','utf8'), guardSource = fs.readFileSync('src/frontend/js/auth_guard.js','utf8');
 const deferred = () => { let resolve; const promise = new Promise(r => resolve = r); return {promise,resolve}; };
 function coordinator() {
  const held = new Map(), calls = [];

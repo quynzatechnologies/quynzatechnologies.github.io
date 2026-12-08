@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const read = p => fs.readFileSync(p, 'utf8');
+const read = p => fs.readFileSync(require('path').join(__dirname, '..', p.startsWith('tests/') || p.startsWith('src/frontend/') || p === 'package.json' ? p : 'src/frontend/' + p), 'utf8');
 const tick = () => new Promise(resolve => setImmediate(resolve));
 function environment(result) {
     const handlers = {}, nodes = {}, calls = [], redirects = [];
@@ -184,7 +184,7 @@ async function main() {
     await test('P44',async()=>{const src=read('tests/int-02.1-resiliencia.cjs').split('(async () => {')[0]; const c={require,console,AbortController,setTimeout,clearTimeout,URLSearchParams,TextEncoder}; vm.createContext(c); vm.runInContext(src+'\nthis.harness=harness; this.response=response;',c); for(const course of ['iot','logica','micropython']) {const calls=[]; const h=c.harness(course,async(u,o)=>{calls.push([u,o]);return c.response(200,JSON.stringify({message:'Usuario registrado con éxito'}))}); await h.submit('register-form'); assert.equal(calls.length,1); assert.ok(calls[0][0].endsWith('/register')); assert.equal(calls[0][1].credentials,'same-origin')}});
     await test('P45',async()=>{const store={'progreso_local_iot':'{"lesson":3}','progreso_local_logica':'saved'}; const e=integrated(()=>({ok:true,data:{local:true,remoteRevoked:true}}),store); await e.logout()(); assert.equal(store.progreso_local_iot,'{"lesson":3}'); assert.equal(store.progreso_local_logica,'saved')});
     await test('P46',async()=>{const e=page('admin/js/courses_admin.js',p=>p.includes('session')?validSession('admin'):{ok:false,type:'http',status:404,data:{code:'COURSE_NOT_FOUND'}}); e.start(); await e.guard.ready(); await tick(); await e.ctx.seleccionarCurso('missing'); await e.ctx.guardarCambiosJson(); await e.ctx.handleFileUpload({target:{files:[{text:async()=>'{}'}]}}); assert.equal(e.calls.filter(x=>x[1].method==='POST').length,0); assert.equal(e.nodes['btn-guardar-json'].disabled,true)});
-    await test('P47',()=>{for(const file of ['package.json','admin/package.json']) if(fs.existsSync(file)) {const manifest=JSON.parse(read(file)); assert.deepEqual(Object.keys(manifest.dependencies||{}),[])} });
+    await test('P47',()=>{for(const file of ['package.json','src/frontend/admin/package.json']) if(fs.existsSync(file)) {const manifest=JSON.parse(read(file)); assert.deepEqual(Object.keys(manifest.dependencies||{}),[])} });
     await test('P48',()=>{for(const file of ['js/api_client.js','js/auth_session.js','js/auth_guard.js',...['dashboard','messages','courses','stats','login','logout'].map(n=>'admin/js/'+n+'_admin.js')]) assert.doesNotMatch(read(file),/https?:\/\/[^\s"']*vercel\.app/i,file)});
     await test('P34', async () => { const e=environment(good); e.handlers['doc:DOMContentLoaded'](); await e.guard.ready(); e.win.QuynzaAPI.request=async()=>({ok:false,type:'http',status:401}); await e.guard.request('/admin/x'); assert.equal(e.nodes.all.hidden,true); assert.equal(e.redirects.length,1); await e.guard.request('/admin/x'); assert.equal(e.redirects.length,1); });
     await test('P35', async () => { const e=environment(good); e.handlers['doc:DOMContentLoaded'](); await e.guard.ready(); e.win.QuynzaAPI.request=async()=>({ok:false,type:'http',status:403}); await e.guard.request('/admin/x'); assert.equal(e.nodes.all.hidden,true); assert.equal(e.redirects.length,0); });

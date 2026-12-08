@@ -3,7 +3,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const root = path.resolve(__dirname, '..');
-const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+const read = p => fs.readFileSync(path.join(root, 'src', 'frontend', p), 'utf8');
 const source = read('js/load_html_created.js');
 const ids = ['header-nav-main-container', 'footer-main-container', 'footer-copyright-container', 'header-comm-container'];
 const urls = ['/html/nav_header_main.html', '/html/footer_main.html', '/html/footer_copyright.html', '/html/header_comm.html'];
@@ -51,7 +51,7 @@ async function test(id, label, fn) {
   await test('T13', 'navegación alternativa local', async () => { const e = environment({ready:'complete', present:[ids[0]], fetcher: () => ({ok:false,status:503})}); e.run(); await flush(); for (const href of ['/', '/products/', '/servicios/', '/quehacemos/', '/quienessomos/', '/contact/']) assert.ok(e.nodes[ids[0]].innerHTML.includes(`href="${href}"`)); });
   await test('T14', 'control de registro conserva click y slideToggle', async () => { const e = environment({ready:'complete', present:[], registration:true}); e.run(); let prevented = 0; e.clicks[0]({preventDefault: () => prevented++}); assert.equal(prevented, 1); assert.deepEqual(e.toggles, ['#register-form-container']); });
   await test('T15', 'sin duplicación de listener ni componente', async () => { const e = environment({ready:'complete', present:[ids[0]], registration:true}); e.run(); e.run(); await flush(); assert.equal(e.clicks.length, 1); assert.equal(e.requests.length, 1); assert.equal(e.nodes[ids[0]].innerHTML, urls[0]); });
-  await test('T16', 'garantías previas conservadas', () => { assert.doesNotMatch(source, /head_config\.html|document\s*\.\s*head\s*\.\s*innerHTML/i); assert.ok(!fs.existsSync(path.join(root, 'html/head_config.html'))); for (const p of ['tests/fe-rob-01a-initial-render.cjs','tests/int-09-dependencies.cjs']) assert.ok(fs.existsSync(path.join(root,p))); });
+  await test('T16', 'garantías previas conservadas', () => { assert.doesNotMatch(source, /head_config\.html|document\s*\.\s*head\s*\.\s*innerHTML/i); assert.ok(!fs.existsSync(path.join(root, 'src', 'frontend', 'html/head_config.html'))); for (const p of ['tests/fe-rob-01a-initial-render.cjs','tests/int-09-dependencies.cjs']) assert.ok(fs.existsSync(path.join(root,p))); });
   await test('T17', 'fallo al insertar aislado y registro independiente', async () => { const e = environment({ready:'complete', present:[ids[0],ids[1]], registration:true}); Object.defineProperty(e.nodes[ids[1]], 'innerHTML', {set() { throw Error('inserción'); }}); e.run(); await flush(); assert.equal(e.nodes[ids[0]].innerHTML, urls[0]); assert.equal(e.errors.length, 1); assert.equal(e.clicks.length, 1); });
   process.exitCode = failures ? 1 : 0;
 })();

@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+const read = p => fs.readFileSync(path.join(__dirname, '..', 'src', 'frontend', p), 'utf8');
 const courses = ['iot', 'logica', 'micropython'];
 function deferred() {
   let resolve, reject;

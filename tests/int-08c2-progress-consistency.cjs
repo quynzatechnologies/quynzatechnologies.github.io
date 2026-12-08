@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const read = name => fs.readFileSync('js/' + name + '.js', 'utf8');
+const read = name => fs.readFileSync('src/frontend/js/' + name + '.js', 'utf8');
 const courses = ['iot','logica','micropython'];
 const structure = [{id:'a',archivo:'a.html'},{id:'b',archivo:'b.html'}];
 const defer = () => { let resolve; const promise = new Promise(r=>resolve=r); return {promise,resolve}; };

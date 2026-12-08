@@ -1,7 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const read = p => fs.readFileSync(p, 'utf8');
+const read = p => fs.readFileSync(require('path').join(__dirname, '..', p.startsWith('tests/') ? p : 'src/frontend/' + p), 'utf8');
 const courses = ['iot', 'logica', 'micropython'];
 
 // DOM minimo para ejercitar los scripts reales; no simula teclado ni renderizado.

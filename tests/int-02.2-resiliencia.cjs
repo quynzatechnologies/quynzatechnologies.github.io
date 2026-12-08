@@ -2,7 +2,7 @@
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
-const read = p => fs.readFileSync(p, 'utf8');
+const read = p => fs.readFileSync(require('path').join(__dirname, '..', p.startsWith('tests/') ? p : 'src/frontend/' + p), 'utf8');
 const valid = JSON.parse(read('products/curso_iot/contenido/curso_iot.json'));
 const empty = { ultima_leccion: null, completadas: [], registros: [] };
 function storage(initial = {}) {
@@ -27,7 +27,7 @@ async function edgeChecks() {
   const edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
   if (!fs.existsSync(edge)) { console.log('EDGE NO EJECUTADA: Microsoft Edge no disponible'); return false; }
   const http=require('node:http'), path=require('node:path'), os=require('node:os');
-  const {spawn}=require('node:child_process'), root=process.cwd();
+  const {spawn}=require('node:child_process'), root=path.resolve(__dirname, '..', 'src', 'frontend');
   let report=null, scripts=[];
   const server=http.createServer((req,res)=>{
     const url=new URL(req.url,'http://localhost');

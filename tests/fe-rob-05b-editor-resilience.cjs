@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+const read = p => fs.readFileSync(path.join(__dirname, '..', 'src', 'frontend', p), 'utf8');
 const tick = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
 function deferred() { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; }
 

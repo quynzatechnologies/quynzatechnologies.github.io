@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { test } = require('node:test');
+const { withAuthorizedChanges } = require('./helpers/gen-03i4-historical.cjs');
 const root = path.resolve(__dirname, '..');
 const frontend = 'src/frontend/';
 const page = 'products/curso_micropython/contenido/index.html';
@@ -56,7 +57,7 @@ test('recursos, editor, navegación y seguridad son los de referencia', () => {
   const unchanged = ['js/loader_micropython.js', 'js/sidebar_nav.js', 'js/skulpt_runner.js', 'js/api_client.js', 'js/auth_session.js', 'js/auth_guard.js', 'js/course_data.js', 'js/progreso_api.js', 'js/progreso_state.js', 'js/logout_student.js'];
   for (const p of unchanged) {
     assert.equal(git('show', `d3f697c:${frontend}${p}`).replace(/\r\n/g, '\n'), before(p), p);
-    if (!['js/loader_micropython.js', 'js/progreso_state.js'].includes(p)) assert.equal(read(p), before(p), p);
+    if (!['js/loader_micropython.js', 'js/progreso_state.js'].includes(p)) assert.equal(read(p), withAuthorizedChanges(p, before(p)), p);
   }
   const html = read(page), loader = read(unchanged[0]);
   for (const token of ['skulpt.min.js', 'skulpt-stdlib.js', 'ace/1.23.4/ace.js', '/js/skulpt_runner.js']) assert.ok(html.includes(token), token);

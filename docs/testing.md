@@ -355,4 +355,22 @@ node --test tests/gen-03i3-preview-activation.cjs tests/gen-03h1-preview-registe
 node devtools/preview/check-resources.cjs
 ```
 
-Para revisión visual posterior, iniciar `bash scripts/run_local.sh --scenario logica`, `--scenario micropython-iot`, `--scenario tres-cursos`, `--scenario sin-cursos` y `--scenario sin-sesion`. Repetir con `--scenario activacion-limite`, `--scenario activacion-incierta-con-derechos` y `--scenario activacion-incierta-sin-cambios`: comprobar 429 y `Retry-After`, ambos 503 y la sesión posterior. [La guía del simulador](../devtools/README.md#activación-adicional-simulada) incluye solicitudes manuales y resultados esperados; todavía no hay formulario de activación en el dashboard. La revisión simulada no acredita la API desplegada ni la migración productiva.
+Para revisión visual posterior, iniciar `bash scripts/run_local.sh --scenario logica`, `--scenario micropython-iot`, `--scenario tres-cursos`, `--scenario sin-cursos` y `--scenario sin-sesion`. Repetir con `--scenario activacion-limite`, `--scenario activacion-incierta-con-derechos` y `--scenario activacion-incierta-sin-cambios`: comprobar 429 y `Retry-After`, ambos 503 y la sesión posterior. [La guía del simulador](../devtools/README.md#activación-adicional-simulada) incluye el procedimiento manual y los resultados esperados. La revisión simulada no acredita la API desplegada ni la migración productiva.
+
+## GEN-03.I.4: activación desde el dashboard
+
+`tests/gen-03i4-dashboard-activation.cjs` prepara comprobaciones del formulario, contratos y validación, activación con las fixtures existentes, derechos verificados, identidad y progreso, errores conocidos, límites, resultados inciertos, comprobación de sesión, concurrencia y respuestas obsoletas. También verifica que la consulta de sesión no anide el bloqueo de la operación. No se modificaron fixtures del simulador.
+
+Por instrucción no se ejecutaron suites ni navegador. Cuando se autorice, ejecutar:
+
+```bash
+node --test tests/gen-03i4-dashboard-activation.cjs tests/gen-03i3-preview-activation.cjs tests/gen-03h2-academic-registration.cjs tests/gen-03a-academic-login.cjs tests/gen-03b-academic-dashboard.cjs tests/gen-03c-academic-navigation.cjs tests/gen-03g-academic-routes.cjs tests/int-03.5a-r1.1-session-locks.cjs tests/int-07b-contact.cjs
+```
+
+Realizar después la revisión manual descrita en [el simulador](../devtools/README.md#activación-adicional-simulada), incluyendo los ocho escenarios solicitados, teclado, foco, móvil, movimiento reducido, cierre y cambios entre pestañas durante una operación. Comprobar también la recuperación tras un fallo de sesión posterior y las respuestas 429 con y sin cabecera visible. El backend actual establece `Retry-After` sin exponerlo explícitamente por CORS. La simulación no acredita la correcta aplicación de la migración ni el funcionamiento del backend productivo; la migración aún no está aplicada en Supabase productivo.
+
+## GEN-03.I.4.R1: compatibilidad histórica
+
+GEN-03.G comparaba íntegramente `auth_session.js` y `api_client.js` con `4443844`, por lo que rechazaba el bloqueo exclusivo y el tratamiento de `Retry-After` para activaciones autorizados en GEN-03.I.4. La comparación sigue siendo completa: construye cada expectativa desde la referencia histórica mediante sustituciones literales cuyos bloques deben aparecer exactamente una vez. GEN-03.C, GEN-03.D y GEN-03.E tenían la misma incompatibilidad y conservan sus propias referencias y comprobaciones mediante la misma adaptación. Se restauró el BOM UTF-8 original de `auth_session.js`.
+
+Una espera cuya fecha final supera el límite de enteros seguros queda bloqueada de forma conservadora, en vez de recortarse y desbloquearse antes de tiempo. Los temporizadores siguen divididos en intervalos como máximo de 2147483647 ms y no envían solicitudes automáticamente. Se preparó una prueba focalizada para esperas largas y extremas; no se ejecutó ninguna suite. Quedan pendientes las suites anteriores, incluidas GEN-03.D y GEN-03.E, y la revisión manual indicadas arriba cuando se autoricen.

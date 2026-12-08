@@ -34,3 +34,8 @@
 .dashboard__last, .dashboard__progress { overflow-wrap: anywhere; }
 #dashboard-unknown, #portal-empty { margin-block: 1rem; }
 @media (max-width: 48rem) { .dashboard__hero, .dashboard__heading { align-items: flex-start; flex-direction: column; } .dashboard__stats { grid-template-columns: 1fr; } }
+
+.dashboard__activation-open { margin-top: .75rem; }
+.dashboard__activation { max-width: 42rem; margin-block: 1rem 1.5rem; padding: 1.25rem; border: 1px solid #dce5e7; border-radius: var(--radius-sm); background: var(--white); }
+.dashboard__activation p { margin-block: .65rem; }
+.dashboard__activation-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }

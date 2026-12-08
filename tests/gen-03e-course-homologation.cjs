@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { test } = require('node:test');
+const { withAuthorizedChanges } = require('./helpers/gen-03i4-historical.cjs');
 const root = path.resolve(__dirname, '..');
 const frontend = 'src/frontend/';
 const base = 'fdb26cc';
@@ -81,7 +82,7 @@ test('loaders y servicios conservan sesión, navegación, concurrencia y progres
     for (const token of ['QuynzaAuthGuard.ready()', 'authorizedStudent()', 'QuynzaCourseData.load(', 'ProgresoState.init(', 'ultima_leccion', 'loadInitialLesson', 'lessonRequest', 'history.pushState', 'onpopstate', 'onLessonChange', 'toggleCompletado', 'btn-completar', 'aria-expanded', 'data-lesson', 'usuario-curso', 'btnPrev.style.visibility = "hidden"', 'btnNext.style.visibility = "hidden"']) assert.ok(loader.includes(token), `${course}: ${token}`);
   }
   assert.deepEqual(lines(git('diff', '--name-only', base, '7762fd6', '--', `${frontend}js`)), []);
-  for (const p of ['js/api_client.js', 'js/auth_session.js', 'js/auth_guard.js', 'js/course_data.js', 'js/progreso_api.js', 'js/sidebar_nav.js']) assert.equal(read(p), before(p), p);
+  for (const p of ['js/api_client.js', 'js/auth_session.js', 'js/auth_guard.js', 'js/course_data.js', 'js/progreso_api.js', 'js/sidebar_nav.js']) assert.equal(read(p), withAuthorizedChanges(p, before(p)), p);
 });
 
 test('los currículos y fragmentos permanecen íntegros', () => {

@@ -26,7 +26,7 @@
     const academicHeader = document.getElementById("academic-header");
     const publicHeader = document.getElementById("portal-public-header");
     const publicFooter = document.getElementById("portal-public-footer");
-    let pending = false, revision = 0, identity = null, expiryTimer = null, dashboard = null;
+    let pending = false, revision = 0, identity = null, expiryTimer = null, dashboard = null, activation = null;
     // La URL solo informa del resultado comunicado por el cierre; nunca modifica la sesión.
     let logoutNotice = null;
     if (window.location.search && window.URLSearchParams && window.history) {
@@ -50,6 +50,7 @@
     }
 
     function clearView() {
+        if (activation) activation.reset();
         identity = null;
         if (dashboard) dashboard.stop();
         dashboard = null;
@@ -111,6 +112,9 @@
         expiryTimer = window.setTimeout(expire, Math.min(remaining, 2147483647));
     }
     function showSession(result) {
+        if (dashboard) dashboard.stop();
+        dashboard = null;
+        window.clearTimeout(expiryTimer);
         if (!current(result)) {
             loginView("La sesión ha cambiado. Vuelve a comprobarla o inicia sesión nuevamente.", true);
             return;
@@ -292,5 +296,55 @@
     window.addEventListener("pagehide", () => { ++revision; clearView(); form.hidden = true; register.hidden = true; password.value = ""; clearRegistrationSecrets(); if (window.QuynzaSession) window.QuynzaSession.invalidate(role); });
     window.addEventListener("pageshow", event => { if (event.persisted) window.location.reload(); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && identity) check(); });
+    if (window.QuynzaDashboardActivation) activation = window.QuynzaDashboardActivation.create({
+        snapshot() {
+            const verified = window.QuynzaSession.identity(role);
+            if (!identity || !current(identity) || !verified || verified.role !== role ||
+                verified.user.id !== identity.user.id || verified.user.username !== identity.user.username ||
+                verified.expiresAt !== identity.expiresAt || verified.courseIds.length !== identity.courseIds.length ||
+                !identity.courseIds.every(id => verified.courseIds.includes(id))) return null;
+            return { ...identity, user: { ...identity.user }, courseIds: [...identity.courseIds], revision };
+        },
+        matches(before) {
+            const now = this.snapshot();
+            return !!now && now.revision === before.revision && now.generation === before.generation &&
+                now.user.id === before.user.id && now.user.username === before.user.username &&
+                now.expiresAt === before.expiresAt && now.courseIds.length === before.courseIds.length &&
+                before.courseIds.every(id => now.courseIds.includes(id));
+        },
+        lost() {
+            ++revision; window.QuynzaSession.invalidate(role);
+            loginView("La sesión ha finalizado o ha cambiado. Vuelve a comprobarla.", true); status.focus();
+        },
+        unauthorized() {
+            ++revision; window.QuynzaSession.invalidate(role);
+            loginView("La sesión no es válida. Vuelve a comprobarla o inicia sesión nuevamente.", true); status.focus();
+        },
+        async refresh(before, outcome) {
+            if (!this.matches(before)) { this.lost(); return null; }
+            if (dashboard) dashboard.stop();
+            dashboard = null;
+            courses.hidden = true;
+            let result;
+            try { result = await window.QuynzaSession.getSession(role); }
+            catch (_) { result = { ok: false, type: "network" }; }
+            if (revision !== before.revision) return null;
+            const verified = window.QuynzaSession.identity(role);
+            if (!result || !result.ok || !current(result) || result.generation !== before.generation ||
+                result.user.id !== before.user.id || result.user.username !== before.user.username ||
+                !verified || verified.role !== role || verified.user.id !== result.user.id ||
+                verified.user.username !== result.user.username || verified.expiresAt !== result.expiresAt ||
+                !Array.isArray(verified.courseIds) || verified.courseIds.length !== result.courseIds.length ||
+                !result.courseIds.every(id => verified.courseIds.includes(id))) {
+                ++revision; window.QuynzaSession.invalidate(role);
+                const prefix = outcome === "confirmed" ? "La activación se confirmó, pero no se pudieron actualizar tus cursos. " :
+                    outcome === "uncertain" ? "La activación no se confirmó y no se pudieron comprobar tus cursos. " : "Se denegó la activación y no se pudo comprobar tu acceso. ";
+                loginView(prefix + "Comprueba la sesión antes de volver a activar cursos.", true); status.focus();
+                return null;
+            }
+            showSession(result);
+            return courses.hidden ? null : result;
+        }
+    });
     check();
 })(window, document);

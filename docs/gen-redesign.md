@@ -135,13 +135,13 @@ La estructura del formulario permite añadir después información y controles d
 
 El simulador asocia `QZDEMA2345` a QLT-010, que habilita Lógica Digital, y los códigos independientes `QZDEMB2345` y `QZDEMC2345` a QMT-020, que habilita MicroPython e IoT. Cualquiera de los dos cursos QMT sirve como selección inicial para cualquiera de esos códigos; una selección incompatible se rechaza sin consumirlo. Esta relación reproduce la asignación de derechos por producto documentada para `register_student`. El selector continúa porque el contrato productivo requiere `course_id`, y el formulario explica que se habilitan todos los cursos incluidos en el producto.
 
-GEN-03.I.3 añade la activación simulada descrita a continuación; el formulario del dashboard sigue pendiente de GEN-03.I.4.
+GEN-03.I.3 añadió la activación simulada descrita a continuación; GEN-03.I.4 incorpora después el formulario del dashboard.
 
 ## GEN-03.I.3: activación adicional en el simulador
 
 La operación local `POST /api/register?action=activate` usa la identidad académica activa, concede únicamente los cursos faltantes y comparte con el registro la reserva de códigos ficticios. Devuelve `NO_NEW_ACCESS` sin consumo cuando no añade derechos. La sesión, la contraseña y el progreso se conservan; las consultas posteriores reflejan los derechos realmente concedidos. Se mantienen los códigos QLT-010 `QZDEMA2345` y QMT-020 `QZDEMB2345` y `QZDEMC2345` y los escenarios anteriores.
 
-Los escenarios independientes `activacion-limite`, `activacion-incierta-con-derechos` y `activacion-incierta-sin-cambios` simulan respectivamente 429 con `Retry-After: 60` y 503 con `ACTIVATION_UNCONFIRMED` con o sin cambios efectivos. El detalle, los comandos y la revisión manual figuran en [herramientas de desarrollo](../devtools/README.md#activación-adicional-simulada). La API y migración reales siguen pendientes de despliegue y aplicación; la simulación no acredita su funcionamiento desplegado. No se modifica el frontend productivo ni se implementa el formulario de GEN-03.I.4.
+Los escenarios independientes `activacion-limite`, `activacion-incierta-con-derechos` y `activacion-incierta-sin-cambios` simulan respectivamente 429 con `Retry-After: 60` y 503 con `ACTIVATION_UNCONFIRMED` con o sin cambios efectivos. El detalle, los comandos y la revisión manual figuran en [herramientas de desarrollo](../devtools/README.md#activación-adicional-simulada). La API y migración reales siguen pendientes de despliegue y aplicación; la simulación no acredita su funcionamiento desplegado. En aquella intervención no se modificó el frontend productivo.
 
 # GEN-03.G: rutas académicas y compatibilidad
 
@@ -150,3 +150,11 @@ Las fichas de MicroPython, IoT y Lógica Digital dirigen el acceso de estudiante
 Las tres aulas y la página protegida de ejercicios de MicroPython usan el portal como destino de sesión perdida o cierre. Cuando la cuenta no tiene derechos, el aula permanece bloqueada y ofrece ir a Mis cursos, desde donde se puede cerrar sesión para ingresar con otra cuenta. Cada aula conserva su autorización independiente, rutas y navegación.
 
 El portal consume una vez `logout=confirmed` o `logout=uncertain` como resultado informado y elimina ese parámetro de la entrada actual del historial cuando el navegador lo permite. La sesión y los bloqueos se siguen verificando por los mecanismos existentes; el aviso nunca prueba revocación ni altera el estado de autenticación. Si la sesión sigue activa, prevalece la verificación de sesión. El cierre del portal sigue usando su mecanismo anterior.
+
+## GEN-03.I.4: activación desde el dashboard
+
+La acción secundaria «Activar cursos» está disponible para cualquier sesión académica verificada. El formulario envía únicamente el código original mediante el cliente centralizado y la cookie de sesión. No registra ni persiste el código. Valida texto no vacío, 256 bytes UTF-8 como máximo y ausencia de controles.
+
+La operación usa el bloqueo exclusivo de sesión existente para impedir activaciones simultáneas entre pestañas; la posterior consulta autoritativa adquiere su propio bloqueo tras liberar el anterior. Una confirmación válida exige HTTP 200, estado `activated` y un contador entero seguro positivo, pero los cursos visibles proceden solo de la sesión revalidada. Ante respuestas inciertas se consulta la sesión sin repetir la activación; si aparecen derechos se muestran sin afirmar consumo. Si falla esa comprobación, se retira el contenido protegido y se ofrece comprobar la sesión antes de otra activación. La identidad, generación, vencimiento y contexto se verifican para descartar respuestas obsoletas.
+
+El backend actual establece `Retry-After`, pero no lo expone explícitamente mediante CORS; el cliente respeta el intervalo que puede leer y validar, ya sea en segundos o como fecha HTTP, y no inventa uno ausente. El modo de lectura para activación no altera la política utilizada por los demás formularios. La migración aún no está aplicada en Supabase productivo. La validación simulada no acredita la aplicación de la migración ni el funcionamiento del backend productivo. Las pruebas y revisión manual pendientes se detallan en [pruebas](testing.md#gen-03i4-activación-desde-el-dashboard).

@@ -31,6 +31,7 @@
   <script src="/js/auth_session.js" defer></script>
   <script src="/js/course_data.js" defer></script>
   <script src="/js/academico/dashboard.js" defer></script>
+  <script src="/js/academico/activation.js" defer></script>
   <script src="/js/academico/portal.js" defer></script>
 </head>
 <body>
@@ -91,7 +92,14 @@
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong id="dashboard-in-progress">—</strong><span>En progreso</span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/><path d="M20 12v7H4V5h10"/></svg><strong id="dashboard-completed">—</strong><span>Completados</span></div>
       </div>
-      <div class="dashboard__heading"><div><p class="dashboard__eyebrow">Tu recorrido</p><h2>Mis cursos</h2></div><p>Progreso registrado en el servidor. Los cambios pendientes de sincronización en los cursos pueden no aparecer aquí. <span id="dashboard-incomplete" hidden>El símbolo ≥ indica que faltan datos de algunos cursos.</span></p></div>
+      <div class="dashboard__heading"><div><p class="dashboard__eyebrow">Tu recorrido</p><h2>Mis cursos</h2><button id="activation-open" class="button button--secondary dashboard__activation-open" type="button" aria-expanded="false" aria-controls="activation-form">Activar cursos</button></div><p>Progreso registrado en el servidor. Los cambios pendientes de sincronización en los cursos pueden no aparecer aquí. <span id="dashboard-incomplete" hidden>El símbolo ≥ indica que faltan datos de algunos cursos.</span></p></div>
+      <form id="activation-form" class="dashboard__activation" hidden novalidate aria-labelledby="activation-title">
+        <h3 id="activation-title">Activa nuevos cursos</h3>
+        <p>Introduce tu código de activación. El código determina automáticamente los cursos asociados al producto y los añade a tu cuenta.</p>
+        <div class="academic__field"><label for="activation-code">Código de activación</label><input id="activation-code" name="code" type="text" autocomplete="off" aria-describedby="activation-help"><small id="activation-help">El código debe contener texto, tener como máximo 256 bytes UTF-8 y no incluir caracteres de control.</small></div>
+        <p id="activation-status" role="status" aria-live="polite" tabindex="-1"></p>
+        <div class="dashboard__activation-actions"><button id="activation-submit" class="button button--primary" type="submit">Activar cursos</button><button id="activation-cancel" class="button button--secondary" type="button">Cancelar</button></div>
+      </form>
       <p id="portal-course-intro">Selecciona un curso para continuar.</p>
       <div class="dashboard__courses">
         <article class="dashboard__course" data-course="logica" hidden><img src="/img/entrenador_logica-sinbg.png" alt="" loading="lazy"><div class="dashboard__body"><span>01 / Electrónica</span><h3>Curso de Lógica Digital</h3><p class="dashboard__progress">Cargando progreso…</p><progress max="100" hidden aria-label="Progreso de Lógica Digital"></progress><p class="dashboard__last" hidden></p><a class="button button--primary" href="/products/curso_logica/contenido/">Entrar al curso →</a></div></article>

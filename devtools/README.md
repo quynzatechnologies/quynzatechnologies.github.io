@@ -76,7 +76,7 @@ Cada código se consume una sola vez por ejecución, tras un registro exitoso o 
 
 ## Activación adicional simulada
 
-`POST /api/register?action=activate` recibe exclusivamente `{"code":"QZDEMB2345"}` y requiere la sesión académica simulada activa. Incorpora a esa cuenta solo los cursos que le faltan y conserva identidad, contraseña, sesión y progreso. La siguiente consulta de sesión refleja los derechos actualizados. Un código inválido o consumido responde 400 con `INVALID_ACTIVATION_CODE`; un cuerpo o acción malformados devuelven 400 genérico, una sesión inválida 401 y la falta de derechos nuevos 409 con `NO_NEW_ACCESS`. Los códigos no se transforman: admiten hasta 256 bytes UTF-8, contienen texto y no admiten controles U+0000–U+001F ni U+007F. No hay formulario de activación adicional en el dashboard todavía.
+`POST /api/register?action=activate` recibe exclusivamente `{"code":"QZDEMB2345"}` y requiere la sesión académica simulada activa. Incorpora a esa cuenta solo los cursos que le faltan y conserva identidad, contraseña, sesión y progreso. La siguiente consulta de sesión refleja los derechos actualizados. Un código inválido o consumido responde 400 con `INVALID_ACTIVATION_CODE`; un cuerpo o acción malformados devuelven 400 genérico, una sesión inválida 401 y la falta de derechos nuevos 409 con `NO_NEW_ACCESS`. Los códigos no se transforman: admiten hasta 256 bytes UTF-8, contienen texto y no admiten controles U+0000–U+001F ni U+007F.
 
 | Escenario | Estado inicial o resultado |
 | --- | --- |
@@ -92,14 +92,8 @@ Cada código se consume una sola vez por ejecución, tras un registro exitoso o 
 | `activacion-incierta-con-derechos` | Lógica; una activación que añadiría cursos los concede y consume el código, pero responde 503 `ACTIVATION_UNCONFIRMED`. |
 | `activacion-incierta-sin-cambios` | Lógica; la misma activación responde 503 `ACTIVATION_UNCONFIRMED` sin modificar derechos ni consumir el código. |
 
-Los tres escenarios de error solo alteran la activación; las consultas de sesión, cursos y progreso siguen disponibles. Tras un 503 incierto, consultar la sesión para comprobar los derechos efectivamente concedidos; no repetir automáticamente la solicitud. Para revisión manual posterior, con caché y dependencias ya preparadas, iniciar por ejemplo `bash scripts/run_local.sh --scenario logica` o cualquiera de los tres escenarios de error. En la consola del Chromium abierto por el lanzador, con datos ficticios únicamente, se puede invocar la operación antes de que exista el formulario:
+Los tres escenarios de error solo alteran la activación; las consultas de sesión, cursos y progreso siguen disponibles. Para una revisión manual posterior, preparar caché y dependencias e iniciar, por ejemplo, `bash scripts/run_local.sh --scenario logica`. En el dashboard abrir «Activar cursos», introducir `QZDEMB2345` y comprobar que aparecen MicroPython e IoT y se conserva el progreso de Lógica. Repetir con los escenarios de la tabla y los códigos ficticios apropiados, incluyendo cero cursos, todos los cursos y sesión ausente. Verificar cancelación, teclado y vistas móviles.
 
-```js
-await fetch('https://api.quynza.co/api/register?action=activate', {
-  method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ code: 'QZDEMB2345' })
-}).then(async r => ({ status: r.status, retryAfter: r.headers.get('Retry-After'), data: await r.json() }))
-await fetch('https://api.quynza.co/api/login?action=session', { credentials: 'include' }).then(r => r.json())
-```
+En `activacion-limite`, comprobar el mensaje y la espera indicada por el simulador. En los dos escenarios inciertos comprobar respectivamente la actualización de derechos o la ausencia de cambios, sin afirmaciones sobre el consumo ni reintentos automáticos. Si falla la comprobación posterior de sesión, debe ocultarse el contenido protegido y ofrecerse una comprobación de solo lectura.
 
-El lanzador intercepta estas URL dentro de su contexto aislado; no ejecutar este ejemplo en otro navegador ni usar credenciales reales. La simulación no acredita el funcionamiento del backend desplegado, la migración ni la API productiva.
+El backend actual envía `Retry-After` pero no lo expone explícitamente en CORS; cuando el navegador no permita leerlo, el portal no inventa un intervalo. La simulación no acredita la correcta aplicación de la migración ni el funcionamiento del backend productivo. No introducir credenciales ni códigos reales en el simulador.

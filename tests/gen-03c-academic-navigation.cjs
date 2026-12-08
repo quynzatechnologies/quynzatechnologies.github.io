@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const { test } = require('node:test');
+const { withAuthorizedChanges } = require('./helpers/gen-03i4-historical.cjs');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, 'src/frontend', p), 'utf8').replace(/\r\n/g, '\n');
 const before = p => execFileSync('git', ['show', `e7b478e:src/frontend/${p}`], { cwd: root, encoding: 'utf8' }).replace(/\r\n/g, '\n');
@@ -128,7 +129,7 @@ test('cierre confirmado o incierto restaura la vista pública y conserva el resu
 });
 
 test('contratos de seguridad y carga compartida permanecen intactos', () => {
-  for (const p of ['js/api_client.js', 'js/auth_session.js', 'js/auth_guard.js', 'js/logout_student.js', 'js/load_html_created.js']) assert.equal(read(p), before(p), p);
+  for (const p of ['js/api_client.js', 'js/auth_session.js', 'js/auth_guard.js', 'js/logout_student.js', 'js/load_html_created.js']) assert.equal(read(p), withAuthorizedChanges(p, before(p)), p);
   assert.match(read('js/academico/portal.js'), /QuynzaSession\.getSession\(role\)/);
   assert.match(read('js/academico/portal.js'), /result\.courseIds\.includes\(card\.dataset\.course\)/);
 });

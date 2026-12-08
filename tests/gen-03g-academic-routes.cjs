@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { execFileSync } = require('node:child_process');
 const { test } = require('node:test');
+const { withAuthorizedChanges } = require('./helpers/gen-03i4-historical.cjs');
 const repo = path.resolve(__dirname, '..');
 const root = path.join(repo, 'src/frontend');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8').replace(/\r\n/g, '\n');
@@ -38,7 +39,7 @@ test('presentaciones, registro anterior y aulas conservan sus rutas y contratos'
 });
 
 test('guardas, controladores y contenido ajeno a los enlaces permanecen íntegros', () => {
-  for (const p of ['js/auth_guard.js', 'js/auth_session.js', 'js/logout_student.js', 'js/api_client.js', 'js/course_data.js', 'js/progreso_api.js', 'js/progreso_state.js', ...courses.map(c => `js/loader_${c}.js`)]) assert.equal(read(p), before(p), p);
+  for (const p of ['js/auth_guard.js', 'js/auth_session.js', 'js/logout_student.js', 'js/api_client.js', 'js/course_data.js', 'js/progreso_api.js', 'js/progreso_state.js', ...courses.map(c => `js/loader_${c}.js`)]) assert.equal(read(p), withAuthorizedChanges(p, before(p)), p);
   const changed = execFileSync('git', ['diff', '--name-only', '4443844', '--', 'src/frontend/admin', ...courses.map(c => `src/frontend/products/curso_${c}/contenido`)], { cwd: repo, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
   const allowed = [...courses.map(c => `src/frontend/products/curso_${c}/contenido/index.html`), 'src/frontend/products/curso_micropython/contenido/ejercicios.html'].sort();
   assert.deepEqual(changed, allowed);

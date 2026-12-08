@@ -119,7 +119,7 @@ La vista obtiene los datos únicamente mediante `ProgresoState.getState()` y se 
 
 # GEN-03.H.1: simulación aislada del registro
 
-El entorno de `devtools/preview/` incorpora `sin-sesion`, registro ficticio con códigos de un solo uso, cuentas y derechos por identidad, y progreso aislado en memoria. Registrar una cuenta no abre una sesión. Cada código habilita un único curso dentro del simulador, sin reproducir necesariamente los productos comerciales reales. El escenario indisponible devuelve un fallo de red simulado y el resto conserva los derechos iniciales del estudiante de demostración.
+El entorno de `devtools/preview/` incorpora `sin-sesion`, registro ficticio con códigos de un solo uso, cuentas y derechos por identidad, y progreso aislado en memoria. Registrar una cuenta no abre una sesión. Desde GEN-03.H.2.R2 los códigos se asocian a productos y habilitan todos sus cursos, como se describe más abajo. El escenario indisponible devuelve un fallo de red simulado y el resto conserva los derechos iniciales del estudiante de demostración.
 
 Los tres formularios actuales mantienen sus controladores y usan jQuery desde una URL exacta añadida a la caché local, con el SRI ya declarado en sus páginas. El bloqueo de red por defecto permanece; no se modifican el frontend productivo ni el backend. La interfaz unificada y los requisitos legales quedan para etapas posteriores. Las pruebas automatizadas y la revisión integrada en navegador quedan pendientes, según `docs/testing.md`.
 
@@ -130,6 +130,12 @@ El panel existente alterna ingreso y creación de cuenta, con selección explíc
 Solo la respuesta HTTP 200 con el mensaje esperado confirma la creación: se limpia el código y las contraseñas, se ofrece el usuario en el formulario de ingreso y no se inicia sesión. Los errores usan los mensajes seguros del cliente API; una respuesta incierta recomienda intentar ingresar antes de repetir el registro. El controlador comparte el bloqueo de operaciones y las revisiones de sesión existentes, sin crear derechos ni sesiones. Los enlaces anteriores permanecen como alternativa secundaria y se ocultan durante una sesión válida.
 
 La estructura del formulario permite añadir después información y controles del proyecto LEG sin anticipar textos, autorizaciones ni datos adicionales. Los cambios legales y de backend quedan fuera de esta etapa. La verificación visual, accesible e integrada y las suites siguen pendientes; véase `docs/testing.md`.
+
+## GEN-03.H.2.R2: derechos por producto
+
+El simulador asocia `QZDEMA2345` a QLT-010, que habilita Lógica Digital, y los códigos independientes `QZDEMB2345` y `QZDEMC2345` a QMT-020, que habilita MicroPython e IoT. Cualquiera de los dos cursos QMT sirve como selección inicial para cualquiera de esos códigos; una selección incompatible se rechaza sin consumirlo. Esta relación reproduce la asignación de derechos por producto documentada para `register_student`. El selector continúa porque el contrato productivo requiere `course_id`, y el formulario explica que se habilitan todos los cursos incluidos en el producto.
+
+GEN-03.I queda como intervención futura para activar nuevos productos y derechos desde una cuenta académica existente; esta etapa no implementa esa activación.
 
 # GEN-03.G: rutas académicas y compatibilidad
 

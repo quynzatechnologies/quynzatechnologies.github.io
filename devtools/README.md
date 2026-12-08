@@ -59,17 +59,17 @@ Las respuestas simuladas y datos ficticios están en `preview/fixtures/`. Para a
 
 Estas credenciales y códigos son exclusivamente ficticios y **ninguno es válido en producción**. La cuenta predeterminada usa `estudiante-demo` / `demo-local`; en `sin-sesion` tiene derechos sobre MicroPython e IoT.
 
-| Curso | Código ficticio |
-| --- | --- |
-| Lógica Digital | `QZDEMA2345` |
-| MicroPython | `QZDEMB2345` |
-| IoT | `QZDEMC2345` |
+| Producto | Cursos incluidos y selecciones compatibles | Código ficticio |
+| --- | --- | --- |
+| QLT-010 | Lógica Digital | `QZDEMA2345` |
+| QMT-020 | MicroPython e IoT | `QZDEMB2345` |
+| QMT-020 | MicroPython e IoT | `QZDEMC2345` |
 
 Ejemplo de cuenta nueva: usuario `alumno-local` y contraseña `clave-local-123`. Utilizar nombres distintos para cada código. El código admite hasta 256 bytes UTF-8, el usuario hasta 128 y la contraseña entre 8 y 72; los tres deben contener texto tras `trim()` y no incluir controles U+0000–U+001F ni U+007F. La comprobación no modifica los valores.
 
 1. Preparar la caché verificada como se indica arriba e iniciar `bash scripts/run_local.sh --scenario sin-sesion` desde la raíz.
-2. En `/portal-academico/`, seleccionar «Crear una cuenta», elegir el curso correspondiente e introducir su código de la tabla, el usuario ficticio y la contraseña dos veces. El código de activación es distinto del identificador del equipo.
-3. Tras la confirmación, iniciar sesión en el portal con esa cuenta y volver a introducir la contraseña. El registro no inicia sesión; la cuenta solo tiene derecho al curso de su código. Entrar al curso, modificar progreso y cerrar sesión desde el aula o el portal. Los formularios anteriores permanecen disponibles para enlaces existentes.
+2. En `/portal-academico/`, seleccionar «Crear una cuenta», elegir un curso compatible e introducir un código de la tabla, el usuario ficticio y la contraseña dos veces. Para cualquiera de los dos códigos QMT-020 se puede seleccionar MicroPython o IoT. El código de activación es distinto del identificador del equipo.
+3. Tras la confirmación, iniciar sesión en el portal con esa cuenta y volver a introducir la contraseña. El registro no inicia sesión; la cuenta recibe todos los cursos del producto: QMT-020 habilita MicroPython e IoT y QLT-010 solo Lógica Digital. Entrar a los cursos habilitados, modificar progreso y cerrar sesión desde el aula o el portal. Los formularios anteriores permanecen disponibles para enlaces existentes.
 4. Volver a ingresar con la cuenta creada y comprobar su progreso; cerrar sesión e ingresar con `estudiante-demo` para comprobar el aislamiento.
 
-Cada código se consume una sola vez por ejecución, únicamente después de un registro exitoso; un error de validación o usuario duplicado no lo consume. Cerrar el navegador del simulador o detenerlo con Ctrl+C y volver a ejecutar el comando restablece cuentas, códigos, sesiones y progreso ficticios.
+Cada código se consume una sola vez por ejecución, únicamente después de un registro exitoso; una selección incompatible, un error de validación o usuario duplicado no lo consume. Los dos códigos QMT-020 son independientes. Cerrar el navegador del simulador o detenerlo con Ctrl+C y volver a ejecutar el comando restablece cuentas, códigos, sesiones y progreso ficticios.

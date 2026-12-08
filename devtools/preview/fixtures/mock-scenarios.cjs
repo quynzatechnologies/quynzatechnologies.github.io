@@ -1,7 +1,11 @@
 // Identidad, credenciales y derechos exclusivamente ficticios.
 const user = Object.freeze({ id: 'preview-student-001', username: 'estudiante-demo' });
 const credentials = Object.freeze({ username: 'estudiante-demo', password: 'demo-local' });
-const activationCodes = Object.freeze({ QZDEMA2345: 'logica', QZDEMB2345: 'micropython', QZDEMC2345: 'iot' });
+const products = Object.freeze({
+  'QLT-010': Object.freeze(['logica']),
+  'QMT-020': Object.freeze(['micropython', 'iot'])
+});
+const activationCodes = Object.freeze({ QZDEMA2345: 'QLT-010', QZDEMB2345: 'QMT-020', QZDEMC2345: 'QMT-020' });
 const scenarios = Object.freeze({
   'micropython-iot': { courseIds: ['micropython', 'iot'] },
   'logica': { courseIds: ['logica'] },
@@ -12,4 +16,4 @@ const scenarios = Object.freeze({
   'backend-indisponible': { courseIds: [], unavailable: true },
   'sesion-expirada': { courseIds: ['logica', 'micropython', 'iot'], expired: true }
 });
-module.exports = { user, credentials, activationCodes, scenarios };
+module.exports = { user, credentials, products, activationCodes, scenarios };

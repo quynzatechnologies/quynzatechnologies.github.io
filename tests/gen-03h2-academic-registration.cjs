@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createMockApi, backendOrigin } = require('../devtools/preview/fixtures/mock-api.cjs');
-const { scenarios, activationCodes } = require('../devtools/preview/fixtures/mock-scenarios.cjs');
+const { scenarios } = require('../devtools/preview/fixtures/mock-scenarios.cjs');
 const root = path.resolve(__dirname, '../src/frontend');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 const html = read('portal-academico/index.html');
@@ -45,6 +45,8 @@ function environment(options = {}) {
 test('estructura accesible, selección explícita y rutas compatibles', () => {
   for (const id of ['course', 'code', 'username', 'password', 'confirm']) assert.match(html, new RegExp(`<label for="portal-register-${id}">`));
   assert.match(html, /<option value="">Selecciona un curso<\/option>/);
+  assert.match(html, /id="portal-register-course"[^>]*aria-describedby="portal-course-help"/);
+  assert.match(html, /id="portal-course-help"[^>]*>Selecciona uno de los cursos compatibles con tu código; se habilitarán todos los cursos incluidos con tu producto\./);
   assert.deepEqual([...html.matchAll(/<option value="([^"]*)"/g)].map(m => m[1]), ['', 'logica', 'micropython', 'iot']);
   assert.match(html, /código único de activación[\s\S]*código identificador del equipo/);
   for (const field of ['code', 'username', 'password']) {
@@ -70,8 +72,15 @@ test('alternancia, foco y limpieza al volver', async () => {
   assert.equal(e.focused(), 'portal-username');
 });
 
-test('tres cursos usan contrato exacto y simulador sin abrir sesión', async () => {
-  for (const [code, course] of Object.entries(activationCodes)) {
+test('selecciones compatibles usan el contrato y habilitan los derechos del producto', async () => {
+  const cases = [
+    ['QZDEMA2345', 'logica', ['logica']],
+    ['QZDEMB2345', 'micropython', ['micropython', 'iot']],
+    ['QZDEMB2345', 'iot', ['micropython', 'iot']],
+    ['QZDEMC2345', 'micropython', ['micropython', 'iot']],
+    ['QZDEMC2345', 'iot', ['micropython', 'iot']]
+  ];
+  for (const [code, course, expected] of cases) {
     const api = createMockApi(scenarios['sin-sesion'], root);
     const e = environment({ request: (url, options) => {
       const result = api.handle(new URL(backendOrigin + '/api' + url), options.method, JSON.parse(options.body));
@@ -87,6 +96,8 @@ test('tres cursos usan contrato exacto y simulador sin abrir sesión', async () 
     assert.equal(e.nodes['portal-username'].value, 'alumno-' + course); assert.equal(e.nodes['portal-password'].value, '');
     assert.equal(e.nodes['portal-register-password'].value, ''); assert.equal(e.nodes['portal-register-confirm'].value, '');
     assert.match(e.nodes['portal-status'].textContent, /éxito/); assert.equal(e.focused(), 'portal-status');
+    assert.equal(api.handle(new URL(backendOrigin + '/api/login'), 'POST', { username: 'alumno-' + course, password: 'clave-local-123' }).status, 200);
+    assert.deepEqual(api.handle(new URL(backendOrigin + '/api/login?action=session'), 'GET').data.courseIds, expected);
   }
 });
 
@@ -153,6 +164,12 @@ test('simulador rechaza códigos inválidos, incompatibles, usados y usuarios du
   assert.match(duplicate.nodes['portal-status'].textContent, /nombre de usuario/);
   const success = await attempt('logica', 'QZDEMA2345', 'nuevo'); assert.match(success.nodes['portal-status'].textContent, /éxito/);
   const used = await attempt('logica', 'QZDEMA2345', 'otro'); assert.match(used.nodes['portal-status'].textContent, /no son válidos/);
+  for (const [code, course] of [['QZDEMB2345', 'micropython'], ['QZDEMC2345', 'iot']]) {
+    const incompatible = await attempt('logica', code, 'alumno-' + course);
+    assert.match(incompatible.nodes['portal-status'].textContent, /no son válidos/);
+    const compatible = await attempt(course, code, 'alumno-' + course);
+    assert.match(compatible.nodes['portal-status'].textContent, /éxito/);
+  }
 });
 
 test('errores conocidos, inciertos y respuestas no confirmadas conservan mensajes seguros', async () => {

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createMockApi, backendOrigin } = require('../devtools/preview/fixtures/mock-api.cjs');
-const { scenarios, user, credentials, activationCodes } = require('../devtools/preview/fixtures/mock-scenarios.cjs');
+const { scenarios, user, credentials } = require('../devtools/preview/fixtures/mock-scenarios.cjs');
 const { resources } = require('../devtools/preview/resources.cjs');
 const { localResponse } = require('../devtools/preview/resource-cache.cjs');
 const root = path.resolve(__dirname, '..');
@@ -18,23 +18,56 @@ const session = api => call(api, '/api/login?action=session');
 const logout = api => call(api, '/api/login?action=logout', 'POST');
 const progress = (api, course, id) => call(api, `/api/progreso?action=obtener&course_id=${course}&user_id=${id}`);
 
-test('registro, login y derechos exclusivos para cada curso', () => {
-  const api = create('sin-sesion');
-  assert.equal(session(api).status, 401);
-  for (const [code, course] of Object.entries(activationCodes)) {
+test('registro y derechos por producto para cada código y selección compatible', () => {
+  const cases = [
+    ['QZDEMA2345', 'logica', ['logica']],
+    ['QZDEMB2345', 'micropython', ['micropython', 'iot']],
+    ['QZDEMB2345', 'iot', ['micropython', 'iot']],
+    ['QZDEMC2345', 'micropython', ['micropython', 'iot']],
+    ['QZDEMC2345', 'iot', ['micropython', 'iot']]
+  ];
+  for (const [code, course, expected] of cases) {
+    const api = create('sin-sesion');
+    assert.equal(session(api).status, 401);
     assert.deepEqual(register(api, code, course, 'alumno-' + course), { status: 200, data: { message: 'Usuario registrado con éxito' } });
     assert.equal(session(api).status, 401);
     assert.equal(login(api, 'alumno-' + course).status, 200);
     const identity = session(api).data;
-    assert.deepEqual(identity.courseIds, [course]);
+    assert.deepEqual(identity.courseIds, expected);
     assert.notEqual(identity.user.id, user.id);
-    for (const other of Object.values(activationCodes)) {
-      assert.equal(call(api, `/api/admin/courses?action=academic-get&course_id=${other}`).status, other === course ? 200 : 403);
+    for (const other of ['logica', 'micropython', 'iot']) {
+      assert.equal(call(api, `/api/admin/courses?action=academic-get&course_id=${other}`).status, expected.includes(other) ? 200 : 403);
     }
-    assert.deepEqual(progress(api, course, identity.user.id).data.registros, []);
+    for (const granted of expected) assert.deepEqual(progress(api, granted, identity.user.id).data.registros, []);
     logout(api);
     assert.equal(register(api, code, course, 'otro-' + course).status, 400);
   }
+});
+
+test('códigos incompatibles no se consumen y los códigos QMT son independientes', () => {
+  const api = create('sin-sesion');
+  assert.equal(register(api, 'QZDEMA2345', 'micropython', 'logica').status, 400);
+  assert.equal(register(api, 'QZDEMA2345', 'iot', 'logica').status, 400);
+  assert.equal(register(api, 'QZDEMA2345', 'logica', 'logica').status, 200);
+  for (const [code, course, username] of [['QZDEMB2345', 'micropython', 'primero'], ['QZDEMC2345', 'iot', 'segundo']]) {
+    assert.equal(register(api, code, 'logica', username).status, 400);
+    assert.equal(register(api, code, course, username).status, 200);
+    assert.equal(register(api, code, course, username + '-otro').status, 400);
+  }
+  assert.equal(login(api, 'primero').status, 200);
+  const firstId = session(api).data.user.id;
+  assert.equal(call(api, '/api/progreso?action=guardar', 'POST', { course_id: 'iot', user_id: firstId,
+    leccion_id: 'inicio', modo: 'estado', completado: true, ultima_visita: '2026-01-01T12:00:00Z', tiempo_lectura_seg: 1 }).status, 200);
+  logout(api);
+  assert.equal(login(api, 'segundo').status, 200);
+  const secondId = session(api).data.user.id;
+  assert.notEqual(secondId, firstId);
+  assert.deepEqual(session(api).data.courseIds, ['micropython', 'iot']);
+  assert.deepEqual(progress(api, 'iot', secondId).data.registros, []);
+  assert.equal(progress(api, 'iot', firstId).status, 403);
+  logout(api);
+  assert.equal(login(api, 'primero').status, 200);
+  assert.equal(progress(api, 'iot', firstId).data.completadas.length, 1);
 });
 
 test('errores no consumen códigos y las contraseñas se miden en bytes UTF-8', () => {

@@ -1,4 +1,4 @@
-const { user, credentials, activationCodes } = require('./mock-scenarios.cjs');
+const { user, credentials, products, activationCodes } = require('./mock-scenarios.cjs');
 const { TextEncoder } = require('node:util');
 
 const encoder = new TextEncoder();
@@ -18,12 +18,13 @@ function createMockSession(scenario) {
     session: () => ({ role: 'student', user: current.user, courseIds: [...current.courseIds], expiresAt }),
     register(body) {
       const { code, username, password, course_id: courseId } = body || {};
+      const productCourses = products[codes.get(code)];
       if (!validText(code, 1, 256) || !validText(username, 1, 128) || !validText(password, 8, 72) ||
-          !['logica', 'micropython', 'iot'].includes(courseId) || codes.get(code) !== courseId)
+          !productCourses || !productCourses.includes(courseId))
         return { status: 400, data: { error: 'Datos inválidos' } };
       if (accounts.has(username)) return { status: 409, data: { error: 'Usuario ya existe' } };
       const account = { user: { id: `preview-student-${String(nextId++).padStart(3, '0')}-new`, username },
-        password, courseIds: [courseId] };
+        password, courseIds: [...productCourses] };
       accounts.set(username, account);
       codes.delete(code);
       return { status: 200, data: { message: 'Usuario registrado con éxito' } };

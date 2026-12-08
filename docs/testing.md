@@ -1,5 +1,13 @@
 # Pruebas y validaciones
 
+## GEN-03.C: cabecera y navegación académica
+
+`tests/gen-03c-academic-navigation.cjs` prepara comprobaciones de la estructura de los tres cursos, destinos, controles, scripts y contratos de seguridad frente a `e7b478e`, además de transiciones del portal con sesión simulada, expiración, cambio de pestaña, pérdida de derechos y cierre confirmado o incierto. GEN-03.A amplía su DOM simulado. FE-ROB-01.A conserva las comparaciones históricas de los cursos usando `e7b478e` y comprueba la ausencia actual de los cuatro contenedores comerciales; FE-ROB-05.C conserva su comparación histórica completa y compara los scripts actuales con la versión histórica. Estas referencias requieren los commits correspondientes.
+
+No se ejecutaron suites ni navegadores en GEN-03.C. Quedan pendientes `node tests/gen-03c-academic-navigation.cjs`, GEN-03.A/B, FE-ROB-01.A/B, FE-ROB-02, FE-ROB-04.C, FE-ROB-05.C, INT-03.4, INT-03.5B.1/B.2, INT-06C, INT-08C.2 e INT-09, además de las regresiones de progreso y currículo aplicables. Con `scripts/run_local.sh` y datos simulados, verificar los tres cursos y el portal, retorno sin nuevo login, derechos, progreso, anterior/siguiente, expiración, revalidación y ambos resultados del cierre; comprobar que el indicador simulado continúa visible.
+
+Revisar en navegadores reales a 320, 390, 768, 1024, 1366 y 1920 px y anchos intermedios: altura, franjas, contraste, desbordamientos, foco, teclado, lector de pantalla y tacto, también con zoom y durante las transiciones de sesión. Las comprobaciones estáticas no acreditan presentación ni interacción reales.
+
 ## GEN-03.B.R3: refinamiento del dashboard
 
 Se revisaron la sintaxis de JavaScript, Bash y los archivos JSON, y el diff sin ejecutar suites. El lanzador del escenario simulado inició, pero su ventana no estuvo disponible en el inventario y el host de acceso al navegador no respondió; queda pendiente comprobar que el indicador permanezca visible al navegar. También están pendientes la revisión visual de la alineación, estados incompletos, botones, accesibilidad y diseño adaptable, y las regresiones indicadas para GEN-03.B y GEN-03.A.

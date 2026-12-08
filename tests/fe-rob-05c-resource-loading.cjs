@@ -26,7 +26,8 @@ test('solo se agrega defer a las tres bibliotecas, con URL, SRI, crossorigin, co
     assert.match(tags[0], / integrity="sha384-[A-Za-z0-9+/]{64}" crossorigin="anonymous"><\/script>$/);
     expected = expected.replace(tags[0], tags[0].replace('></script>', ' defer></script>'));
   }
-  assert.equal(read(page), expected);
+  assert.equal(finalVersion(page), expected);
+  assert.deepEqual(scriptTags(read(page)), scriptTags(finalVersion(page)));
 });
 
 test('dependencias diferidas en orden y sin async, antes de DOMContentLoaded', () => {

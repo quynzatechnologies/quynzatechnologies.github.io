@@ -39,6 +39,8 @@
     <link rel="stylesheet" href="/css/style.default.clean.css" id="theme-stylesheet-default">
     <link rel="stylesheet" href="/css/style.sections.css" id="theme-stylesheet-sections">
     <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
+    <link rel="stylesheet" href="/css/core/tokens.css">
+    <link rel="stylesheet" href="/css/components/academic-header.css">
 
     <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
@@ -76,8 +78,16 @@
         <a href="/products/curso_micropython/login.html">Cambiar de cuenta</a>
     </section>
     <div id="all" hidden>
-        <header id="header-comm-container"></header>
-        <header id="header-nav-main-container"></header>
+        <header class="academic-header">
+          <div class="academic-header__inner">
+            <a class="academic-header__brand" href="/portal-academico/">Quynza <span>Academia</span></a>
+            <nav class="academic-header__nav" aria-label="Navegación académica">
+              <a class="academic-header__link academic-header__courses" href="/portal-academico/">Mis cursos</a>
+              <a class="academic-header__link" href="/">Sitio web</a>
+              <button class="academic-header__logout" id="cerrar-sesion" type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+            </nav>
+          </div>
+        </header>
 
         <main>
             <div class="main">
@@ -89,7 +99,6 @@
                         <div id="heading-breadcrumbs">
                             <div class="row">
                                 <h1>Curso de Programación en MicroPython</h1>
-                                <button id="cerrar-sesion" class="btn btn-neutral float-right" onclick="cerrarSesion()">Cerrar sesión</button>
                             </div>
                         </div>
 
@@ -116,8 +125,6 @@
             </div>
         </main>
 
-        <footer class="footer" id="footer-main-container"></footer>
-        <div class="copyright" id="footer-copyright-container"></div>
     </div>
 </body>
 </html>

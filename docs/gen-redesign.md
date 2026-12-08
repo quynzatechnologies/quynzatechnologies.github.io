@@ -1,5 +1,11 @@
 # Fundamentos del rediseño Quynza
 
+## Navegación académica GEN-03.C
+
+El portal verificado y las tres páginas protegidas comparten la identidad y los estilos de `components/academic-header.css`: una cabecera compacta con enlaces directos a Mis cursos y al sitio público. En los cursos está dentro de `#all` y conserva el botón `cerrar-sesion` conectado a `cerrarSesion()`; el pie comercial se retira, pero permanecen los controles de lecciones. El cargador compartido y los scripts de currículo, progreso y protección siguen presentes.
+
+En el portal, `portal.js` muestra la cabecera académica solo después de verificar la sesión y restaura la cabecera y el pie públicos al limpiar la vista, también durante la revalidación y el cierre. `portal-logout` mantiene su controlador y distingue el cierre confirmado del incierto. Los enlaces a Mis cursos no ejecutan cierre de sesión; el portal vuelve a comprobar la sesión existente. Las rutas anteriores, el entorno local simulado y su indicador permanecen sin cambios.
+
 ## Dashboard académico GEN-03.B
 
 El portal presenta las tarjetas de Lógica Digital, MicroPython e IoT autorizadas por `courseIds`, con nombres e imágenes del catálogo, indicadores y progreso individual. Los identificadores sin ficha conocida se indican como no disponibles; no se inventan rutas. Las acciones mantienen las rutas de contenido, cuyos loaders recuperan la última lección. La composición de ingreso, los accesos anteriores y los fragmentos públicos se conservan.

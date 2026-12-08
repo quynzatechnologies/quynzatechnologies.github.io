@@ -1,0 +1,66 @@
+.academic-header[hidden] { display: none !important; }
+
+.academic-header {
+  box-sizing: border-box;
+  background: var(--petrol, #142f36);
+  color: var(--white, #fff);
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(to right, var(--green, #bfd730) 0 33.33%, var(--cyan, #5dc8da) 33.33% 66.66%, var(--red, #ef3f45) 66.66%) 1;
+  font-family: var(--font-body, sans-serif);
+}
+.academic-header *, .academic-header *::before, .academic-header *::after { box-sizing: border-box; }
+.academic-header .academic-header__inner {
+  min-height: 53px;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.academic-header .academic-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  color: var(--white, #fff);
+  font-family: var(--font-heading, sans-serif);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.academic-header .academic-header__brand span { color: var(--cyan, #5dc8da); }
+.academic-header .academic-header__nav { display: flex; align-items: center; gap: 4px; }
+.academic-header .academic-header__link,
+.academic-header .academic-header__logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--white, #fff);
+  font: 700 14px/1.2 var(--font-body, sans-serif);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.academic-header .academic-header__courses { color: var(--cyan, #5dc8da); }
+.academic-header .academic-header__link:hover,
+.academic-header .academic-header__logout:hover,
+.academic-header .academic-header__brand:hover { color: var(--cyan, #5dc8da); text-decoration: underline; }
+.academic-header :is(a, button):focus-visible { outline: 3px solid var(--cyan, #5dc8da); outline-offset: -3px; }
+.academic-header .academic-header__logout:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 480px) {
+  .academic-header .academic-header__inner { padding: 0 4px; gap: 2px; flex-wrap: wrap; }
+  .academic-header .academic-header__brand { font-size: 12px; }
+  .academic-header .academic-header__nav { gap: 0; }
+  .academic-header .academic-header__link,
+  .academic-header .academic-header__logout { padding: 0 5px; font-size: 12px; }
+}

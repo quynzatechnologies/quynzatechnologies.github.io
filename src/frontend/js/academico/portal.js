@@ -13,6 +13,9 @@
     const retry = document.getElementById("portal-retry");
     const logout = document.getElementById("portal-logout");
     const layout = document.getElementById("portal-login-layout");
+    const academicHeader = document.getElementById("academic-header");
+    const publicHeader = document.getElementById("portal-public-header");
+    const publicFooter = document.getElementById("portal-public-footer");
     let pending = false, revision = 0, identity = null, expiryTimer = null, dashboard = null;
 
     function clearView() {
@@ -21,6 +24,10 @@
         dashboard = null;
         window.clearTimeout(expiryTimer);
         courses.hidden = true;
+        academicHeader.hidden = true;
+        publicHeader.hidden = false;
+        publicFooter.hidden = false;
+        layout.hidden = false;
         cards.forEach(card => { card.hidden = true; });
     }
     function message(text, canRetry) {
@@ -78,6 +85,9 @@
         form.hidden = true;
         layout.hidden = true;
         courses.hidden = false;
+        publicHeader.hidden = true;
+        publicFooter.hidden = true;
+        academicHeader.hidden = false;
         message("Sesión académica verificada.", false);
         dashboard = window.QuynzaAcademicDashboard.create(result, cards, reason => {
             ++revision;

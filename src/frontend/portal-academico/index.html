@@ -25,6 +25,7 @@
   <link rel="stylesheet" href="/css/components/footer.css">
   <link rel="stylesheet" href="/css/pages/academic-portal.css">
   <link rel="stylesheet" href="/css/pages/academic-dashboard.css">
+  <link rel="stylesheet" href="/css/components/academic-header.css">
   <script src="/js/load_html_created.js" defer></script>
   <script src="/js/api_client.js" defer></script>
   <script src="/js/auth_session.js" defer></script>
@@ -34,7 +35,17 @@
 </head>
 <body>
   <a class="academic-skip" href="#contenido">Saltar al contenido</a>
-  <header><div id="header-comm-container"></div><div id="header-nav-main-container"></div></header>
+  <header id="portal-public-header"><div id="header-comm-container"></div><div id="header-nav-main-container"></div></header>
+  <header class="academic-header" id="academic-header" hidden>
+    <div class="academic-header__inner">
+      <a class="academic-header__brand" href="/portal-academico/">Quynza <span>Academia</span></a>
+      <nav class="academic-header__nav" aria-label="Navegación académica">
+        <a class="academic-header__link academic-header__courses" href="/portal-academico/" aria-current="page">Mis cursos</a>
+        <a class="academic-header__link" href="/">Sitio web</a>
+        <button class="academic-header__logout" id="portal-logout" type="button">Cerrar sesión</button>
+      </nav>
+    </div>
+  </header>
   <main id="contenido" class="academic container">
     <div id="portal-login-layout" class="academic__layout">
       <section class="academic__welcome" aria-labelledby="portal-title">
@@ -63,7 +74,6 @@
     <section id="portal-courses" hidden aria-labelledby="dashboard-title">
       <div class="dashboard__hero">
         <div><p class="dashboard__eyebrow">Tu espacio de aprendizaje · Quynza</p><h1 id="dashboard-title" tabindex="-1">Mi aprendizaje</h1><p id="dashboard-greeting"></p></div>
-        <button id="portal-logout" class="button button--secondary" type="button">Cerrar sesión académica</button>
       </div>
       <div class="dashboard__stats" aria-label="Resumen académico">
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v2m4-2v2m4-2v2M8 20v2m4-2v2m4-2v2M2 8h2m-2 4h2m-2 4h2m16-8h2m-2 4h2m-2 4h2M8 8h8v8H8z"/></svg><strong id="dashboard-enabled">0</strong><span>Cursos habilitados</span></div>
@@ -89,6 +99,6 @@
       </ul>
     </details>
   </main>
-  <footer><div id="footer-main-container"></div><div id="footer-copyright-container"></div></footer>
+  <footer id="portal-public-footer"><div id="footer-main-container"></div><div id="footer-copyright-container"></div></footer>
 </body>
 </html>

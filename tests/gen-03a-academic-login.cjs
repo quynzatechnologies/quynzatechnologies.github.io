@@ -18,7 +18,7 @@ function environment(options = {}) {
     return { id, hidden: false, disabled: false, value: '', textContent: '', dataset: {}, handlers: {},
       addEventListener(type, fn) { this.handlers[type] = fn; }, setAttribute(name, value) { this[name] = value; }, focus() { this.focused = true; } };
   }
-  const ids = ['portal-login', 'portal-username', 'portal-password', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout', 'portal-login-layout', 'dashboard-title'];
+  const ids = ['portal-login', 'portal-username', 'portal-password', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout', 'portal-login-layout', 'dashboard-title', 'academic-header', 'portal-public-header', 'portal-public-footer'];
   const nodes = Object.fromEntries(ids.map(id => [id, node(id)]));
   const submit = node('submit');
   const cards = ['logica', 'micropython', 'iot'].map(id => Object.assign(node(id), { dataset: { course: id }, hidden: true }));

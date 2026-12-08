@@ -27,7 +27,17 @@ test('solo se agrega defer a las tres bibliotecas, con URL, SRI, crossorigin, co
     expected = expected.replace(tags[0], tags[0].replace('></script>', ' defer></script>'));
   }
   assert.equal(finalVersion(page), expected);
-  assert.deepEqual(scriptTags(read(page)), scriptTags(finalVersion(page)));
+  const currentTags = scriptTags(read(page));
+  const expectedTags = scriptTags(finalVersion(page));
+  const stateTag = '<script src="/js/progreso_state.js"></script>';
+  const progressTag = '<script src="/js/academico/progress-view.js"></script>';
+  const loaderTag = '<script src="/js/loader_micropython.js" defer></script>';
+  assert.equal(expectedTags.filter(tag => tag === stateTag).length, 1);
+  assert.equal(currentTags.filter(tag => tag === progressTag).length, 1);
+  expectedTags.splice(expectedTags.indexOf(stateTag) + 1, 0, progressTag);
+  assert.deepEqual(currentTags, expectedTags);
+  assert.ok(currentTags.indexOf(stateTag) < currentTags.indexOf(progressTag));
+  assert.ok(currentTags.indexOf(progressTag) < currentTags.indexOf(loaderTag));
 });
 
 test('dependencias diferidas en orden y sin async, antes de DOMContentLoaded', () => {

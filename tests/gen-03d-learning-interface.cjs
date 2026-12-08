@@ -1,4 +1,4 @@
-// Contratos estáticos de GEN-03.D; requiere el commit 41e1c00 y Git.
+// Contratos estáticos de GEN-03.D; requiere los commits 41e1c00 y d3f697c y Git.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,7 +12,7 @@ const read = p => fs.readFileSync(path.join(root, frontend, p), 'utf8').replace(
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
 const before = p => git('show', `${base}:${frontend}${p}`).replace(/\r\n/g, '\n');
 const scripts = s => [...s.matchAll(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi)].map(m => m[0]);
-const sheets = ['css/components/academic-sidebar.css', 'css/components/academic-lesson.css', 'css/components/academic-editor.css', 'css/pages/course-micropython.css'];
+const sheets = ['css/components/academic-sidebar.css', 'css/components/academic-lesson.css', 'css/components/academic-editor.css', 'css/components/academic-classroom.css'];
 
 test('estructura, alcance y scripts del aula', () => {
   const html = read(page);
@@ -35,7 +35,11 @@ test('estructura, alcance y scripts del aula', () => {
       for (const part of selector.split(/,\s*\n/)) assert.match(part.trim(), /^\.academic-learning\b/, `${sheet}: ${part}`);
     }
   }
-  for (const course of ['iot', 'logica']) for (const sheet of sheets) assert.ok(!read(`products/curso_${course}/contenido/index.html`).includes(sheet));
+  for (const course of ['iot', 'logica']) {
+    const other = read(`products/curso_${course}/contenido/index.html`);
+    for (const sheet of [sheets[0], sheets[1], sheets[3]]) assert.ok(other.includes(sheet), sheet);
+    assert.ok(!other.includes(sheets[2]));
+  }
 });
 
 test('menú, selección, expansión, foco y finalización conservan sus contratos', () => {
@@ -58,9 +62,9 @@ test('recursos, editor, navegación y seguridad son los de referencia', () => {
   for (const token of ['mini-ide-container', 'editor-python', 'mini-ide-buttons', 'ejecutar-btn', 'copiar-btn', 'copiar-feedback', 'output-python', 'ide-python-fallback']) assert.ok(css.includes(token), token);
 });
 
-test('currículo y los otros cursos no cambian respecto a la referencia', () => {
+test('alcance histórico de GEN-03.D entre sus referencias', () => {
   const dirs = ['src/frontend/products/curso_micropython/contenido', 'src/frontend/products/curso_iot', 'src/frontend/products/curso_logica'];
-  const changed = git('diff', '--name-only', base, '--', ...dirs).trim().split('\n').filter(Boolean);
+  const changed = git('diff', '--name-only', base, 'd3f697c', '--', ...dirs).trim().split('\n').filter(Boolean);
   assert.deepEqual(changed, [frontend + page]);
   assert.equal(git('ls-files', '--others', '--exclude-standard', '--', ...dirs).trim(), '');
 });

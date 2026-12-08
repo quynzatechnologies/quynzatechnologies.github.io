@@ -49,14 +49,14 @@ function academicView(e) {
   assert.equal(e.nodes['portal-public-footer'].hidden, true);
   assert.equal(e.nodes['portal-courses'].hidden, false);
 }
-function courseWithoutHeaderChanges(html) {
+function courseWithoutHeaderChanges(html, course) {
   return html
-    // GEN-03.D añade únicamente clases de presentación y hojas al aula de MicroPython.
-    .replace(/<link rel="stylesheet" href="\/css\/(?:components\/academic-(?:sidebar|lesson|editor)|pages\/course-micropython)\.css">/g, '')
+    // GEN-03.D/E añaden únicamente clases de presentación y hojas a las aulas.
+    .replace(/<link rel="stylesheet" href="\/css\/(?:components\/academic-(?:sidebar|lesson|editor|classroom)|pages\/course-micropython)\.css">/g, '')
     .replace('<body class="academic-learning">', '<body>')
     .replace('class="div-content academic-classroom"', 'class="div-content"')
-    .replace('type="button" class="academic-sidebar-toggle" id="toggle-sidebar-micropython"', 'type="button" id="toggle-sidebar-micropython"')
-    .replace('class="academic-sidebar" id="aside-nav-curso-micropython-container"', 'id="aside-nav-curso-micropython-container"')
+    .replace(`type="button" class="academic-sidebar-toggle" id="toggle-sidebar-${course}"`, `type="button" id="toggle-sidebar-${course}"`)
+    .replace(`class="academic-sidebar" id="aside-nav-curso-${course}-container"`, `id="aside-nav-curso-${course}-container"`)
     .replace('id="content-curso" class="academic-lesson"', 'id="content-curso"')
     .replace(/<link rel="stylesheet" href="\/css\/(?:core\/tokens|components\/academic-header)\.css">/g, '')
     .replace(/<header class="academic-header">[\s\S]*?<\/header>/, '')
@@ -81,7 +81,7 @@ test('cursos conservan guardas, controladores y navegación con un solo cierre',
     for (const id of ['header-comm-container', 'header-nav-main-container', 'footer-main-container', 'footer-copyright-container']) assert.ok(!html.includes(`id="${id}"`));
     assert.match(html, /<footer class="btn-course">/);
     assert.deepEqual(tags(html), tags(old));
-    assert.equal(courseWithoutHeaderChanges(html), courseWithoutHeaderChanges(old));
+    assert.equal(courseWithoutHeaderChanges(html, course), courseWithoutHeaderChanges(old, course));
     assert.ok(html.includes('/css/core/tokens.css') && html.includes('/css/components/academic-header.css'));
   }
 });

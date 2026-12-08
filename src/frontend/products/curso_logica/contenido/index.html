@@ -33,6 +33,9 @@
     <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
     <link rel="stylesheet" href="/css/core/tokens.css">
     <link rel="stylesheet" href="/css/components/academic-header.css">
+    <link rel="stylesheet" href="/css/components/academic-sidebar.css">
+    <link rel="stylesheet" href="/css/components/academic-lesson.css">
+    <link rel="stylesheet" href="/css/components/academic-classroom.css">
 
     <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
@@ -63,7 +66,7 @@
     <meta name="generator" content="Hugo 0.134.1">
 </head>
 
-<body>
+<body class="academic-learning">
     <section id="auth-guard-status" role="status">
         <p id="auth-guard-message">Comprobando la sesión…</p>
         <button id="auth-guard-retry" type="button" hidden>Reintentar</button>
@@ -83,11 +86,11 @@
 
 		<main>
 			<div class="main">
-                <div class="div-content">
-                    <button type="button" id="toggle-sidebar-logica" aria-label="Mostrar u ocultar menú académico" aria-controls="aside-nav-curso-logica-container" aria-expanded="true">☰ Menú</button>
-                    <div id="aside-nav-curso-logica-container"></div>
+                <div class="div-content academic-classroom">
+                    <button type="button" class="academic-sidebar-toggle" id="toggle-sidebar-logica" aria-label="Mostrar u ocultar menú académico" aria-controls="aside-nav-curso-logica-container" aria-expanded="true">☰ Menú</button>
+                    <div class="academic-sidebar" id="aside-nav-curso-logica-container"></div>
 
-                    <div id="content-curso">
+                    <div id="content-curso" class="academic-lesson">
                         <div id="heading-breadcrumbs">
                             <div id="usuario-curso" class="user-label"></div>
                             <div class="row">

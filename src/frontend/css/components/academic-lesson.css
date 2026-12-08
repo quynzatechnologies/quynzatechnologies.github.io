@@ -19,6 +19,17 @@
   font: 700 clamp(23px, 2.3vw, 32px)/1.25 var(--font-heading, sans-serif);
   overflow-wrap: anywhere;
 }
+.academic-learning #all .academic-lesson #usuario-curso {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0 12px;
+  padding: 0;
+  background: transparent;
+  color: #526a6e;
+  font: 400 14px/1.4 var(--font-body, sans-serif);
+  overflow-wrap: anywhere;
+}
+.academic-learning #all .academic-lesson #usuario-curso:empty { display: none; }
 .academic-learning #all .academic-lesson .wy-breadcrumbs {
   display: flex;
   flex-wrap: wrap;

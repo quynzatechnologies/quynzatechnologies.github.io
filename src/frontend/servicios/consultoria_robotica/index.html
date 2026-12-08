@@ -1,170 +1,85 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-	<script src="/js/load_html_created.js" defer></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
-
-	<title>Consultoría en Robótica</title>
-    <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-    <link href='https://fonts.googleapis.com/css?family=Montserrat:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.11.2/css/all.css" integrity="sha384-KA6wR/X5RY4zFAHpv/CnoG2UW1uogYfdnP67Uv7eULvTveboZJg0qUpmJZb5VqzN" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="/css/style.default.clean.css" id="theme-stylesheet-default">
-    <link rel="stylesheet" href="/css/style.sections.css" id="theme-stylesheet-sections">
-    <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
-
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-
-    <link rel="alternate" href="http://localhost:1313/index.xml" type="application/rss+xml" title="Quynza Technologies">
-
-    <meta property="og:locale" content="es">
-    <meta property="og:site_name" content="Quynza Technologies">
-    <meta property="og:title" content="Tags">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="http://localhost:1313/tags/" />
-    <meta property="og:description" content="Página web de Quynza Technologies">
-    <meta property="og:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="800">
-    <meta property="og:image:height" content="420">
-    <meta property="og:updated_time" content="2021-08-01T21:29:20&#43;0200">
-
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Tags">
-    <meta name="twitter:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta name="twitter:description" content="Página web de Quynza Technologies">
-    <meta name="robots" content="all,follow">
-    <meta name="googlebot" content="index,follow,snippet,archive">
-
-    <meta name="author" content="" />
-    <meta name="description" content="Página web de Quynza Technologies">
-    <meta name="generator" content="Hugo 0.134.1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Consultoría en Robótica | Quynza Technologies</title>
+  <meta name="description" content="Consultoría en robótica para evaluar necesidades, diseñar sistemas e integrar automatización en procesos existentes.">
+  <link rel="canonical" href="https://quynza.co/servicios/consultoria_robotica/">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Quynza Technologies">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Consultoría en Robótica | Quynza Technologies">
+  <meta property="og:description" content="Consultoría en robótica para evaluar necesidades, diseñar sistemas e integrar automatización en procesos existentes.">
+  <meta property="og:url" content="https://quynza.co/servicios/consultoria_robotica/">
+  <meta property="og:image" content="https://quynza.co/img/consultoria_robotica.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Consultoría en Robótica | Quynza Technologies">
+  <meta name="twitter:description" content="Consultoría en robótica para evaluar necesidades, diseñar sistemas e integrar automatización en procesos existentes.">
+  <meta name="twitter:image" content="https://quynza.co/img/consultoria_robotica.png">
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+  <link rel="alternate" href="/index.xml" type="application/rss+xml" title="Quynza Technologies">
+  <link rel="stylesheet" href="/css/core/tokens.css">
+  <link rel="stylesheet" href="/css/core/base.css">
+  <link rel="stylesheet" href="/css/components/buttons.css">
+  <link rel="stylesheet" href="/css/components/cards.css">
+  <link rel="stylesheet" href="/css/components/header.css">
+  <link rel="stylesheet" href="/css/components/navigation.css">
+  <link rel="stylesheet" href="/css/components/footer.css">
+  <link rel="stylesheet" href="/css/components/service-detail.css">
+  <script src="/js/load_html_created.js" defer></script>
 </head>
-
 <body>
-    <div id="all">
-        <!-- Header -->
-        <header id="header-comm-container"></header>
-        <header id="header-nav-main-container"></header>
-
-        <!-- Hero Section -->
-        <div id="hero-banner" class="hero-full-background" style="background: url('/img/banner_consultoria_robotica.png') no-repeat center center;">
-            <div class="row">
-                <div class="col-md-7">
-                    <h1>Consultoría en Robótica</h1>
-                    <p>Acompañamos a empresas y equipos técnicos en la evaluación, diseño e implementación de soluciones robóticas aplicadas a procesos reales.</p>
-                    <p>Nuestro enfoque se basa en análisis técnico, viabilidad operativa y correcta integración de sistemas robóticos dentro del entorno productivo existente.</p>
-                    <a href="/contact/" class="btn btn-neutral">Hablar con un consultor</a>
-                </div>
-            </div>
+  <a class="service-skip" href="#contenido">Saltar al contenido</a>
+  <header id="header-comm-container"></header>
+  <div id="header-nav-main-container"></div>
+  <main id="contenido" class="service-detail service-detail--consultoria_robotica">
+    <section id="hero-banner" class="service-hero" aria-labelledby="hero-title">
+      <div class="container">
+        <nav class="service-breadcrumb" aria-label="Ruta de navegación"><a href="/servicios/">← Servicios</a><span aria-hidden="true">/</span><span aria-current="page">Consultoría en Robótica</span></nav>
+        <div class="service-hero__layout">
+          <div class="service-hero__copy">
+            <p class="service-kicker">Evaluación · Automatización · Integración</p>
+            <h1 id="hero-title">Consultoría en Robótica</h1>
+            <p class="service-hero__lead">Robótica aplicada a procesos reales</p>
+            <p>Acompañamos a empresas y equipos técnicos en la evaluación, diseño e implementación de soluciones robóticas aplicadas a procesos reales.</p>
+            <p>Nuestro enfoque se basa en análisis técnico, viabilidad operativa y correcta integración de sistemas robóticos dentro del entorno productivo existente.</p>
+            <a class="button button--primary" href="/contact/">Hablar con un consultor →</a>
+          </div>
+          <div class="service-visual" aria-hidden="true"><div class="service-visual__frame"><span class="service-visual__number">02 / 05</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 20v-3l4-4-2-3 3-3 4 3-3 3 2 4v3M9 10 6 7l2-2 4 2M16 10l2-2 2 2-2 2"/><circle cx="12" cy="13" r="1"/></svg><span class="service-visual__caption">QUYNZA / SERVICIOS</span></div></div>
         </div>
-
-        <!-- Servicios Destacados -->
-        <section id="detalle-servicio">
-            <div class="container bg-light">
-                <div class="row">
-                    <div class="col-md-12 text-center">
-                        <h2>Nuestros Servicios</h2>
-                        <p>Nuestros servicios de consultoría en robótica están orientados a identificar oportunidades reales de automatización y definir soluciones técnicamente viables.</p>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6 image-container text-center">
-                        <!-- <img src="img/evaluacion.png" alt="Evaluación de Necesidades" class="img-fluid icon-hover"> -->
-                        <h4>Evaluación de Necesidades</h4>
-                        <p>Analizamos procesos, restricciones técnicas y objetivos operativos para determinar dónde la robótica aporta valor real y dónde no.</p>
-                    </div>
-                    <div class="col-md-6 image-container text-center">
-                        <!-- <img src="img/diseno.png" alt="Diseño e Implementación" class="img-fluid icon-hover"> -->
-                        <h4>Diseño e Implementación de Sistemas Robóticos</h4>
-                        <p>Definimos la arquitectura de sistemas robóticos y acompañamos su implementación, asegurando correcta selección de tecnologías e integración con los procesos existentes.</p>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6 image-container text-center">
-                        <!-- <img src="img/automatizacion.png" alt="Automatización de Procesos" class="img-fluid icon-hover"> -->
-                        <h4>Automatización de Procesos</h4>
-                        <p>Evaluamos y diseñamos estrategias de automatización robótica para mejorar eficiencia, repetibilidad y seguridad en procesos productivos.</p>
-                    </div>
-                    <div class="col-md-6 image-container text-center">
-                        <!-- <img src="img/integracion.png" alt="Integración de Tecnologías Emergentes" class="img-fluid icon-hover"> -->
-                        <h4>Integración de Tecnologías Emergentes</h4>
-                        <p>Integramos robótica con sistemas de control, visión artificial e inteligencia artificial, garantizando coherencia técnica y escalabilidad.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Beneficios para el Cliente -->
-        <section id="benefits" class="text-light">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-12 text-center">
-                        <h2>Beneficios para tu Empresa</h2>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4 image-container text-center">
-                        <!-- <img src="img/eficiencia.png" alt="Mejoras en la Eficiencia" class="img-fluid icon-hover"> -->
-                        <h4>Mejoras en la Eficiencia</h4>
-                        <p>La correcta aplicación de robótica permite reducir tiempos de operación, minimizar errores y aumentar la estabilidad de los procesos.</p>
-                    </div>
-                    <div class="col-md-4 image-container text-center">
-                        <!-- <img src="img/innovacion.png" alt="Innovación Sostenible" class="img-fluid icon-hover"> -->
-                        <h4>Innovación Sostenible</h4>
-                        <p>Implementamos soluciones robóticas pensadas para evolucionar con el negocio, evitando dependencias tecnológicas innecesarias.</p>
-                    </div>
-                    <div class="col-md-4 image-container text-center">
-                        <!-- <img src="img/calidad.png" alt="Reducción de Costos y Mejora de Calidad" class="img-fluid icon-hover"> -->
-                        <h4>Reducción de Costos y Mejora de Calidad</h4>
-                        <p>La automatización robótica bien diseñada contribuye a disminuir costos operativos y mejorar la calidad y consistencia del producto final.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Otros Productos -->
-        <div id="related-products" class="container bg-light">
-            <hr>
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <h2>Explora otros servicios de nuestra empresa</h2>
-                    <p>Complementa tus iniciativas de automatización con consultoría especializada en inteligencia artificial aplicada a sistemas industriales.</p>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/servicios/consultoria_ia/">
-                            <img src="/img/consultoria_ia.png" alt="Consultoría en IA" class="img-fluid icon-hover">
-                            <h4>Consultoría en IA</h4>
-                        </a>
-                        <p>Integra la IA para optimizar procesos y mejorar decisiones empresariales.</p>
-                        <a href="/servicios/consultoria_ia/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-            </div>
+      </div>
+    </section>
+    <section id="detalle-servicio" class="service-section" aria-labelledby="capabilities-title">
+      <div class="container">
+        <div class="service-heading"><p class="service-kicker">Capacidades</p><h2 id="capabilities-title">Conocimiento aplicado a tu proyecto</h2><p>Un enfoque técnico adaptado a las necesidades de cada aplicación.</p></div>
+        <div class="service-features">
+          <article class="service-feature"><span aria-hidden="true">01</span><h3>Evaluación de Necesidades</h3><p>Analizamos procesos, restricciones técnicas y objetivos operativos para determinar dónde la robótica aporta valor real y dónde no.</p></article>
+          <article class="service-feature"><span aria-hidden="true">02</span><h3>Diseño e Implementación de Sistemas Robóticos</h3><p>Definimos la arquitectura de sistemas robóticos y acompañamos su implementación, asegurando correcta selección de tecnologías e integración con los procesos existentes.</p></article>
+          <article class="service-feature"><span aria-hidden="true">03</span><h3>Automatización de Procesos</h3><p>Evaluamos y diseñamos estrategias de automatización robótica para mejorar eficiencia, repetibilidad y seguridad en procesos productivos.</p></article>
+          <article class="service-feature"><span aria-hidden="true">04</span><h3>Integración de Tecnologías Emergentes</h3><p>Integramos robótica con sistemas de control, visión artificial e inteligencia artificial, garantizando coherencia técnica y escalabilidad.</p></article>
         </div>
-
-        <!-- CTA -->
-        <div id="cta" class="text-center">
-            <div class="container bg-contact">
-                <h2>¿Evaluando implementar robótica en tus procesos?</h2>
-                <p>Conversemos sobre tu contexto operativo y definamos si la robótica es la solución adecuada desde un punto de vista técnico y estratégico.</p>
-                <a href="/contact/" class="btn btn-neutral">Hablar con un consultor</a>
-            </div>
+      </div>
+    </section>
+    <section id="benefits" class="service-benefits" aria-labelledby="benefits-title">
+      <div class="container"><div class="service-heading"><p class="service-kicker">Valor para tu proyecto</p><h2 id="benefits-title">Beneficios</h2></div>
+        <div class="service-benefits__grid">
+          <article><h3>Mejoras en la Eficiencia</h3><p>La correcta aplicación de robótica permite reducir tiempos de operación, minimizar errores y aumentar la estabilidad de los procesos.</p></article>
+          <article><h3>Innovación Sostenible</h3><p>Implementamos soluciones robóticas pensadas para evolucionar con el negocio, evitando dependencias tecnológicas innecesarias.</p></article>
+          <article><h3>Reducción de Costos y Mejora de Calidad</h3><p>La automatización robótica bien diseñada contribuye a disminuir costos operativos y mejorar la calidad y consistencia del producto final.</p></article>
         </div>
-
-        <!-- Footer -->
-        <footer class="footer" id="footer-main-container"></footer>
-        <div class="copyright" id="footer-copyright-container"></div>
-    </div>
+      </div>
+    </section>
+    <section id="related-products" class="service-section service-related" aria-labelledby="related-title">
+      <div class="container service-related__layout"><div><p class="service-kicker">Conecta capacidades</p><h2 id="related-title">Servicios complementarios</h2><p>Explora otras áreas de ingeniería y desarrollo de Quynza.</p></div>
+        <ul>
+          <li><a href="/servicios/consultoria_ia/">Consultoría en Inteligencia Artificial (IA) <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="cta" class="service-contact" aria-labelledby="cta-title"><div class="container service-contact__layout"><div><p class="service-kicker">Hablemos</p><h2 id="cta-title">Conversemos sobre tu proyecto</h2><p>Cuéntanos tu necesidad y exploremos cómo Quynza puede acompañarte.</p></div><a class="button button--primary" href="/contact/">Contactar a Quynza →</a></div></section>
+  </main>
+  <footer id="footer-main-container"></footer>
+  <div id="footer-copyright-container"></div>
 </body>
 </html>

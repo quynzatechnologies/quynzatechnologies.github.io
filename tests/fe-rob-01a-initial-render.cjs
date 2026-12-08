@@ -13,8 +13,9 @@ const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8'
 const read = p => fs.readFileSync(path.join(root, p.startsWith('tests/') ? p : path.join('src', 'frontend', p)), 'utf8').replace(/\r\n/g, '\n');
 // Conservar las comparaciones anteriores de las páginas reconstruidas en sus versiones previas.
 const productDetails = new Set(['products/entrenadoresp32/index.html', 'products/entrenadorlogica/index.html', 'products/tractomula/index.html']);
+const serviceDetails = new Set(['servicios/consultoria_ia/index.html', 'servicios/consultoria_robotica/index.html', 'servicios/sistemas_embebidos/index.html', 'servicios/impresion_3d/index.html', 'servicios/escaner_3d/index.html']);
 const comparison = p => {
-  const commit = p === 'index.html' ? '0531971' : productDetails.has(p) ? '7f114a04bbdbcdb1648c1991457eb63993f58c18' : null;
+  const commit = p === 'index.html' ? '0531971' : productDetails.has(p) ? '7f114a04bbdbcdb1648c1991457eb63993f58c18' : serviceDetails.has(p) ? '8777bfac492f8a69371292c459dd96cac149cdaf' : null;
   return commit ? git('show', `${commit}:src/frontend/${p}`).replace(/\r\n/g, '\n') : read(p);
 };
 const original = p => git('show', `${baseline}:${p}`).replace(/\r\n/g, '\n');

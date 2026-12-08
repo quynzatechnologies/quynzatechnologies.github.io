@@ -1,181 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-	<script src="/js/load_html_created.js" defer></script>
-	<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-	<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
-
-	<title>Escáner 3D</title>
-    <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-    <link href='https://fonts.googleapis.com/css?family=Montserrat:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.11.2/css/all.css" integrity="sha384-KA6wR/X5RY4zFAHpv/CnoG2UW1uogYfdnP67Uv7eULvTveboZJg0qUpmJZb5VqzN" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="/css/style.default.clean.css" id="theme-stylesheet-default">
-    <link rel="stylesheet" href="/css/style.sections.css" id="theme-stylesheet-sections">
-    <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
-
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-
-    <link rel="alternate" href="http://localhost:1313/index.xml" type="application/rss+xml" title="Quynza Technologies">
-
-    <meta property="og:locale" content="es">
-    <meta property="og:site_name" content="Quynza Technologies">
-    <meta property="og:title" content="Tags">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="http://localhost:1313/tags/" />
-    <meta property="og:description" content="Página web de Quynza Technologies">
-    <meta property="og:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="800">
-    <meta property="og:image:height" content="420">
-    <meta property="og:updated_time" content="2021-08-01T21:29:20&#43;0200">
-
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Tags">
-    <meta name="twitter:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta name="twitter:description" content="Página web de Quynza Technologies">
-    <meta name="robots" content="all,follow">
-    <meta name="googlebot" content="index,follow,snippet,archive">
-
-    <meta name="author" content="" />
-    <meta name="description" content="Página web de Quynza Technologies">
-    <meta name="generator" content="Hugo 0.134.1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Escaneo 3D | Quynza Technologies</title>
+  <meta name="description" content="Escaneo 3D para digitalización de piezas, ingeniería inversa y preparación de modelos para desarrollo.">
+  <link rel="canonical" href="https://quynza.co/servicios/escaner_3d/">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Quynza Technologies">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Escaneo 3D | Quynza Technologies">
+  <meta property="og:description" content="Escaneo 3D para digitalización de piezas, ingeniería inversa y preparación de modelos para desarrollo.">
+  <meta property="og:url" content="https://quynza.co/servicios/escaner_3d/">
+  <meta property="og:image" content="https://quynza.co/img/escaner_3d.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Escaneo 3D | Quynza Technologies">
+  <meta name="twitter:description" content="Escaneo 3D para digitalización de piezas, ingeniería inversa y preparación de modelos para desarrollo.">
+  <meta name="twitter:image" content="https://quynza.co/img/escaner_3d.png">
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+  <link rel="alternate" href="/index.xml" type="application/rss+xml" title="Quynza Technologies">
+  <link rel="stylesheet" href="/css/core/tokens.css">
+  <link rel="stylesheet" href="/css/core/base.css">
+  <link rel="stylesheet" href="/css/components/buttons.css">
+  <link rel="stylesheet" href="/css/components/cards.css">
+  <link rel="stylesheet" href="/css/components/header.css">
+  <link rel="stylesheet" href="/css/components/navigation.css">
+  <link rel="stylesheet" href="/css/components/footer.css">
+  <link rel="stylesheet" href="/css/components/service-detail.css">
+  <script src="/js/load_html_created.js" defer></script>
 </head>
-
 <body>
-	<div id="all">
-		<!-- Header -->
-		<header id="header-comm-container"></header>
-		<header id="header-nav-main-container"></header>
-
-		<!-- Hero Section -->
-		<div id="hero-banner" class="hero-full-background"
-			style="background: url('/img/banner_escaner_3d.png') no-repeat center center;">
-			<div class="row">
-				<div class="col-md-7">
-					<h1>Escáner 3D</h1>
-					<p>Ofrecemos servicios de escaneo 3D para la digitalización precisa de objetos físicos y su conversión en modelos digitales utilizables en procesos de ingeniería.</p>
-					<p>El escaneo 3D permite capturar geometrías reales para análisis, rediseño, documentación técnica y desarrollo de soluciones personalizadas.</p>
-					<a href="/contact/" class="btn btn-neutral">Hablar con un especialista</a>
-				</div>
-			</div>
-		</div>
-
-		<!-- Servicios Destacados -->
-		<section id="detalle-servicio">
-			<div class="container bg-light">
-				<div class="row">
-					<div class="col-md-12 text-center">
-						<h2>Nuestros Servicios</h2>
-						<p>El servicio de escáner 3D está orientado a capturar información geométrica real y transformarla en modelos digitales útiles para distintas aplicaciones técnicas.</p>
-					</div>
-				</div>
-				<div class="row">
-					<div class="col-md-6 image-container text-center">
-						<h4>Digitalización de Piezas</h4>
-						<p>Captura precisa de piezas físicas para obtener modelos digitales que representen fielmente su geometría y dimensiones.</p>
-					</div>
-					<div class="col-md-6 image-container text-center">
-						<h4>Ingeniería Inversa</h4>
-						<p>Obtención de modelos base a partir de piezas existentes para análisis, rediseño o adaptación a nuevos requerimientos.</p>
-					</div>
-				</div>
-				<div class="row">
-					<div class="col-md-6 image-container text-center">
-						<h4>Preparación de Modelos 3D</h4>
-						<p>Procesamiento de nubes de puntos y mallas para generar modelos listos para análisis, modificación o fabricación.</p>
-					</div>
-					<div class="col-md-6 image-container text-center">
-						<h4>Soporte al Desarrollo</h4>
-						<p>Integración del escaneo 3D como parte del flujo de desarrollo de productos, sistemas mecánicos y soluciones técnicas.</p>
-					</div>
-				</div>
-
-			</div>
-		</section>
-
-		<!-- Beneficios para el Cliente -->
-		<section id="benefits" class="text-light">
-			<div class="container">
-				<div class="row">
-					<div class="col-md-12 text-center">
-						<h2>Beneficios para tu Proyecto</h2>
-					</div>
-				</div>
-				<div class="row">
-					<div class="col-md-4 image-container text-center">
-						<h4>Precisión Geométrica</h4>
-						<p>Obtén representaciones digitales precisas de piezas reales para análisis y validación.</p>
-					</div>
-					<div class="col-md-4 image-container text-center">
-						<h4>Ahorro de Tiempo</h4>
-						<p>Reduce tiempos de medición y modelado manual mediante digitalización directa.</p>
-					</div>
-					<div class="col-md-4 image-container text-center">
-						<h4>Integración con Ingeniería</h4>
-						<p>Los modelos obtenidos se integran fácilmente en procesos de diseño, simulación y fabricación.</p>
-					</div>
-				</div>
-			</div>
-		</section>
-
-		<!-- Otros Servicios -->
-		<div id="related-products" class="container bg-light">
-			<hr>
-			<div class="row">
-				<div class="col-md-12 text-center">
-					<h2>Explora otros servicios de nuestra empresa</h2>
-					<p>Complementa el escaneo 3D con servicios de desarrollo y consultoría tecnológica.</p>
-				</div>
-			</div>
-
-			<div class="row">
-
-				<div class="col-md-6">
-					<div class="image-container text-center" style="padding: 20px">
-						<a href="/servicios/impresion_3d/">
-							<img src="/img/impresion_3d.png" alt="Impresión 3D"
-								class="img-fluid icon-hover">
-							<h4>Impresión 3D</h4>
-						</a>
-						<p>Prototipado y fabricación de piezas funcionales.</p>
-						<a href="/servicios/impresion_3d/" class="btn btn-neutral">Ver más</a>
-					</div>
-				</div>
-
-				<div class="col-md-6">
-					<div class="image-container text-center" style="padding: 20px">
-						<a href="/servicios/sistemas_embebidos/">
-							<img src="/img/sistemas_embebidos.png" alt="Sistemas Embebidos"
-								class="img-fluid icon-hover">
-							<h4>Sistemas Embebidos</h4>
-						</a>
-						<p>Desarrollo de soluciones electrónicas a medida.</p>
-						<a href="/servicios/sistemas_embebidos/" class="btn btn-neutral">Ver más</a>
-					</div>
-				</div>
-
-			</div>
-		</div>
-
-		<!-- CTA -->
-		<div id="cta" class="text-center">
-			<div class="container bg-contact">
-				<h2>¿Necesitas digitalizar una pieza o sistema?</h2>
-				<p>Utiliza el escaneo 3D para obtener modelos precisos y acelerar el desarrollo de tu proyecto.</p>
-				<a href="/contact/" class="btn btn-neutral">Hablar con un especialista</a>
-			</div>
-		</div>
-
-		<!-- Footer -->
-		<footer class="footer" id="footer-main-container"></footer>
-		<div class="copyright" id="footer-copyright-container"></div>
-	</div>
+  <a class="service-skip" href="#contenido">Saltar al contenido</a>
+  <header id="header-comm-container"></header>
+  <div id="header-nav-main-container"></div>
+  <main id="contenido" class="service-detail service-detail--escaner_3d">
+    <section id="hero-banner" class="service-hero" aria-labelledby="hero-title">
+      <div class="container">
+        <nav class="service-breadcrumb" aria-label="Ruta de navegación"><a href="/servicios/">← Servicios</a><span aria-hidden="true">/</span><span aria-current="page">Escaneo 3D</span></nav>
+        <div class="service-hero__layout">
+          <div class="service-hero__copy">
+            <p class="service-kicker">Digitalización · Geometría · Modelos</p>
+            <h1 id="hero-title">Escaneo 3D</h1>
+            <p class="service-hero__lead">De la pieza física al modelo digital</p>
+            <p>Ofrecemos servicios de escaneo 3D para la digitalización precisa de objetos físicos y su conversión en modelos digitales utilizables en procesos de ingeniería.</p>
+            <p>El escaneo 3D permite capturar geometrías reales para análisis, rediseño, documentación técnica y desarrollo de soluciones personalizadas.</p>
+            <a class="button button--primary" href="/contact/">Hablar con un especialista →</a>
+          </div>
+          <div class="service-visual" aria-hidden="true"><div class="service-visual__frame"><span class="service-visual__number">05 / 05</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V4h4M16 4h4v4M4 16v4h4m8 0h4v-4M8 9l4-2 4 2v6l-4 2-4-2zM8 9l4 2 4-2m-4 2v6"/></svg><span class="service-visual__caption">QUYNZA / SERVICIOS</span></div></div>
+        </div>
+      </div>
+    </section>
+    <section id="detalle-servicio" class="service-section" aria-labelledby="capabilities-title">
+      <div class="container">
+        <div class="service-heading"><p class="service-kicker">Capacidades</p><h2 id="capabilities-title">Conocimiento aplicado a tu proyecto</h2><p>Un enfoque técnico adaptado a las necesidades de cada aplicación.</p></div>
+        <div class="service-features">
+          <article class="service-feature"><span aria-hidden="true">01</span><h3>Digitalización de Piezas</h3><p>Captura precisa de piezas físicas para obtener modelos digitales que representen fielmente su geometría y dimensiones.</p></article>
+          <article class="service-feature"><span aria-hidden="true">02</span><h3>Ingeniería Inversa</h3><p>Obtención de modelos base a partir de piezas existentes para análisis, rediseño o adaptación a nuevos requerimientos.</p></article>
+          <article class="service-feature"><span aria-hidden="true">03</span><h3>Preparación de Modelos 3D</h3><p>Procesamiento de nubes de puntos y mallas para generar modelos listos para análisis, modificación o fabricación.</p></article>
+          <article class="service-feature"><span aria-hidden="true">04</span><h3>Soporte al Desarrollo</h3><p>Integración del escaneo 3D como parte del flujo de desarrollo de productos, sistemas mecánicos y soluciones técnicas.</p></article>
+        </div>
+      </div>
+    </section>
+    <section id="benefits" class="service-benefits" aria-labelledby="benefits-title">
+      <div class="container"><div class="service-heading"><p class="service-kicker">Valor para tu proyecto</p><h2 id="benefits-title">Beneficios</h2></div>
+        <div class="service-benefits__grid">
+          <article><h3>Precisión Geométrica</h3><p>Obtén representaciones digitales precisas de piezas reales para análisis y validación.</p></article>
+          <article><h3>Ahorro de Tiempo</h3><p>Reduce tiempos de medición y modelado manual mediante digitalización directa.</p></article>
+          <article><h3>Integración con Ingeniería</h3><p>Los modelos obtenidos se integran fácilmente en procesos de diseño, simulación y fabricación.</p></article>
+        </div>
+      </div>
+    </section>
+    <section id="related-products" class="service-section service-related" aria-labelledby="related-title">
+      <div class="container service-related__layout"><div><p class="service-kicker">Conecta capacidades</p><h2 id="related-title">Servicios complementarios</h2><p>Explora otras áreas de ingeniería y desarrollo de Quynza.</p></div>
+        <ul>
+          <li><a href="/servicios/impresion_3d/">Impresión 3D <span aria-hidden="true">↗</span></a></li>
+          <li><a href="/servicios/sistemas_embebidos/">Sistemas Embebidos <span aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </section>
+    <section id="cta" class="service-contact" aria-labelledby="cta-title"><div class="container service-contact__layout"><div><p class="service-kicker">Hablemos</p><h2 id="cta-title">Conversemos sobre tu proyecto</h2><p>Cuéntanos tu necesidad y exploremos cómo Quynza puede acompañarte.</p></div><a class="button button--primary" href="/contact/">Contactar a Quynza →</a></div></section>
+  </main>
+  <footer id="footer-main-container"></footer>
+  <div id="footer-copyright-container"></div>
 </body>
 </html>

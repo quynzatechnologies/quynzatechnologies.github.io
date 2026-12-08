@@ -168,3 +168,13 @@ Los controles existentes esperan ahora la hoja específica `academic-portal.css`
 `node tests/gen-02e-product-details.cjs` comprueba estáticamente rutas, recursos, anclas, contenido, componentes, metadatos, cargador, hojas CSS, ausencia de dependencias heredadas, dimensiones de imágenes y video. FE-ROB-01.A T04–T06 y T12 conservan sus comparaciones históricas de las tres fichas mediante `7f114a04bbdbcdb1648c1991457eb63993f58c18:src/frontend/products/`; la referencia de inicio permanece en `0531971` y las demás páginas mantienen sus comparaciones previas. Inventario, UTF-8, viewport y componentes compartidos siguen verificando los archivos actuales. Estas referencias requieren los commits disponibles en Git. FE-ROB-04.B conserva su comprobación del video y sus referencias originales, e INT-09 T10 compara commits históricos, no el árbol actual. No se ejecutaron suites durante GEN-02.E.R1.
 
 Pendiente: ejecutar las suites modificadas y las regresiones pertinentes; servir `src/frontend` y revisar las tres rutas en navegador a 320, 390, 768, 992, 1024, 1366 y 1920 px, incluyendo anchos intermedios. Comprobar proporciones, desbordamientos, foco, teclado, navegación alternativa con el fragmento de navegación bloqueado y controles del video. Las comprobaciones estáticas no acreditan el diseño ni la interacción real.
+
+## GEN-02.F: fichas individuales de servicios
+
+`tests/gen-02f-service-details.cjs` prepara controles de rutas, capacidades, beneficios, anclas, componentes, metadatos, símbolos del catálogo, recursos locales y estilos adaptables. FE-ROB-01.A conserva sus aserciones históricas y usa para las cinco fichas la versión previa `8777bfac492f8a69371292c459dd96cac149cdaf`; las referencias de inicio y productos permanecen intactas y los controles actuales de inventario, UTF-8, viewport y componentes continúan vigentes. La comparación histórica requiere los commits disponibles en Git.
+
+No se ejecutaron suites durante GEN-02.F. Quedan pendientes las suites modificadas y regresiones pertinentes, y una revisión por HTTP en navegadores reales de las cinco rutas entre 320 y 1920 px y anchos intermedios: desbordamientos, símbolos, contraste, foco, teclado, lector de pantalla, táctil, enlaces y navegación alternativa al fallar el fragmento. Las comprobaciones estáticas no acreditan presentación ni interacción real.
+
+### GEN-02.F-R1 — metadatos sociales
+
+Las cinco fichas usan imágenes locales específicas en `og:image` y `twitter:image`, con URLs absolutas. La comprobación GEN-02.F verifica ambas referencias y la existencia de cada archivo. No se ejecutaron suites durante esta corrección.

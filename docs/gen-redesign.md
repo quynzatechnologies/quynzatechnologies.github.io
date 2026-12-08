@@ -53,3 +53,7 @@ La arquitectura académica objetivo contempla un único inicio de sesión y un p
 ## Fichas de productos GEN-02.E
 
 Las fichas públicas de ESP32, Lógica Digital y Tractomula usan `components/product-detail.css` y las hojas particulares `pages/product-esp32.css`, `product-logica.css` y `product-tractomula.css`, además de la base y los componentes compartidos. Conservan el cargador, las anclas de contenido, los destinos relacionados y contacto. ESP32 destaca sus dos cursos gratuitos; Lógica conserva su manual y curso; Tractomula presenta las tres imágenes de la galería y el video local con controles nativos, sin reproducción automática y con precarga de metadatos. Estas páginas ya no cargan Bootstrap, jQuery, Font Awesome ni CSS heredado; las demás páginas conservan sus propias dependencias.
+
+## Fichas de servicios GEN-02.F
+
+Las cinco fichas de servicios utilizan `components/service-detail.css`, tokens y componentes compartidos. Sus símbolos SVG retoman la iconografía del catálogo y son ilustraciones conceptuales, no imágenes de instalaciones o equipos. La composición combina superficies claras, acentos corporativos y contraste petróleo, con variaciones por servicio. Conservan capacidades, beneficios, anclas, enlaces relacionados, contacto y cargador de fragmentos con navegación alternativa. Estas fichas no cargan Bootstrap, jQuery, Font Awesome ni las hojas heredadas; el cargador solo necesita jQuery para el control de registro, ausente en ellas. Las fuentes siguen el mecanismo compartido de `tokens.css` y tienen alternativas locales.

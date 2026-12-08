@@ -51,6 +51,13 @@ function academicView(e) {
 }
 function courseWithoutHeaderChanges(html) {
   return html
+    // GEN-03.D añade únicamente clases de presentación y hojas al aula de MicroPython.
+    .replace(/<link rel="stylesheet" href="\/css\/(?:components\/academic-(?:sidebar|lesson|editor)|pages\/course-micropython)\.css">/g, '')
+    .replace('<body class="academic-learning">', '<body>')
+    .replace('class="div-content academic-classroom"', 'class="div-content"')
+    .replace('type="button" class="academic-sidebar-toggle" id="toggle-sidebar-micropython"', 'type="button" id="toggle-sidebar-micropython"')
+    .replace('class="academic-sidebar" id="aside-nav-curso-micropython-container"', 'id="aside-nav-curso-micropython-container"')
+    .replace('id="content-curso" class="academic-lesson"', 'id="content-curso"')
     .replace(/<link rel="stylesheet" href="\/css\/(?:core\/tokens|components\/academic-header)\.css">/g, '')
     .replace(/<header class="academic-header">[\s\S]*?<\/header>/, '')
     .replace(/<header id="header-comm-container"><\/header>\s*<header id="header-nav-main-container"><\/header>/, '')

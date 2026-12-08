@@ -1,0 +1,64 @@
+.academic-learning #all .academic-lesson .mini-ide-container {
+  min-width: 0;
+  max-width: 100%;
+  margin: 20px 0;
+  border: 1px solid #c9dbdd;
+  border-radius: 8px;
+  background: #f4f8f8;
+}
+.academic-learning #all .academic-lesson .editor-python {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid #c9dbdd;
+  border-radius: 8px 8px 0 0;
+}
+.academic-learning #all .academic-lesson .mini-ide-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+}
+.academic-learning #all .academic-lesson .mini-ide-buttons :is(.ejecutar-btn, .copiar-btn) {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid #7ea4a8;
+  border-radius: 6px;
+  background: #fff;
+  color: #174c55;
+  font: 700 14px/1.3 var(--font-body, sans-serif);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.academic-learning #all .academic-lesson .mini-ide-buttons .ejecutar-btn { border-color: #bfd730; background: var(--green, #bfd730); color: #1c360b; }
+.academic-learning #all .academic-lesson .mini-ide-buttons .ejecutar-btn:hover { background: #a7c123; }
+.academic-learning #all .academic-lesson .mini-ide-buttons .copiar-btn:hover { background: var(--cyan-soft, #e5f6f8); }
+.academic-learning #all .academic-lesson .copiar-feedback { margin: 0; font-size: 14px; font-weight: 700; }
+.academic-learning #all .academic-lesson #content .output-python {
+  min-height: 80px;
+  max-width: 100%;
+  margin: 0;
+  padding: 14px;
+  border: 0;
+  border-radius: 0 0 8px 8px;
+  background: var(--petrol, #142f36);
+  color: #f2f8f8;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.academic-learning #all .academic-lesson .ide-python-fallback {
+  max-width: 100%;
+  padding: 14px;
+  border: 1px solid #c9dbdd;
+  border-radius: 6px;
+  background: #f4f8f8;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font: 14px/1.5 monospace;
+}

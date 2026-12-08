@@ -1,5 +1,20 @@
 # Pruebas y validaciones
 
+## GEN-03.D.R1: recursos del editor en la previsualización
+
+La inspección estática identifica el bloqueo de las solicitudes CDN como causa probable del fallback de Ace; Skulpt y su biblioteca estándar también quedaban bloqueados. El CSS nuevo no oculta explícitamente `.editor-python` ni fija su altura a cero; Ace configura un mínimo de dos líneas. La presentación y las medidas reales requieren revisión en navegador.
+
+Desde la raíz, preparar explícitamente la caché y luego iniciar el simulador, una vez instalados Node, Playwright y Chromium según [devtools/README.md](../devtools/README.md):
+
+```bash
+npm --prefix devtools/preview run prepare-resources
+bash scripts/run_local.sh --scenario micropython-iot
+```
+
+La preparación requiere HTTPS y verifica la integridad; el arranque no descarga nada. `node devtools/preview/check-resources.cjs` prepara comprobaciones focalizadas sin navegador ni red para la lista, SRI principales, algoritmos SHA admitidos, respuesta de metadatos filtrada, claves de archivo exactas, diagnósticos de metadatos e integridad, respuesta local, URL y métodos desconocidos, recurso ausente y protecciones estructurales. No comprueba la intercepción real ni sustituye una revisión integrada. La inspección manual de la respuesta oficial y el procedimiento para fijar los SRI adicionales se describen en [devtools/README.md](../devtools/README.md).
+
+Quedan pendientes ejecutar esas comprobaciones y, con datos ficticios en el simulador, abrir una lección con varios bloques, editar, ejecutar Python y copiar; revisar salida, errores, dimensiones en móvil y escritorio, carga de modo y tema, consola y panel de red. Confirmar que una URL CDN no enumerada y el backend no simulado siguen bloqueados, que el indicador permanece visible y que un recurso ausente o alterado impide el arranque con instrucciones claras. No se ejecutaron suites, navegador, descargas ni acceso al backend real en esta intervención.
+
 ## GEN-03.C: cabecera y navegación académica
 
 `tests/gen-03c-academic-navigation.cjs` prepara comprobaciones de la estructura de los tres cursos, destinos, controles, scripts y contratos de seguridad frente a `e7b478e`, además de transiciones del portal con sesión simulada, expiración, cambio de pestaña, pérdida de derechos y cierre confirmado o incierto. GEN-03.A amplía su DOM simulado. FE-ROB-01.A conserva las comparaciones históricas de los cursos usando `e7b478e` y comprueba la ausencia actual de los cuatro contenedores comerciales; FE-ROB-05.C conserva su comparación histórica completa y compara los scripts actuales con la versión histórica. Estas referencias requieren los commits correspondientes.
@@ -262,3 +277,8 @@ No se ejecutaron suites en esta intervención. Quedan pendientes GEN-02.H, FE-RO
 `tests/gen-02i-contact.cjs` prepara comprobaciones del contrato HTML, estados CSS, scripts, recursos, datos, mapa, redes y metadatos. FE-ROB-01.A conserva sus comparaciones y usa `dbe3473` exclusivamente para la comparación histórica de contacto; sus comprobaciones actuales de inventario, charset, viewport y componentes siguen vigentes. FE-ROB-04.A conserva la comprobación actual de viewport y verifica los recursos heredados de contacto e inicio en sus respectivas versiones previas (`dbe3473` y `0531971`). Las referencias históricas requieren esos commits disponibles. Se inspeccionaron INT-07.B, su prueba de navegador, FE-ROB-04.B e INT-09 sin modificar sus aserciones.
 
 No se ejecutaron suites ni se enviaron mensajes en esta intervención. Quedan pendientes GEN-02.I, INT-07.B y las regresiones pertinentes, además de revisar por HTTP en navegadores reales entre 320 y 1920 px y anchos intermedios: desbordamientos, mapa, foco, contraste, teclado, lector de pantalla, tacto, navegación alternativa y estados del formulario con respuestas simuladas. Las comprobaciones estáticas no acreditan presentación ni interacción reales.
+## GEN-03.D: interfaz de aprendizaje
+
+`tests/gen-03d-learning-interface.cjs` prepara controles estáticos del aula, aislamiento y carga CSS, menú, controles, editor, sesión y seguridad. Compara scripts, archivos funcionales y alcance del currículo y de los otros cursos con `41e1c00`; requiere Git y ese commit. `tests/gen-03c-academic-navigation.cjs` normaliza exclusivamente las clases y hojas nuevas al conservar su comparación histórica con `e7b478e`. No se ejecutaron suites durante esta intervención; quedan pendientes estas pruebas y las regresiones relevantes de navegación, sesión, progreso, concurrencia y resiliencia del editor (FE-ROB-02, FE-ROB-04.C, FE-ROB-05.A/B/C e INT-03.5B/INT-06C/INT-08C.2). La inspección estática no demuestra presentación, accesibilidad ni funcionamiento real.
+
+En un entorno autorizado con backend simulado y sin credenciales reales, revisar por HTTP a 320, 390, 768, 992, 993, 1024, 1366 y 1920 px y anchos intermedios: menú abierto y colapsado, espacio recuperado, títulos largos, niveles abiertos, selección y completadas; foco, teclado, lector de pantalla y tacto; tablas, MathML, imágenes, videos, enlaces y desbordamientos locales. Comprobar `:has()` en navegadores de destino. Verificar navegación anterior/siguiente, ausencia de botones aplicables, marcar y desmarcar y recuperación del progreso. Probar Ace y Skulpt disponibles y fallidos, varios editores, copia, salida y errores, cambios rápidos de lección, historial, acceso denegado y expiración o revocación de sesión. Registrar resultados y ejecutar las regresiones pendientes cuando se autorice.

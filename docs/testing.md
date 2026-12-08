@@ -138,3 +138,11 @@ Cuando se resuelva DNS, comprobar en un entorno autorizado las bibliotecas reale
 Para ampliar la cobertura, verificar manualmente con teclado, pantalla táctil y lector de pantalla etiquetas, nombres, foco, errores, navegación pública y académica, formularios, operaciones administrativas y editor. Repetir con movimiento normal y reducido y comprobar el funcionamiento de Bootstrap y jQuery. No se afirma conformidad integral WCAG.
 
 FE-ROB-01.A T11 comprueba el alcance histórico entre `b9662dbcb6ea9d9f38d41080de4d581e0d23c23d` y `3bc46d4d54954e9eb42d300f545c6036dcb13dc3` y compara también el árbol actual. T11/T12 verifican y normalizan solo las etiquetas, asociaciones, identificadores y atributos concretos de accesibilidad de FE-ROB-06 antes de comparar estrictamente el resto con `b9662d`; T12 mantiene las excepciones de FE-ROB-02 y FE-ROB-05.C. Estas comprobaciones requieren los commits históricos y no sustituyen la validación funcional o en navegador.
+
+### GEN-02.B — componentes compartidos
+
+`fe-rob-01a-initial-render.cjs` conserva la referencia histórica y limita la excepción actual a los cuatro fragmentos rediseñados; la referencia previa es `aab0890`. `fe-rob-01b-shared-components.cjs` adapta el contenedor simulado a la inicialización progresiva sin retirar las comprobaciones del cargador. `fe-rob-04b-public-responsive.cjs` comprueba controles nativos, destinos, foco, responsive y estados de la nueva navegación en lugar de atributos Bootstrap. Estas comprobaciones estáticas no sustituyen una revisión en navegador con teclado y lector de pantalla.
+
+### GEN-02.B-R3.B — navegación y catálogos
+
+`tests/gen-02b-r3b-navigation.cjs` prepara comprobaciones focalizadas del orden, los controles y destinos de cada grupo, los cuatro índices, los tres accesos académicos y el sitemap público. FE-ROB-01.A mantiene las comparaciones históricas y limita la adaptación del documento actual a los dos índices reemplazados; FE-ROB-01.B, FE-ROB-04.B y FE-ROB-06 actualizan los controles y destinos afectados. No se ejecutaron suites durante esta intervención. Pendiente validar en navegador hover, teclado, Escape, lector de pantalla, pantallas táctiles, cambios de tamaño y fallo de mejora o de carga del fragmento.

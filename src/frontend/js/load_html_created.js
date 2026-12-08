@@ -14,9 +14,82 @@
     // Enlaces locales fijos: no se incorpora contenido de la respuesta fallida.
     container.innerHTML = '<nav aria-label="Navegación principal" class="container">' +
       '<p>No se pudo cargar la navegación. <a href="/">Inicio</a> · ' +
-      '<a href="/products/">Productos</a> · <a href="/servicios/">Servicios</a> · ' +
+      '<a href="/products/">Productos</a> · <a href="/servicios/">Servicios</a> · <a href="/cursos/">Cursos</a> · ' +
       '<a href="/quehacemos/">¿Qué hacemos?</a> · <a href="/quienessomos/">¿Quiénes somos?</a> · ' +
-      '<a href="/contact/">Contacto</a></p></nav>';
+      '<a href="/contact/">Contacto</a> · <a href="/portal-academico/">Portal académico</a></p></nav>';
+  }
+
+  // Mejora progresiva: los detalles nativos funcionan sin esta función.
+  function initializeNavigation(container) {
+    const nav = container.querySelector('.q-nav');
+    if (!nav) return;
+    const groups = Array.from(nav.querySelectorAll('.q-nav__group'));
+    const closeOthers = function (except) {
+      groups.forEach(function (group) {
+        const details = group.querySelector('details');
+        if (details !== except) {
+          const dropdown = details.querySelector('.q-nav__dropdown');
+          if (dropdown.contains(document.activeElement)) details.querySelector('summary').focus();
+          details.open = false;
+          details.querySelector('summary').setAttribute('aria-expanded', 'false');
+        }
+      });
+    };
+    nav.querySelectorAll('details').forEach(function (item) {
+      const summary = item.querySelector('summary');
+      const isGroup = item.parentElement.classList.contains('q-nav__group');
+      const sync = function () {
+        if (isGroup && item.open) closeOthers(item);
+        summary.setAttribute('aria-expanded', String(item.open));
+      };
+      item.addEventListener('toggle', sync);
+      if (isGroup) item.open = false;
+      sync();
+      item.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && item.open) {
+          event.preventDefault(); event.stopPropagation(); item.open = false; sync(); summary.focus();
+        }
+      });
+    });
+    groups.forEach(function (group) {
+      const item = group.querySelector('details');
+      const summary = item.querySelector('summary');
+      const canHover = function () { return window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches; };
+      group.addEventListener('pointerenter', function (event) {
+        if (event.pointerType !== 'mouse' || !canHover()) return;
+        closeOthers(item); item.open = true; summary.setAttribute('aria-expanded', 'true');
+      });
+      group.addEventListener('pointerleave', function (event) {
+        if (event.pointerType !== 'mouse' || !canHover() || group.contains(document.activeElement)) return;
+        item.open = false; summary.setAttribute('aria-expanded', 'false');
+      });
+      group.addEventListener('focusout', function (event) {
+        if (!group.contains(event.relatedTarget) && !(canHover() && group.matches(':hover'))) {
+          item.open = false; summary.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+    const desktop = window.matchMedia && window.matchMedia('(min-width: 1200px)');
+    const menu = nav.querySelector('.q-nav__menu');
+    if (desktop && menu) {
+      const keepDesktopMenuOpen = function () {
+        if (desktop.matches) {
+          menu.open = true;
+          menu.querySelector('summary').setAttribute('aria-expanded', 'true');
+        }
+      };
+      if (desktop.addEventListener) desktop.addEventListener('change', keepDesktopMenuOpen);
+      keepDesktopMenuOpen();
+    }
+    document.addEventListener('click', function (event) {
+      if (!nav.contains(event.target)) closeOthers(null);
+    });
+    const normalize = function (path) { return path.replace(/\/index\.html$/, '/').replace(/\/$/, '') || '/'; };
+    nav.classList.add('q-nav--enhanced');
+    const current = normalize(window.location.pathname);
+    nav.querySelectorAll('a').forEach(function (link) {
+      if (normalize(link.pathname) === current && !link.classList.contains('q-nav__brand')) link.setAttribute('aria-current', 'page');
+    });
   }
 
   async function loadComponent(component, container) {
@@ -29,6 +102,10 @@
       const html = await response.text();
       stage = 'inserción';
       container.innerHTML = html;
+      if (component.navigation) {
+        try { initializeNavigation(container); }
+        catch (navigationError) { console.error('No se pudo mejorar la navegación compartida.'); }
+      }
     } catch (error) {
       // No incluir errores de red ni cuerpos de respuesta que puedan contener datos sensibles.
       console.error('No se pudo cargar el componente compartido ' + component.id + ' (' + stage + ').');

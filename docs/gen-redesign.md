@@ -17,3 +17,19 @@ Reutilizar los servicios funcionales existentes de `js/`, incluidos cliente API,
 ## Previsualización temporal
 
 `src/frontend/_preview/index.html` es una página independiente de evaluación, sin enlaces desde el sitio público y con `noindex, nofollow`. Servir `src/frontend` localmente y abrir `http://localhost:8000/_preview/`, por ejemplo con `npx http-server src/frontend -p 8000` si esa herramienta está instalada. Sus enlaces apuntan a páginas existentes; las muestras de botones no realizan acciones. `noindex` no restringe el acceso y el flujo actual empaqueta todo `src/frontend`: **eliminar `_preview/` antes del lanzamiento definitivo**. Revisar también si `css/pages/design-preview.css` sigue siendo necesario y retirarlo junto con la previsualización cuando deje de utilizarse.
+
+## Componentes compartidos GEN-02.B
+
+Los fragmentos `header_comm`, `nav_header_main`, `footer_main` y `footer_copyright` usan clases `q-comm`, `q-nav`, `q-footer` y `q-copyright`, con sus hojas en `css/components/`. El cargador conserva sus solicitudes independientes y la navegación alternativa ante errores. La búsqueda oculta se retiró tras comprobar que no tenía controlador, destino ni consumidores.
+
+## Navegación y catálogos GEN-02.B-R3.B
+
+El orden público es Inicio, Productos, Servicios, Cursos, Nosotros, Contacto y Portal académico. Productos agrupa los tres productos físicos, Servicios los cinco servicios existentes y Cursos las cuatro presentaciones públicas. Nosotros reúne ¿Qué hacemos? y ¿Quiénes somos? Cada grupo tiene un enlace principal y un control `summary` independiente; los `details` parten abiertos para mantener los enlaces accesibles si falla la mejora posterior a la inserción del fragmento. La mejora cierra los grupos iniciales, sincroniza `aria-expanded`, gestiona un grupo abierto, permite Escape y añade apertura por puntero fino compatible con hover. Los controles nativos permiten el uso táctil y por teclado. Desde 1200 px se presenta la distribución horizontal, con ancho máximo de 1152 px.
+
+Los índices `/products/` y `/servicios/` enlazan sus páginas existentes. El nuevo `/cursos/` es el catálogo público y enlaza las cuatro presentaciones que permanecen en `/products/curso_*/`. El nuevo `/portal-academico/` es un directorio provisional de los accesos existentes de Lógica Digital, MicroPython e IoT; Inteligencia Artificial solo tiene presentación pública. No centraliza el ingreso ni modifica sesiones, inscripciones, guardas o progreso. El sitemap recoge rutas públicas, sin incluir los accesos individuales ni contenido protegido.
+
+Los cuatro índices usan `core/`, los componentes compartidos y `css/pages/catalog.css`, sin cargar Bootstrap, jQuery ni las bases heredadas. La interacción de la navegación continúa en `js/load_html_created.js`; los destinos académicos conservan sus propios flujos.
+
+Temporalmente, `style.navbar.css` importa `core/tokens.css` y las tres hojas de componentes; todos los documentos que cargan estos fragmentos incluyen esa hoja. No se importa `core/base.css` en páginas heredadas. Para una página nueva, cargar tokens y las hojas de componentes explícitamente, sin duplicar la integración temporal. Mantener las hojas heredadas hasta migrar sus consumidores.
+
+La identidad tecnológica puede expresarse mediante retículas o pistas discretas que no compitan con el contenido. Mantener contraste suficiente sobre petróleo oscuro, priorizar fotografía real y usar microinteracciones breves y funcionales que respeten `prefers-reduced-motion`; evitar movimiento continuo.

@@ -4,6 +4,10 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const baseline = 'b9662dbcb6ea9d9f38d41080de4d581e0d23c23d';
+const sharedRedesignBase = 'aab0890e8a5e1d99b561548ac8b7011335d27ed7';
+const redesignedFragments = new Set(['html/header_comm.html', 'html/nav_header_main.html', 'html/footer_main.html', 'html/footer_copyright.html']);
+// Estos dos índices fueron reemplazados por catálogos GEN-02.B-R3.B; las demás páginas siguen comparándose.
+const redesignedIndexes = new Set(['products/index.html', 'servicios/index.html']);
 const initialRenderCommit = '3bc46d4d54954e9eb42d300f545c6036dcb13dc3';
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024 });
 const read = p => fs.readFileSync(path.join(root, p.startsWith('tests/') ? p : path.join('src', 'frontend', p)), 'utf8').replace(/\r\n/g, '\n');
@@ -66,21 +70,21 @@ test('T01', 'inventario de documentos completos', () => {
 });
 test('T02', 'UTF-8 temprano', () => { for (const p of affected) { const s = read(p); const m = /<meta\s+charset=["']UTF-8["']\s*\/?\s*>/i.exec(head(s)); assert.ok(m && s.indexOf(m[0]) + Buffer.byteLength(m[0]) <= 1024, p); } });
 test('T03', 'viewport directo y único', () => { for (const p of affected) assert.equal(head(read(p)).split(viewport).length - 1, 1, p); });
-test('T04', 'recursos esenciales directos', () => { for (const p of affected) for (const tag of links(config)) assert.ok(head(read(p)).includes(tag), p + ': ' + tag); });
-test('T05', 'cascada original y estilos internos', () => { const expected = links(config); for (const p of affected) { const h = head(read(p)); assert.deepEqual(links(h), expected, p); const lastStyle = h.lastIndexOf('</style>'); assert.ok(lastStyle < h.indexOf(expected[0]), p); } });
-test('T06', 'versiones, SRI, crossorigin y rutas originales', () => { for (const p of affected) assert.deepEqual(links(head(read(p))), links(config), p); });
+test('T04', 'recursos esenciales directos', () => { for (const p of affected.filter(p => !redesignedIndexes.has(p))) for (const tag of links(config)) assert.ok(head(read(p)).includes(tag), p + ': ' + tag); });
+test('T05', 'cascada original y estilos internos', () => { const expected = links(config); for (const p of affected.filter(p => !redesignedIndexes.has(p))) { const h = head(read(p)); assert.deepEqual(links(h), expected, p); const lastStyle = h.lastIndexOf('</style>'); assert.ok(lastStyle < h.indexOf(expected[0]), p); } });
+test('T06', 'versiones, SRI, crossorigin y rutas originales', () => { for (const p of affected.filter(p => !redesignedIndexes.has(p))) assert.deepEqual(links(head(read(p))), links(config), p); });
 test('T07', 'sin carga dinámica duplicada', () => { const s = read('js/load_html_created.js'); assert.doesNotMatch(s, /head_config\.html|fonts\.googleapis|fontawesome|bootstrap.*\.css|style\.(?:default|sections|navbar)/i); assert.ok(!fs.existsSync(path.join(root, 'src', 'frontend', 'html/head_config.html'))); });
 test('T08', 'sin reconstrucción del head', () => assert.doesNotMatch(read('js/load_html_created.js'), /document\s*\.\s*head\s*\.\s*innerHTML/i));
 test('T09', 'componentes compartidos conservados', () => { const s = read('js/load_html_created.js'); for (const name of ['nav_header_main', 'footer_main', 'footer_copyright', 'header_comm']) assert.ok(s.includes('/html/' + name + '.html'), name); for (const p of affected) for (const id of ['header-nav-main-container', 'footer-main-container', 'footer-copyright-container', 'header-comm-container']) assert.equal(read(p).includes(id), original(p).includes(id), p + ': ' + id); });
 test('T10', 'orden y atributos de scripts conservados en FE-ROB-01.A', () => { for (const p of affected) assert.deepEqual(scripts(git('show', `${initialRenderCommit}:${p}`).replace(/\r\n/g, '\n')), scripts(original(p)), p); });
-test('T11', 'fragmentos y demás HTML sin cambios', () => { for (const p of files.filter(p => !affected.includes(p) && p !== 'html/head_config.html')) { assert.equal(git('show', `${initialRenderCommit}:${p}`).replace(/\r\n/g, '\n'), original(p), p + ': alcance histórico'); assert.equal(normalizeAccessibility(read(p), p), original(p), p); } });
+test('T11', 'fragmentos y demás HTML sin cambios', () => { for (const p of files.filter(p => !affected.includes(p) && p !== 'html/head_config.html')) { assert.equal(git('show', `${initialRenderCommit}:${p}`).replace(/\r\n/g, '\n'), original(p), p + ': alcance histórico'); if (redesignedFragments.has(p)) { assert.equal(normalizeAccessibility(git('show', `${sharedRedesignBase}:src/frontend/${p}`).replace(/\r\n/g, '\n'), p), original(p), p + ': referencia historica'); } else { assert.equal(normalizeAccessibility(read(p), p), original(p), p); } } });
 test('T12', 'rutas, contenido y resto del documento conservados', () => {
   const courses = ['iot', 'logica', 'micropython'];
   const coursePaths = new Map(courses.map(course => [`products/curso_${course}/contenido/index.html`, course]));
   for (const p of coursePaths.keys()) assert.ok(affected.includes(p), p);
   const registrationPaths = courses.map(course => `products/curso_${course}/login.html`);
   for (const p of registrationPaths) assert.ok(affected.includes(p), p);
-  for (const p of affected) {
+  for (const p of affected.filter(p => !redesignedIndexes.has(p))) {
     let s = read(p);
     if (registrationPaths.includes(p)) {
       for (const [id, text, type, helpId, helpText] of [

@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, 'src', 'frontend', p), 'utf8');
 const sections = read('css/style.sections.css');
@@ -22,8 +23,25 @@ test('banners, mapa y multimedia tienen límites locales', () => {
 });
 test('navegación móvil conserva control, marca y enlaces', () => {
   const nav = read('html/nav_header_main.html');
-  for (const token of ['data-toggle="collapse"', 'data-target="#navigation"', 'data-toggle="dropdown"', '/img/logo-hor.png', '/contact/']) assert.ok(nav.includes(token), token);
-  for (const token of ['#navbar .navbar-brand img', '#navbar .navbar-toggle:focus', '#navbar .yamm-content a', '@media (max-width: 767px)']) assert.ok(navbar.includes(token), token);
+  const component = read('css/components/navigation.css');
+  const loader = read('js/load_html_created.js');
+  for (const token of ['<details', '<summary', 'aria-controls="q-nav-links"', 'aria-controls="q-nav-products"', 'aria-controls="q-nav-services"', 'aria-controls="q-nav-courses"', 'aria-controls="q-nav-about"', '/img/logo-hor.png', '/contact/', '/products/', '/servicios/', '/cursos/', '/portal-academico/']) assert.ok(nav.includes(token), token);
+  for (const token of [':focus-visible', '@media (min-width: 1200px)', '.q-nav__brand img']) assert.ok(component.includes(token), token);
+  for (const token of ["'aria-expanded'", "'Escape'", "'aria-current'"]) assert.ok(loader.includes(token), token);
+  assert.doesNotMatch(nav, /data-toggle=|data-target=/);
+});
+
+test('destinos y nombres accesibles de los fragmentos compartidos', () => {
+  for (const file of ['header_comm', 'nav_header_main', 'footer_main']) {
+    const previous = execFileSync('git', ['show', 'aab0890:src/frontend/html/' + file + '.html'], { cwd: root, encoding: 'utf8' });
+    const current = read('html/' + file + '.html');
+    const hrefs = html => [...html.matchAll(/href="([^"]+)"/g)].map(m => m[1].replace(/\/$/, ''));
+    for (const href of hrefs(previous).filter(href => href !== '#')) assert.ok(hrefs(current).includes(href), file + ': ' + href);
+  }
+  const comm = read('html/header_comm.html');
+  for (const anchor of comm.match(/<a\b[^>]*>/g)) assert.match(anchor, /aria-label="[^"]+"|href="(?:mailto:|tel:)/);
+  for (const anchor of comm.match(/<a\b[^>]*target="_blank"[^>]*>/g)) assert.match(anchor, /rel="noopener noreferrer"/);
+  assert.match(read('html/footer_copyright.html'), /2026, Quynza Technologies/);
 });
 test('contacto conserva controles y mapa', () => {
   const html = read('contact/index.html');

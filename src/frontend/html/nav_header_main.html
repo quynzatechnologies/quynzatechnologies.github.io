@@ -1,106 +1,19 @@
-<div class="navbar navbar-default yamm " role="navigation" id="navbar">
-    <div class="container">
-        <div class="navbar-header">
-            <a class="navbar-brand home" href="/">
-                <img src="/img/logo-hor.png" alt="Quynza Technologies logo" class="hidden-xs hidden-sm" />
-                <span class="sr-only">Quynza Technologies - ir a inicio</span>
-            </a>
-            <div class="navbar-buttons">
-                <button type="button" class="navbar-toggle btn btn-neutral" data-toggle="collapse" data-target="#navigation">
-                    <span class="sr-only">Cambiar Navegación</span>
-                        <i class="fas fa-align-justify"></i>
-                </button>
-            </div>
-        </div>
-
-        <div class="navbar-collapse collapse" id="navigation">
-            <ul class="nav navbar-nav navbar-right">
-                <li class="dropdown use-yamm yamm-fw">
-                    <a href="/">Inicio</a>
-                </li>
-                <li class="dropdown use-yamm yamm-fw">
-                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">Productos <span class="caret"></span></a>
-                    <ul class="dropdown-menu">
-                        <li>
-                            <div class="yamm-content">
-                                <div class="row">
-                                    
-                                    <div class="col-sm-3">
-                                        <h5>Productos</h5>
-                                        <ul>
-                                            <li><a href="/products/tractomula">Tractomula escala 1:10</a></li>
-                                            <li><a href="/products/entrenadorlogica">Entrenador de Lógica Digital</a></li>
-                                            <li><a href="/products/entrenadoresp32">Entrenador de ESP32</a></li>
-                                        </ul>
-                                    </div>
-                                    <div class="col-sm-3">
-                                        
-                                        <h5>Cursos</h5>
-                                        <ul>
-                                            <li><a href="/products/curso_logica">Lógica Digital y Aplicaciones en la Argumentación</a></li>
-                                            <li><a href="/products/curso_micropython">Programación Micropython</a></li>
-                                            <li><a href="/products/curso_iot">Internet de las cosas (IoT)</a></li>
-                                            <li><a href="/products/curso_ia">Inteligencia Artificial (IA)</a></li>
-                                        </ul>
-                                    </div>
-                                    
-                                    <div class="col-sm-3"></div>
-                                    <div class="col-sm-3"></div>
-                                </div>
-                            </div>
-                        </li>
-                    </ul>
-                </li>
-                <li class="dropdown use-yamm yamm-fw ">
-                    <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">servicios <span class="caret"></span></a>
-                    <ul class="dropdown-menu">
-                        <li>
-                            <div class="yamm-content">
-                                <div class="row">
-                                    <div class="col-sm-3">
-                                        <h5>Consultoría</h5>
-                                        <ul>
-                                            <li><a href="/servicios/consultoria_ia">Consultoría en Inteligencia Artificial (IA)</a></li>
-                                            <li><a href="/servicios/consultoria_robotica">Consultoría en Robótica</a></li>
-                                        </ul>
-                                    </div>
-                                    <div class="col-sm-3">
-                                        <h5>Desarrollo a medida</h5>
-                                        <ul>
-                                            <li><a href="/servicios/sistemas_embebidos">Sistemas Embebidos</a></li>
-                                            <li><a href="/servicios/impresion_3d">Impresión 3D</a></li>
-                                            <li><a href="/servicios/escaner_3d">Escaner 3D</a></li>
-                                        </ul>
-                                    </div>
-                                    <div class="col-sm-3"></div>
-                                    <div class="col-sm-3"></div>
-                                </div>
-                            </div>
-                        </li>
-                    </ul>
-                </li>
-                <li class="dropdown ">
-                    <a href="/quehacemos/">¿Qué hacemos?</a>
-                </li>
-                <li class="dropdown ">
-                    <a href="/quienessomos/">¿Quiénes somos?</a>
-                </li>
-                <li class="dropdown ">
-                    <a href="/contact/">Contáctenos</a>
-                </li>
-            </ul>
-        </div>
-
-        <div class="collapse clearfix" id="search">
-            <form class="navbar-form" role="search">
-                <div class="input-group">
-                    <label class="sr-only" for="navbar-search">Buscar</label>
-                    <input type="text" id="navbar-search" class="form-control" placeholder="Search">
-                    <span class="input-group-btn">
-                        <button type="submit" class="btn btn-neutral" aria-label="Buscar"><i class="fas fa-search"></i></button>
-                    </span>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+<nav class="q-nav" aria-label="Navegación principal"><div class="q-nav__inner">
+  <a class="q-nav__brand" href="/"><img src="/img/logo-hor.png" alt="Quynza Technologies - ir a inicio"></a>
+  <details class="q-nav__menu" open><summary class="q-nav__menu-toggle" aria-controls="q-nav-links">Menú</summary><div class="q-nav__links" id="q-nav-links">
+    <a href="/">Inicio</a>
+    <div class="q-nav__group"><a href="/products/">Productos</a><details open><summary aria-label="Mostrar u ocultar productos" aria-controls="q-nav-products"></summary><div class="q-nav__dropdown" id="q-nav-products">
+      <a href="/products/tractomula/">Tractomula Escala 1:10</a><a href="/products/entrenadorlogica/">Entrenador de Lógica Digital</a><a href="/products/entrenadoresp32/">Entrenador de ESP32</a>
+    </div></details></div>
+    <div class="q-nav__group"><a href="/servicios/">Servicios</a><details open><summary aria-label="Mostrar u ocultar servicios" aria-controls="q-nav-services"></summary><div class="q-nav__dropdown" id="q-nav-services">
+      <a href="/servicios/consultoria_ia/">Consultoría en Inteligencia Artificial (IA)</a><a href="/servicios/consultoria_robotica/">Consultoría en Robótica</a><a href="/servicios/sistemas_embebidos/">Sistemas Embebidos</a><a href="/servicios/impresion_3d/">Impresión 3D</a><a href="/servicios/escaner_3d/">Escáner 3D</a>
+    </div></details></div>
+    <div class="q-nav__group"><a href="/cursos/">Cursos</a><details open><summary aria-label="Mostrar u ocultar cursos" aria-controls="q-nav-courses"></summary><div class="q-nav__dropdown" id="q-nav-courses">
+      <a href="/products/curso_logica/">Curso de Lógica Digital</a><a href="/products/curso_micropython/">Curso de Programación en MicroPython con ESP32</a><a href="/products/curso_iot/">Curso de IoT con ESP32</a><a href="/products/curso_ia/">Curso de Inteligencia Artificial (IA)</a>
+    </div></details></div>
+    <div class="q-nav__group"><a href="/quienessomos/">Nosotros</a><details open><summary aria-label="Mostrar u ocultar información sobre nosotros" aria-controls="q-nav-about"></summary><div class="q-nav__dropdown" id="q-nav-about">
+      <a href="/quehacemos/">¿Qué hacemos?</a><a href="/quienessomos/">¿Quiénes somos?</a>
+    </div></details></div>
+    <a href="/contact/">Contacto</a><a class="q-nav__portal" href="/portal-academico/">Portal académico</a>
+  </div></details>
+</div></nav>

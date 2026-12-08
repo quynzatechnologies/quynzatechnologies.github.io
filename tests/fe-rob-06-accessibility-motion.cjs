@@ -27,8 +27,10 @@ test('etiquetas de ingreso, registro y filtros', () => {
     assert.equal((messages.match(new RegExp(`\\bid="${id}"`, 'g')) || []).length, 1);
   }
   const nav = read('html/nav_header_main.html');
-  label(nav, 'navbar-search');
-  assert.match(nav, /<button[^>]*aria-label="Buscar"/);
+  assert.doesNotMatch(nav, /id="navbar-search"/);
+  for (const id of ['q-nav-products', 'q-nav-services', 'q-nav-courses', 'q-nav-about']) {
+    assert.match(nav, new RegExp(`<summary[^>]*aria-label="[^"]+"[^>]*aria-controls="${id}"`));
+  }
 });
 test('foco visible y reduccion selectiva en estilos', () => {
   const sections = read('css/style.sections.css');

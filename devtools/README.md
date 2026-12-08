@@ -65,11 +65,11 @@ Estas credenciales y códigos son exclusivamente ficticios y **ninguno es válid
 | MicroPython | `QZDEMB2345` |
 | IoT | `QZDEMC2345` |
 
-Ejemplo de cuenta nueva: usuario `alumno-local` y contraseña `clave-local-123`. Utilizar nombres distintos para cada código. La contraseña debe tener entre 8 y 72 bytes UTF-8 y no ser solo espacios.
+Ejemplo de cuenta nueva: usuario `alumno-local` y contraseña `clave-local-123`. Utilizar nombres distintos para cada código. El código admite hasta 256 bytes UTF-8, el usuario hasta 128 y la contraseña entre 8 y 72; los tres deben contener texto tras `trim()` y no incluir controles U+0000–U+001F ni U+007F. La comprobación no modifica los valores.
 
 1. Preparar la caché verificada como se indica arriba e iniciar `bash scripts/run_local.sh --scenario sin-sesion` desde la raíz.
-2. En el portal, abrir «Registro o activación por curso» y seleccionar el acceso del curso correspondiente. Abrir el formulario de registro e introducir un código de la tabla y la cuenta ficticia nueva.
-3. Tras la confirmación, iniciar sesión con esa cuenta en el formulario del curso o en el portal. El registro no inicia sesión; la cuenta solo tiene derecho al curso de su código. Entrar al curso, modificar progreso y cerrar sesión desde el aula o el portal.
+2. En `/portal-academico/`, seleccionar «Crear una cuenta», elegir el curso correspondiente e introducir su código de la tabla, el usuario ficticio y la contraseña dos veces. El código de activación es distinto del identificador del equipo.
+3. Tras la confirmación, iniciar sesión en el portal con esa cuenta y volver a introducir la contraseña. El registro no inicia sesión; la cuenta solo tiene derecho al curso de su código. Entrar al curso, modificar progreso y cerrar sesión desde el aula o el portal. Los formularios anteriores permanecen disponibles para enlaces existentes.
 4. Volver a ingresar con la cuenta creada y comprobar su progreso; cerrar sesión e ingresar con `estudiante-demo` para comprobar el aislamiento.
 
 Cada código se consume una sola vez por ejecución, únicamente después de un registro exitoso; un error de validación o usuario duplicado no lo consume. Cerrar el navegador del simulador o detenerlo con Ctrl+C y volver a ejecutar el comando restablece cuentas, códigos, sesiones y progreso ficticios.

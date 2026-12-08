@@ -60,13 +60,24 @@
           <p class="academic__label">Portal académico</p>
           <h2 id="access-title">Tu espacio de aprendizaje</h2>
           <p id="portal-status" class="academic__status" role="status" aria-live="polite" tabindex="-1">Comprobando la sesión académica…</p>
-          <noscript><p class="academic__status">Activa JavaScript para usar el ingreso unificado. También puedes utilizar los accesos anteriores.</p></noscript>
+          <noscript><p class="academic__status">Activa JavaScript para usar el acceso académico. También puedes utilizar los accesos anteriores.</p></noscript>
           <button id="portal-retry" class="button button--secondary" type="button" hidden>Volver a comprobar</button>
           <form id="portal-login" method="post" hidden>
             <p>Ingresa con tu cuenta académica existente.</p>
             <div class="academic__field"><label for="portal-username">Usuario</label><input id="portal-username" name="username" type="text" autocomplete="username" required></div>
             <div class="academic__field"><label for="portal-password">Contraseña</label><input id="portal-password" name="password" type="password" autocomplete="current-password" required></div>
             <button class="button button--primary academic__submit" type="submit">Iniciar sesión</button>
+            <button id="portal-show-register" class="button button--secondary academic__switch" type="button">Crear una cuenta</button>
+          </form>
+          <form id="portal-register" method="post" hidden novalidate>
+            <p>Crea una cuenta para acceder al curso de tu código.</p>
+            <div class="academic__field"><label for="portal-register-course">Curso</label><select id="portal-register-course" name="course_id" required><option value="">Selecciona un curso</option><option value="logica">Lógica Digital</option><option value="micropython">Programación en MicroPython con ESP32</option><option value="iot">IoT con ESP32</option></select></div>
+            <div class="academic__field"><label for="portal-register-code">Código de activación</label><input id="portal-register-code" name="code" type="text" autocomplete="off" aria-describedby="portal-code-help" required><small id="portal-code-help">Introduce el código único de activación suministrado con tu producto; es diferente del código identificador del equipo. Máximo 256 bytes UTF-8, sin caracteres de control.</small></div>
+            <div class="academic__field"><label for="portal-register-username">Nombre de usuario</label><input id="portal-register-username" name="username" type="text" autocomplete="username" aria-describedby="portal-username-help" required><small id="portal-username-help">Máximo 128 bytes UTF-8, sin caracteres de control.</small></div>
+            <div class="academic__field"><label for="portal-register-password">Contraseña</label><input id="portal-register-password" name="password" type="password" autocomplete="new-password" aria-describedby="portal-password-help" required><small id="portal-password-help">Debe tener entre 8 y 72 bytes UTF-8, contener texto y no incluir caracteres de control.</small></div>
+            <div class="academic__field"><label for="portal-register-confirm">Confirmación de contraseña</label><input id="portal-register-confirm" type="password" autocomplete="new-password" required></div>
+            <button class="button button--primary academic__submit" type="submit">Crear cuenta</button>
+            <button id="portal-show-login" class="button button--secondary academic__switch" type="button">Volver al inicio de sesión</button>
           </form>
         </div>
       </section>
@@ -90,9 +101,9 @@
       <p id="dashboard-unknown" hidden>Hay cursos habilitados que aún no están disponibles en este portal.</p>
       <p id="portal-empty" hidden>Esta cuenta no tiene cursos habilitados actualmente.</p>
     </section>
-    <details class="academic__legacy">
+    <details id="portal-legacy" class="academic__legacy">
       <summary>Registro o activación por curso (alternativa temporal)</summary>
-      <p>Para registrar una cuenta o activar el acceso con tu código, utiliza el formulario anterior del curso correspondiente.</p>
+      <p>Si necesitas el acceso anterior, selecciona el formulario del curso correspondiente.</p>
       <ul>
         <li><a href="/products/curso_logica/login.html">Acceso a Lógica Digital</a></li>
         <li><a href="/products/curso_micropython/login.html">Acceso a MicroPython</a></li>

@@ -50,6 +50,28 @@ test('errores no consumen códigos y las contraseñas se miden en bytes UTF-8', 
   assert.equal(register(api, 'QZDEMB2345', 'micropython', 'otro').status, 200);
 });
 
+test('registro simulado valida bytes y controles sin consumir el código', () => {
+  const api = create('sin-sesion');
+  const code = 'QZDEMA2345';
+  for (const username of ['', '  ', 'a'.repeat(129), 'é'.repeat(64) + 'a'])
+    assert.equal(register(api, code, 'logica', username).status, 400);
+  for (const password of ['a'.repeat(7), 'a'.repeat(73), 'é'.repeat(3) + 'a', '😀'.repeat(18) + 'a'])
+    assert.equal(register(api, code, 'logica', 'nuevo', password).status, 400);
+  for (const point of [...Array(32).keys(), 127]) {
+    const control = String.fromCharCode(point);
+    assert.equal(register(api, code + control, 'logica', 'nuevo').status, 400);
+    assert.equal(register(api, code, 'logica', 'nuevo' + control).status, 400);
+    assert.equal(register(api, code, 'logica', 'nuevo', 'clave-local' + control).status, 400);
+  }
+  assert.equal(register(api, code, 'otro', 'nuevo').status, 400);
+  const username = 'é'.repeat(64), password = '😀'.repeat(18);
+  assert.equal(register(api, code, 'logica', username, password).status, 200);
+  assert.equal(login(api, username, password).status, 200);
+  assert.equal(session(api).data.user.username, username);
+  assert.equal(register(api, 'QZDEMB2345', 'micropython', '  usuario  ', '  clave123  ').status, 200);
+  assert.equal(login(api, '  usuario  ', '  clave123  ').status, 200);
+});
+
 test('progreso y datos parciales permanecen aislados por identidad y se restablecen', () => {
   const api = create('progreso-parcial');
   assert.equal(progress(api, 'logica', user.id).data.completadas.length, 1);

@@ -1,4 +1,9 @@
 const { user, credentials, activationCodes } = require('./mock-scenarios.cjs');
+const { TextEncoder } = require('node:util');
+
+const encoder = new TextEncoder();
+const validText = (value, min, max) => typeof value === 'string' && value.trim() !== '' &&
+  !/[\u0000-\u001f\u007f]/.test(value) && encoder.encode(value).length >= min && encoder.encode(value).length <= max;
 
 // Estado en memoria del simulador; no se crean cookies ni sesiones reales.
 function createMockSession(scenario) {
@@ -13,9 +18,8 @@ function createMockSession(scenario) {
     session: () => ({ role: 'student', user: current.user, courseIds: [...current.courseIds], expiresAt }),
     register(body) {
       const { code, username, password, course_id: courseId } = body || {};
-      if (typeof code !== 'string' || !code.trim() || typeof username !== 'string' || !username.trim() ||
-          typeof password !== 'string' || !password.trim() || Buffer.byteLength(password, 'utf8') < 8 ||
-          Buffer.byteLength(password, 'utf8') > 72 || typeof courseId !== 'string' || codes.get(code) !== courseId)
+      if (!validText(code, 1, 256) || !validText(username, 1, 128) || !validText(password, 8, 72) ||
+          !['logica', 'micropython', 'iot'].includes(courseId) || codes.get(code) !== courseId)
         return { status: 400, data: { error: 'Datos inválidos' } };
       if (accounts.has(username)) return { status: 409, data: { error: 'Usuario ya existe' } };
       const account = { user: { id: `preview-student-${String(nextId++).padStart(3, '0')}-new`, username },

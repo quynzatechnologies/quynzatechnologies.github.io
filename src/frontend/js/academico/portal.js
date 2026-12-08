@@ -5,6 +5,16 @@
     const username = document.getElementById("portal-username");
     const password = document.getElementById("portal-password");
     const submit = form.querySelector('button[type="submit"]');
+    const register = document.getElementById("portal-register");
+    const registerSubmit = register.querySelector('button[type="submit"]');
+    const registerCourse = document.getElementById("portal-register-course");
+    const registerCode = document.getElementById("portal-register-code");
+    const registerUsername = document.getElementById("portal-register-username");
+    const registerPassword = document.getElementById("portal-register-password");
+    const registerConfirm = document.getElementById("portal-register-confirm");
+    const showRegister = document.getElementById("portal-show-register");
+    const showLogin = document.getElementById("portal-show-login");
+    const legacy = document.getElementById("portal-legacy");
     const courses = document.getElementById("portal-courses");
     const cards = [...courses.querySelectorAll("[data-course]")];
     const intro = document.getElementById("portal-course-intro");
@@ -49,7 +59,12 @@
         publicHeader.hidden = false;
         publicFooter.hidden = false;
         layout.hidden = false;
+        legacy.hidden = false;
         cards.forEach(card => { card.hidden = true; });
+    }
+    function clearRegistrationSecrets() {
+        registerPassword.value = "";
+        registerConfirm.value = "";
     }
     function message(text, canRetry) {
         status.textContent = text;
@@ -58,15 +73,21 @@
     function loginView(text, canRetry) {
         clearView();
         layout.hidden = false;
+        register.hidden = true;
+        clearRegistrationSecrets();
         form.hidden = false;
         message(text, canRetry);
     }
     function busy(value) {
         pending = value;
         submit.disabled = value;
+        registerSubmit.disabled = value;
+        showRegister.disabled = value;
+        showLogin.disabled = value;
         retry.disabled = value;
         logout.disabled = value;
         form.setAttribute("aria-busy", String(value));
+        register.setAttribute("aria-busy", String(value));
     }
     function errorText(result) {
         return window.QuynzaAPI && typeof window.QuynzaAPI.errorMessage === "function"
@@ -104,7 +125,10 @@
         intro.hidden = count === 0;
         empty.hidden = result.courseIds.length !== 0;
         form.hidden = true;
+        register.hidden = true;
+        clearRegistrationSecrets();
         layout.hidden = true;
+        legacy.hidden = true;
         courses.hidden = false;
         publicHeader.hidden = true;
         publicFooter.hidden = true;
@@ -125,6 +149,8 @@
         logoutNotice = null;
         clearView();
         form.hidden = true;
+        register.hidden = true;
+        clearRegistrationSecrets();
         message("Comprobando la sesión académica…", false);
         busy(true);
         try {
@@ -144,7 +170,7 @@
     }
     form.addEventListener("submit", async event => {
         event.preventDefault();
-        if (pending) return;
+        if (pending || form.hidden) return;
         const turn = ++revision;
         const credentials = { username: username.value, password: password.value };
         busy(true);
@@ -164,6 +190,67 @@
         } catch (_) {
             if (turn === revision) loginView("No se pudo confirmar el ingreso. Inténtalo nuevamente.", true);
         } finally { password.value = ""; busy(false); }
+    });
+    showRegister.addEventListener("click", () => {
+        if (pending || form.hidden) return;
+        ++revision;
+        password.value = "";
+        form.hidden = true;
+        register.hidden = false;
+        message("Completa los datos para crear tu cuenta académica.", false);
+        registerCourse.focus();
+    });
+    showLogin.addEventListener("click", () => {
+        if (pending || register.hidden) return;
+        ++revision;
+        clearRegistrationSecrets();
+        register.hidden = true;
+        form.hidden = false;
+        message("Inicia sesión para acceder a tus cursos.", false);
+        username.focus();
+    });
+    register.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (pending || register.hidden) return;
+        const course_id = registerCourse.value, code = registerCode.value;
+        const registrationUsername = registerUsername.value, registrationPassword = registerPassword.value;
+        const encoder = new TextEncoder();
+        const bytes = value => encoder.encode(value).length;
+        const hasControls = value => /[\u0000-\u001f\u007f]/.test(value);
+        let invalid = null, explanation = "";
+        if (!["logica", "micropython", "iot"].includes(course_id)) { invalid = registerCourse; explanation = "Selecciona un curso."; }
+        else if (!code.trim() || bytes(code) > 256 || hasControls(code)) { invalid = registerCode; explanation = "El código debe contener texto, tener como máximo 256 bytes UTF-8 y no incluir caracteres de control."; }
+        else if (!registrationUsername.trim() || bytes(registrationUsername) > 128 || hasControls(registrationUsername)) { invalid = registerUsername; explanation = "El usuario debe contener texto, tener como máximo 128 bytes UTF-8 y no incluir caracteres de control."; }
+        else if (!registrationPassword.trim() || bytes(registrationPassword) < 8 || bytes(registrationPassword) > 72 || hasControls(registrationPassword)) { invalid = registerPassword; explanation = "La contraseña debe contener texto, tener entre 8 y 72 bytes UTF-8 y no incluir caracteres de control."; }
+        else if (registrationPassword !== registerConfirm.value) { invalid = registerConfirm; explanation = "Las contraseñas no coinciden."; }
+        if (invalid) { message(explanation, false); status.focus(); return; }
+        const turn = ++revision;
+        busy(true);
+        message("Creando la cuenta académica…", false);
+        try {
+            const result = await window.QuynzaAPI.request("/register", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ code, username: registrationUsername, password: registrationPassword, course_id })
+            });
+            if (turn !== revision) return;
+            if (result.ok && result.status === 200 && result.data && result.data.message === "Usuario registrado con éxito") {
+                username.value = registrationUsername;
+                registerCode.value = "";
+                registerUsername.value = "";
+                registerCourse.value = "";
+                loginView("Cuenta creada con éxito. Inicia sesión con tu usuario y contraseña.", false);
+                status.focus();
+            } else {
+                const knownFailure = !result.ok && (result.type !== "http" || [400, 409, 429].includes(result.status) || result.status >= 500);
+                message(window.QuynzaAPI.errorMessage(knownFailure ? result : { type: "unexpected" }, true), false);
+                status.focus();
+            }
+        } catch (_) {
+            if (turn === revision) {
+                message(window.QuynzaAPI.errorMessage({ type: "unexpected" }, true), false);
+                status.focus();
+            }
+        } finally { clearRegistrationSecrets(); busy(false); }
     });
     logout.addEventListener("click", async () => {
         if (pending) return;
@@ -202,7 +289,7 @@
             loginView("La sesión ha cambiado. Vuelve a comprobarla o inicia sesión nuevamente.", true);
         }
     });
-    window.addEventListener("pagehide", () => { ++revision; clearView(); form.hidden = true; if (window.QuynzaSession) window.QuynzaSession.invalidate(role); });
+    window.addEventListener("pagehide", () => { ++revision; clearView(); form.hidden = true; register.hidden = true; password.value = ""; clearRegistrationSecrets(); if (window.QuynzaSession) window.QuynzaSession.invalidate(role); });
     window.addEventListener("pageshow", event => { if (event.persisted) window.location.reload(); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && identity) check(); });
     check();

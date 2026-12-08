@@ -51,8 +51,10 @@ test('guardas, controladores y contenido ajeno a los enlaces permanecen íntegro
 function portalEnv({ query = '', blocked = false, result = { ok: false, type: 'absent' } } = {}) {
   const ids = ['portal-login', 'portal-username', 'portal-password', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout', 'portal-login-layout', 'dashboard-title', 'academic-header', 'portal-public-header', 'portal-public-footer'];
   const nodes = Object.fromEntries(ids.map(id => [id, { hidden: false, value: '', handlers: {}, addEventListener(n, f) { this.handlers[n] = f; }, setAttribute() {}, focus() {} }]));
+  for (const id of ['portal-register', 'portal-register-course', 'portal-register-code', 'portal-register-username', 'portal-register-password', 'portal-register-confirm', 'portal-show-register', 'portal-show-login', 'portal-legacy']) nodes[id] = { hidden: false, value: '', handlers: {}, addEventListener(n, f) { this.handlers[n] = f; }, setAttribute() {}, focus() {} };
   const cards = courses.map(course => ({ dataset: { course }, hidden: true }));
   nodes['portal-login'].querySelector = () => ({});
+  nodes['portal-register'].querySelector = () => ({});
   nodes['portal-courses'].querySelectorAll = () => cards;
   const calls = [], handlers = {}, document = { getElementById: id => nodes[id], addEventListener() {}, hidden: false };
   const location = { pathname: portal, search: query, hash: '#contenido', reload() {} };

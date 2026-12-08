@@ -123,6 +123,14 @@ El entorno de `devtools/preview/` incorpora `sin-sesion`, registro ficticio con 
 
 Los tres formularios actuales mantienen sus controladores y usan jQuery desde una URL exacta añadida a la caché local, con el SRI ya declarado en sus páginas. El bloqueo de red por defecto permanece; no se modifican el frontend productivo ni el backend. La interfaz unificada y los requisitos legales quedan para etapas posteriores. Las pruebas automatizadas y la revisión integrada en navegador quedan pendientes, según `docs/testing.md`.
 
+# GEN-03.H.2: registro académico unificado
+
+El panel existente alterna ingreso y creación de cuenta, con selección explícita de Lógica Digital, MicroPython o IoT y una explicación del código de activación. El registro envía el código, usuario, contraseña y curso sin transformarlos mediante `QuynzaAPI.request`; la confirmación de contraseña se verifica solo en el cliente. Según el contrato de `api/register.js` de `develop` en `backend_quynza_pages`, el código admite hasta 256 bytes UTF-8, el usuario hasta 128 y la contraseña entre 8 y 72. Los tres deben contener texto tras `trim()` y no incluir caracteres de control U+0000–U+001F ni U+007F; `trim()` se usa solo para comprobar, sin modificar el envío. El simulador H.1 aplica las mismas restricciones, además de exigir un código ficticio válido para el curso.
+
+Solo la respuesta HTTP 200 con el mensaje esperado confirma la creación: se limpia el código y las contraseñas, se ofrece el usuario en el formulario de ingreso y no se inicia sesión. Los errores usan los mensajes seguros del cliente API; una respuesta incierta recomienda intentar ingresar antes de repetir el registro. El controlador comparte el bloqueo de operaciones y las revisiones de sesión existentes, sin crear derechos ni sesiones. Los enlaces anteriores permanecen como alternativa secundaria y se ocultan durante una sesión válida.
+
+La estructura del formulario permite añadir después información y controles del proyecto LEG sin anticipar textos, autorizaciones ni datos adicionales. Los cambios legales y de backend quedan fuera de esta etapa. La verificación visual, accesible e integrada y las suites siguen pendientes; véase `docs/testing.md`.
+
 # GEN-03.G: rutas académicas y compatibilidad
 
 Las fichas de MicroPython, IoT y Lógica Digital dirigen el acceso de estudiantes a `/portal-academico/`. El catálogo y las fichas mantienen sus rutas; Inteligencia Artificial continúa como presentación pública. El portal conserva enlaces a los formularios anteriores como alternativa temporal para registro y activación con código. No se ha creado registro unificado ni se han modificado los formularios, controladores o contratos existentes.

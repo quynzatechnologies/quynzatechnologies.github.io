@@ -17,9 +17,11 @@ function environment(getSession, logoutResult = { ok: true, remoteRevoked: true 
   const handlers = {}, timers = [], calls = [];
   const names = ['portal-login', 'portal-username', 'portal-password', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout', 'portal-login-layout', 'dashboard-title', 'academic-header', 'portal-public-header', 'portal-public-footer'];
   const nodes = Object.fromEntries(names.map(id => [id, { hidden: false, handlers: {}, value: '', addEventListener(name, fn) { this.handlers[name] = fn; }, setAttribute() {}, focus() {} }]));
+  for (const id of ['portal-register', 'portal-register-course', 'portal-register-code', 'portal-register-username', 'portal-register-password', 'portal-register-confirm', 'portal-show-register', 'portal-show-login', 'portal-legacy']) nodes[id] = { hidden: false, handlers: {}, value: '', addEventListener(name, fn) { this.handlers[name] = fn; }, setAttribute() {}, focus() {} };
   nodes['academic-header'].hidden = true;
   nodes['portal-courses'].hidden = true;
   nodes['portal-login'].querySelector = () => ({});
+  nodes['portal-register'].querySelector = () => ({});
   const cards = ['logica', 'micropython', 'iot'].map(course => ({ dataset: { course }, hidden: true }));
   nodes['portal-courses'].querySelectorAll = () => cards;
   let now = Date.now(), blocked = false, lost;

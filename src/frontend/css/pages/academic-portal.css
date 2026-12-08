@@ -20,7 +20,9 @@
 .academic__status { margin-block: 1.4rem; padding: .9rem 1rem; border-left: 3px solid var(--cyan); background: var(--light); overflow-wrap: anywhere; }
 .academic__field { display: grid; gap: .35rem; margin-top: 1.2rem; }
 .academic__field label { color: var(--petrol); font-weight: 700; }
-.academic__field input { width: 100%; min-height: 3rem; padding: .7rem .85rem; border: 1px solid #667e82; border-radius: var(--radius-sm); background: var(--white); color: var(--graphite); }
+.academic__field input, .academic__field select { width: 100%; min-width: 0; max-width: 100%; min-height: 3rem; padding: .7rem .85rem; border: 1px solid #667e82; border-radius: var(--radius-sm); background: var(--white); color: var(--graphite); }
+.academic__field small { overflow-wrap: anywhere; }
+.academic__switch { width: 100%; margin-top: .75rem; }
 .academic__submit { width: 100%; margin-top: 1.5rem; }
 .academic__courses { display: grid; gap: .75rem; margin-block: 1.25rem; }
 .academic__course { min-width: 0; padding: 1rem 1.15rem; border: 1px solid #dce5e7; border-left: 4px solid var(--cyan); border-radius: var(--radius-sm); }

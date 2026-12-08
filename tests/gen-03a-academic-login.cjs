@@ -20,9 +20,11 @@ function environment(options = {}) {
   }
   const ids = ['portal-login', 'portal-username', 'portal-password', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout', 'portal-login-layout', 'dashboard-title', 'academic-header', 'portal-public-header', 'portal-public-footer'];
   const nodes = Object.fromEntries(ids.map(id => [id, node(id)]));
+  for (const id of ['portal-register', 'portal-register-course', 'portal-register-code', 'portal-register-username', 'portal-register-password', 'portal-register-confirm', 'portal-show-register', 'portal-show-login', 'portal-legacy']) nodes[id] = node(id);
   const submit = node('submit');
   const cards = ['logica', 'micropython', 'iot'].map(id => Object.assign(node(id), { dataset: { course: id }, hidden: true }));
   nodes['portal-login'].querySelector = () => submit;
+  nodes['portal-register'].querySelector = () => node('register-submit');
   nodes['portal-courses'].querySelectorAll = () => cards;
   let blocked = !!options.blocked, generation = 'g1', now = Date.now();
   class Clock extends Date { static now() { return now; } }
@@ -54,7 +56,8 @@ test('formulario accesible, recursos, destinos y accesos anteriores', () => {
   assert.match(html, /id="portal-status"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.match(html, /id="portal-login"[^>]*hidden/);
   assert.match(html, /id="portal-courses" hidden/);
-  assert.doesNotMatch(html, /jquery|bootstrap|style\.(?:default|sections|navbar)|<form[^>]*(?:register|registro)/i);
+  assert.doesNotMatch(html, /jquery|bootstrap|style\.(?:default|sections|navbar)/i);
+  assert.match(html, /<form id="portal-register"[^>]*hidden/);
   for (const name of ['logica', 'micropython', 'iot']) {
     for (const dest of [`products/curso_${name}/contenido/index.html`, `products/curso_${name}/login.html`]) assert.ok(fs.existsSync(path.join(root, dest)), dest);
     assert.ok(html.includes(`/products/curso_${name}/contenido/`));

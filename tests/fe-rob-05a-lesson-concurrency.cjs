@@ -21,7 +21,7 @@ function fixture(course, realButton = false) {
     appendChild(el) { if (realButton) elements[el.id] = el; }, contains(el) { return elements['btn-completar'] === el; } };
   const elements = { content, 'btn-prev': { style: {}, dataset: {} }, 'btn-next': { style: {}, dataset: {} } };
   const document = { title: '', addEventListener() {}, getElementById: id => elements[id] || null,
-    querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ style: {},
+    querySelector: () => null, querySelectorAll: () => [], createElement: () => ({ style: {}, dataset: {},
       addEventListener(type, fn) { this[type] = fn; }, focus() { document.activeElement = this; },
       remove() { if (elements[this.id] === this) delete elements[this.id]; } }) };
   const guard = { isAuthorized: () => !!identity && allowed, identity: () => identity, hasCourseAccess: () => !!identity && allowed };

@@ -8,7 +8,7 @@ function deferred() { let resolve; const promise = new Promise(r => { resolve = 
 
 // DOM mínimo: conserva nodos y texto como el navegador; nunca interpreta código curricular como HTML.
 class Element {
-  constructor(text = '') { this.childNodes = []; this.parentNode = null; this.value = text; this.style = {}; this.handlers = {}; this.classList = { values: new Set(), add: x => this.classList.values.add(x) }; }
+  constructor(text = '') { this.childNodes = []; this.parentNode = null; this.value = text; this.style = {}; this.dataset = {}; this.handlers = {}; this.classList = { values: new Set(), add: x => this.classList.values.add(x) }; }
   get textContent() { return this.childNodes.length ? this.childNodes.map(x => x.textContent).join('') : this.value; }
   set textContent(x) { this.childNodes = []; this.value = String(x); }
   appendChild(n) { if (n.parentNode) n.parentNode.removeChild(n); this.childNodes.push(n); n.parentNode = this; return n; }

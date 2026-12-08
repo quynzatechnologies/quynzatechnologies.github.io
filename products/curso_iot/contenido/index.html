@@ -1,5 +1,5 @@
 ﻿<!DOCTYPE html>
-<html lang="es" data-auth-role="student" data-auth-course="iot" data-auth-login="/products/curso_iot/login.html">
+<html lang="es" data-auth-role="student" data-auth-course="iot" data-auth-login="/portal-academico/">
 
 <head>
     <meta charset="UTF-8">
@@ -14,6 +14,7 @@
     <script src="/js/course_data.js"></script>
     <script src="/js/progreso_api.js"></script>
     <script src="/js/progreso_state.js"></script>
+    <script src="/js/academico/progress-view.js"></script>
     <script src="/js/logout_student.js" defer></script>
     <script src="/js/loader_iot.js" defer></script>
 
@@ -31,6 +32,12 @@
     <link rel="stylesheet" href="/css/style.default.clean.css" id="theme-stylesheet-default">
     <link rel="stylesheet" href="/css/style.sections.css" id="theme-stylesheet-sections">
     <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
+    <link rel="stylesheet" href="/css/core/tokens.css">
+    <link rel="stylesheet" href="/css/components/academic-header.css">
+    <link rel="stylesheet" href="/css/components/academic-sidebar.css">
+    <link rel="stylesheet" href="/css/components/academic-lesson.css">
+    <link rel="stylesheet" href="/css/components/academic-progress.css">
+    <link rel="stylesheet" href="/css/components/academic-classroom.css">
 
     <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
     <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
@@ -61,29 +68,35 @@
     <meta name="generator" content="Hugo 0.134.1">
 </head>
 
-<body>
+<body class="academic-learning">
     <section id="auth-guard-status" role="status">
         <p id="auth-guard-message">Comprobando la sesión…</p>
         <button id="auth-guard-retry" type="button" hidden>Reintentar</button>
-        <a href="/products/curso_iot/login.html">Cambiar de cuenta</a>
+        <a href="/portal-academico/">Ir a Mis cursos; cerrar sesión allí para cambiar de cuenta</a>
     </section>
     <div id="all" hidden>
-        <header id="header-comm-container"></header>
-        <header id="header-nav-main-container"></header>
+        <header class="academic-header">
+          <div class="academic-header__inner">
+            <a class="academic-header__brand" href="/portal-academico/">Quynza <span>Academia</span></a>
+            <nav class="academic-header__nav" aria-label="Navegación académica">
+              <a class="academic-header__link academic-header__courses" href="/portal-academico/">Mis cursos</a>
+              <a class="academic-header__link" href="/">Sitio web</a>
+              <button class="academic-header__logout" id="cerrar-sesion" type="button" onclick="cerrarSesion()">Cerrar sesión</button>
+            </nav>
+          </div>
+        </header>
 
         <main>
             <div class="main">
-                <div class="div-content">
-                    <button type="button" id="toggle-sidebar-iot" aria-label="Mostrar u ocultar menú académico" aria-controls="aside-nav-curso-iot-container" aria-expanded="true">☰ Menú</button>
-                    <div id="aside-nav-curso-iot-container"></div>
+                <div class="div-content academic-classroom">
+                    <button type="button" class="academic-sidebar-toggle" id="toggle-sidebar-iot" aria-label="Mostrar u ocultar menú académico" aria-controls="aside-nav-curso-iot-container" aria-expanded="true">☰ Menú</button>
+                    <div class="academic-sidebar" id="aside-nav-curso-iot-container"></div>
 
-                    <div id="content-curso">
+                    <div id="content-curso" class="academic-lesson">
                         <div id="heading-breadcrumbs">
                             <div class="row">
                                 <h1>Curso de IoT</h1>
                                 <div id="usuario-curso" class="user-label"></div>
-                                <button id="cerrar-sesion" class="btn btn-neutral float-right"
-                                        onclick="cerrarSesion()">Cerrar sesión</button>
                             </div>
                         </div>
 
@@ -107,8 +120,6 @@
             </div>
         </main>
 
-        <footer class="footer" id="footer-main-container"></footer>
-        <div class="copyright" id="footer-copyright-container"></div>
     </div>
 </body>
 </html>

@@ -29,7 +29,16 @@
                 status = response.status;
                 if (options.includeRetryAfter === true && status === 429 && response.headers) {
                     const value = response.headers.get("retry-after");
-                    if (typeof value === "string" && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 900)
+                    if (options.retryAfterMode === "activation" && typeof value === "string") {
+                        if (/^\d+$/.test(value)) {
+                            const seconds = Number(value);
+                            // Un intervalo enorme se conserva como espera máxima representable.
+                            retryAfter = Number.isSafeInteger(seconds) ? seconds : Math.floor(Number.MAX_SAFE_INTEGER / 1000);
+                        } else if (/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun), \d{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4} \d{2}:\d{2}:\d{2} GMT$/.test(value)) {
+                            const date = Date.parse(value);
+                            if (Number.isFinite(date)) retryAfter = Math.max(0, Math.ceil((date - Date.now()) / 1000));
+                        }
+                    } else if (typeof value === "string" && /^\d+$/.test(value) && Number(value) >= 1 && Number(value) <= 900)
                         retryAfter = Number(value);
                 }
                 const limit = 2 * 1024 * 1024;

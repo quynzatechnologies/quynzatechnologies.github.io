@@ -1,0 +1,97 @@
+.academic-learning #all .academic-sidebar-toggle {
+  position: static;
+  justify-self: start;
+  margin: 0;
+  padding: 9px 13px;
+  min-height: 40px;
+  border: 1px solid #9bcbd1;
+  border-radius: 6px;
+  background: var(--white, #fff);
+  color: var(--petrol, #142f36);
+  font: 700 14px/1.3 var(--font-body, sans-serif);
+  cursor: pointer;
+}
+.academic-learning #all .academic-sidebar-toggle:hover { background: var(--cyan-soft, #e5f6f8); }
+.academic-learning #all .academic-sidebar {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #d4e3e5;
+  border-radius: 8px;
+  background: var(--white, #fff);
+  transition: none;
+}
+.academic-learning #all .academic-sidebar.is-collapsed { display: none; }
+.academic-learning #all .academic-sidebar .sidebar { padding: 0; background: transparent; }
+.academic-learning #all .academic-sidebar .sidebar ul,
+.academic-learning #all .academic-sidebar .sidebar > ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+  background: transparent;
+}
+.academic-learning #all .academic-sidebar .sidebar li,
+.academic-learning #all .academic-sidebar .sidebar li:hover {
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+  background: transparent;
+}
+.academic-learning #all .academic-sidebar .sidebar li.has-submenu {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 38px;
+  align-items: start;
+}
+.academic-learning #all .academic-sidebar .sidebar li > ul {
+  grid-column: 1 / -1;
+  margin: 2px 0 4px 10px;
+  padding-left: 9px;
+  border-left: 1px solid #c9e3e6;
+}
+.academic-learning #all .academic-sidebar .sidebar li > ul[hidden] { display: none; }
+.academic-learning #all .academic-sidebar .sidebar li.open > ul:not([hidden]) { display: block; }
+.academic-learning #all .academic-sidebar .sidebar li > a,
+.academic-learning #all .academic-sidebar .sidebar li:hover > a {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 5px;
+  color: var(--petrol, #142f36);
+  font: 400 14px/1.4 var(--font-body, sans-serif);
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.academic-learning #all .academic-sidebar .sidebar .toctree-l1 > a { font-weight: 700; }
+.academic-learning #all .academic-sidebar .sidebar li.open > a { font-weight: 700; }
+.academic-learning #all .academic-sidebar .sidebar li > a:hover { background: var(--cyan-soft, #e5f6f8); text-decoration: underline; }
+.academic-learning #all .academic-sidebar .sidebar li > a.active {
+  background: #d9f2f5;
+  box-shadow: inset 3px 0 #168397;
+  color: #0a4954;
+  font-weight: 700;
+}
+.academic-learning #all .academic-sidebar .sidebar li > a.completed { color: #21602d; }
+.academic-learning #all .academic-sidebar .sidebar li > a.active.completed { color: #174c23; }
+.academic-learning #all .academic-sidebar .sidebar button.submenu-toggle {
+  width: 38px;
+  min-height: 38px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #175965;
+  font: 700 18px/1 var(--font-body, sans-serif);
+  cursor: pointer;
+  transition: none;
+}
+.academic-learning #all .academic-sidebar .sidebar button.submenu-toggle:hover { background: var(--cyan-soft, #e5f6f8); }
+.academic-learning #all .academic-sidebar .sidebar button.submenu-toggle.open { transform: rotate(90deg); }
+.academic-learning :is(.academic-sidebar-toggle, .academic-sidebar a, .academic-sidebar button):focus-visible {
+  outline: 3px solid #08768a;
+  outline-offset: 2px;
+}

@@ -51,6 +51,7 @@
         } catch (_) { return false; }
     }
     function withSharedSession(role, operation) { path(role); return coordinate(role, "shared", operation); }
+    function withExclusiveSession(role, operation) { path(role); return coordinate(role, "exclusive", operation); }
     function coordinate(role, mode, operation) {
         const locks = window.navigator && window.navigator.locks;
         if (!locks || typeof locks.request !== "function") return Promise.resolve({ ok: false, type: "locks-unavailable" });
@@ -174,5 +175,5 @@
         ++versions[role];
         identities[role] = null;
     }
-    window.QuynzaSession = { login, getSession, logout, identity, isBlocked, block, invalidate, generation, withSharedSession };
+    window.QuynzaSession = { login, getSession, logout, identity, isBlocked, block, invalidate, generation, withSharedSession, withExclusiveSession };
 })(window);

@@ -24,22 +24,92 @@
   <link rel="stylesheet" href="/css/components/navigation.css">
   <link rel="stylesheet" href="/css/components/footer.css">
   <link rel="stylesheet" href="/css/pages/academic-portal.css">
+  <link rel="stylesheet" href="/css/pages/academic-dashboard.css">
+  <link rel="stylesheet" href="/css/components/academic-header.css">
   <script src="/js/load_html_created.js" defer></script>
+  <script src="/js/api_client.js" defer></script>
+  <script src="/js/auth_session.js" defer></script>
+  <script src="/js/course_data.js" defer></script>
+  <script src="/js/academico/dashboard.js" defer></script>
+  <script src="/js/academico/activation.js" defer></script>
+  <script src="/js/academico/portal.js" defer></script>
 </head>
 <body>
   <a class="academic-skip" href="#contenido">Saltar al contenido</a>
-  <header><div id="header-comm-container"></div><div id="header-nav-main-container"></div></header>
-  <main id="contenido" class="academic container">
-    <p class="academic__eyebrow">Para estudiantes</p>
-    <h1>Portal académico</h1>
-    <p class="academic__intro">Selecciona el acceso correspondiente a tu curso.</p>
-    <div class="academic__grid">
-      <article class="card academic__card"><div class="card__body"><h2>Curso de Lógica Digital</h2><a href="/products/curso_logica/login.html">Ir al acceso: Curso de Lógica Digital →</a></div></article>
-      <article class="card academic__card"><div class="card__body"><h2>Curso de Programación en MicroPython con ESP32</h2><a href="/products/curso_micropython/login.html">Ir al acceso: Curso de Programación en MicroPython con ESP32 →</a></div></article>
-      <article class="card academic__card"><div class="card__body"><h2>Curso de IoT con ESP32</h2><a href="/products/curso_iot/login.html">Ir al acceso: Curso de IoT con ESP32 →</a></div></article>
+  <header id="portal-public-header"><div id="header-comm-container"></div><div id="header-nav-main-container"></div></header>
+  <header class="academic-header" id="academic-header" hidden>
+    <div class="academic-header__inner">
+      <a class="academic-header__brand" href="/portal-academico/">Quynza <span>Academia</span></a>
+      <nav class="academic-header__nav" aria-label="Navegación académica">
+        <a class="academic-header__link academic-header__courses" href="/portal-academico/" aria-current="page">Mis cursos</a>
+        <a class="academic-header__link" href="/">Sitio web</a>
+        <button class="academic-header__logout" id="portal-logout" type="button">Cerrar sesión</button>
+      </nav>
     </div>
-    <p class="academic__note">Para conocer la oferta formativa, visita el <a href="/cursos/">catálogo de cursos</a>.</p>
+  </header>
+  <main id="contenido" class="academic container">
+    <div id="portal-login-layout" class="academic__layout">
+      <section class="academic__welcome" aria-labelledby="portal-title">
+        <p class="academic__eyebrow">Espacio de aprendizaje · Quynza</p>
+        <h1 id="portal-title">Tu acceso al conocimiento</h1>
+        <p class="academic__intro">Un espacio para continuar aprendiendo tecnología, electrónica y programación.</p>
+        <div class="academic__motif" aria-hidden="true"><span>01</span><span> / </span><span>APRENDER</span><span class="academic__line"></span><span>→</span></div>
+        <p class="academic__catalog">¿Quieres conocer nuestra oferta formativa? <a href="/cursos/">Explora los cursos</a>.</p>
+      </section>
+      <section class="academic__panel card" aria-labelledby="access-title">
+        <div class="academic__panel-inner">
+          <p class="academic__label">Portal académico</p>
+          <h2 id="access-title">Tu espacio de aprendizaje</h2>
+          <p id="portal-status" class="academic__status" role="status" aria-live="polite" tabindex="-1">Comprobando la sesión académica…</p>
+          <noscript><p class="academic__status">Activa JavaScript para usar el acceso académico.</p></noscript>
+          <button id="portal-retry" class="button button--secondary" type="button" hidden>Volver a comprobar</button>
+          <form id="portal-login" method="post" hidden>
+            <p>Ingresa con tu cuenta académica existente.</p>
+            <div class="academic__field"><label for="portal-username">Usuario</label><input id="portal-username" name="username" type="text" autocomplete="username" required></div>
+            <div class="academic__field"><label for="portal-password">Contraseña</label><input id="portal-password" name="password" type="password" autocomplete="current-password" required></div>
+            <button class="button button--primary academic__submit" type="submit">Iniciar sesión</button>
+            <button id="portal-show-register" class="button button--secondary academic__switch" type="button">Crear una cuenta</button>
+          </form>
+          <form id="portal-register" method="post" hidden novalidate>
+            <p>Crea una cuenta para acceder a los cursos de tu producto.</p>
+            <div class="academic__field"><label for="portal-register-course">Curso</label><select id="portal-register-course" name="course_id" aria-describedby="portal-course-help" required><option value="">Selecciona un curso</option><option value="logica">Lógica Digital</option><option value="micropython">Programación en MicroPython con ESP32</option><option value="iot">IoT con ESP32</option></select><small id="portal-course-help">Selecciona uno de los cursos compatibles con tu código; se habilitarán todos los cursos incluidos con tu producto.</small></div>
+            <div class="academic__field"><label for="portal-register-code">Código de activación</label><input id="portal-register-code" name="code" type="text" autocomplete="off" aria-describedby="portal-code-help" required><small id="portal-code-help">Introduce el código único de activación suministrado con tu producto; es diferente del código identificador del equipo. Máximo 256 bytes UTF-8, sin caracteres de control.</small></div>
+            <div class="academic__field"><label for="portal-register-username">Nombre de usuario</label><input id="portal-register-username" name="username" type="text" autocomplete="username" aria-describedby="portal-username-help" required><small id="portal-username-help">Máximo 128 bytes UTF-8, sin caracteres de control.</small></div>
+            <div class="academic__field"><label for="portal-register-password">Contraseña</label><input id="portal-register-password" name="password" type="password" autocomplete="new-password" aria-describedby="portal-password-help" required><small id="portal-password-help">Debe tener entre 8 y 72 bytes UTF-8, contener texto y no incluir caracteres de control.</small></div>
+            <div class="academic__field"><label for="portal-register-confirm">Confirmación de contraseña</label><input id="portal-register-confirm" type="password" autocomplete="new-password" required></div>
+            <button class="button button--primary academic__submit" type="submit">Crear cuenta</button>
+            <button id="portal-show-login" class="button button--secondary academic__switch" type="button">Volver al inicio de sesión</button>
+          </form>
+        </div>
+      </section>
+    </div>
+    <section id="portal-courses" hidden aria-labelledby="dashboard-title">
+      <div class="dashboard__hero">
+        <div><p class="dashboard__eyebrow">Tu espacio de aprendizaje · Quynza</p><h1 id="dashboard-title" tabindex="-1">Mi aprendizaje</h1><p id="dashboard-greeting"></p></div>
+      </div>
+      <div class="dashboard__stats" aria-label="Resumen académico">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 2v2m4-2v2m4-2v2M8 20v2m4-2v2m4-2v2M2 8h2m-2 4h2m-2 4h2m16-8h2m-2 4h2m-2 4h2M8 8h8v8H8z"/></svg><strong id="dashboard-enabled">0</strong><span>Cursos habilitados</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong id="dashboard-in-progress">—</strong><span>En progreso</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M4 12l5 5L20 6"/><path d="M20 12v7H4V5h10"/></svg><strong id="dashboard-completed">—</strong><span>Completados</span></div>
+      </div>
+      <div class="dashboard__heading"><div><p class="dashboard__eyebrow">Tu recorrido</p><h2>Mis cursos</h2><button id="activation-open" class="button button--secondary dashboard__activation-open" type="button" aria-expanded="false" aria-controls="activation-form">Activar cursos</button></div><p>Progreso registrado en el servidor. Los cambios pendientes de sincronización en los cursos pueden no aparecer aquí. <span id="dashboard-incomplete" hidden>El símbolo ≥ indica que faltan datos de algunos cursos.</span></p></div>
+      <form id="activation-form" class="dashboard__activation" hidden novalidate aria-labelledby="activation-title">
+        <h3 id="activation-title">Activa nuevos cursos</h3>
+        <p>Introduce tu código de activación. El código determina automáticamente los cursos asociados al producto y los añade a tu cuenta.</p>
+        <div class="academic__field"><label for="activation-code">Código de activación</label><input id="activation-code" name="code" type="text" autocomplete="off" aria-describedby="activation-help"><small id="activation-help">El código debe contener texto, tener como máximo 256 bytes UTF-8 y no incluir caracteres de control.</small></div>
+        <p id="activation-status" role="status" aria-live="polite" tabindex="-1"></p>
+        <div class="dashboard__activation-actions"><button id="activation-submit" class="button button--primary" type="submit">Activar cursos</button><button id="activation-cancel" class="button button--secondary" type="button">Cancelar</button></div>
+      </form>
+      <p id="portal-course-intro">Selecciona un curso para continuar.</p>
+      <div class="dashboard__courses">
+        <article class="dashboard__course" data-course="logica" hidden><img src="/img/entrenador_logica-sinbg.png" alt="" loading="lazy"><div class="dashboard__body"><span>01 / Electrónica</span><h3>Curso de Lógica Digital</h3><p class="dashboard__progress">Cargando progreso…</p><progress max="100" hidden aria-label="Progreso de Lógica Digital"></progress><p class="dashboard__last" hidden></p><a class="button button--primary" href="/products/curso_logica/contenido/">Entrar al curso →</a></div></article>
+        <article class="dashboard__course" data-course="micropython" hidden><img src="/img/curso_esp32.png" alt="" loading="lazy"><div class="dashboard__body"><span>02 / Programación</span><h3>Curso de Programación en MicroPython con ESP32</h3><p class="dashboard__progress">Cargando progreso…</p><progress max="100" hidden aria-label="Progreso de MicroPython"></progress><p class="dashboard__last" hidden></p><a class="button button--primary" href="/products/curso_micropython/contenido/">Entrar al curso →</a></div></article>
+        <article class="dashboard__course" data-course="iot" hidden><img src="/img/curso_iot.png" alt="" loading="lazy"><div class="dashboard__body"><span>03 / Conectividad</span><h3>Curso de IoT con ESP32</h3><p class="dashboard__progress">Cargando progreso…</p><progress max="100" hidden aria-label="Progreso de IoT"></progress><p class="dashboard__last" hidden></p><a class="button button--primary" href="/products/curso_iot/contenido/">Entrar al curso →</a></div></article>
+      </div>
+      <p id="dashboard-unknown" hidden>Hay cursos habilitados que aún no están disponibles en este portal.</p>
+      <p id="portal-empty" hidden>Esta cuenta no tiene cursos habilitados actualmente.</p>
+    </section>
   </main>
-  <footer><div id="footer-main-container"></div><div id="footer-copyright-container"></div></footer>
+  <footer id="portal-public-footer"><div id="footer-main-container"></div><div id="footer-copyright-container"></div></footer>
 </body>
 </html>

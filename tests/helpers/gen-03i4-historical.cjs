@@ -7,6 +7,26 @@ function replaceOnce(source, oldValue, newValue, label) {
 }
 
 function withAuthorizedChanges(path, source) {
+  if (path === 'js/load_html_created.js') {
+    const oldBlock = `
+    // El control y el formulario de registro pertenecen al documento, no a un fragmento.
+    if (document.getElementById('toggle-register')) {
+      try {
+        $('#toggle-register').click(function (event) {
+          event.preventDefault();
+          const panel = document.getElementById('register-form-container');
+          const toggle = document.getElementById('toggle-register');
+          if (panel && panel.contains(document.activeElement)) toggle.focus();
+          const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduced) $('#register-form-container').slideToggle(0);
+          else $('#register-form-container').slideToggle();
+        });
+      } catch (error) {
+        console.error('No se pudo inicializar el control de registro.');
+      }
+    }`;
+    return replaceOnce(source, oldBlock, '', path + ': retirada del control de registro');
+  }
   if (path === 'js/auth_session.js') {
     const shared = '    function withSharedSession(role, operation) { path(role); return coordinate(role, "shared", operation); }';
     source = replaceOnce(source, shared, shared + '\n    function withExclusiveSession(role, operation) { path(role); return coordinate(role, "exclusive", operation); }', path + ': bloqueo');

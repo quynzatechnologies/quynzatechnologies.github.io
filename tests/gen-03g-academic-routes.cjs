@@ -17,15 +17,16 @@ const identity = rights => ({ ok: true, user: { id: 'u', username: 'alumno' }, c
 
 test('presentaciones, registro anterior y aulas conservan sus rutas y contratos', () => {
   const index = read('portal-academico/index.html');
-  assert.match(index, /Registro o activación por curso \(alternativa temporal\)/);
+  assert.doesNotMatch(index, /portal-legacy|Registro o activación por curso/);
   for (const course of courses) {
     const base = `products/curso_${course}/`;
     const html = read(base + 'index.html');
     assert.equal(html, before(base + 'index.html').replace(`href="/products/curso_${course}/login.html">Acceso para estudiantes`, 'href="/portal-academico/">Acceso para estudiantes'));
-    assert.ok(index.includes(`href="/products/curso_${course}/login.html"`));
-    for (const file of [base + 'login.html', `js/login_${course}.js`]) assert.equal(read(file), before(file), file);
+    assert.ok(!index.includes(`href="/products/curso_${course}/login.html"`));
     const registration = read(base + 'login.html');
-    for (const id of ['toggle-register', 'register-form', 'code', 'new-usuario', 'new-contraseña']) assert.ok(registration.includes(`id="${id}"`), id);
+    assert.match(registration, /http-equiv="refresh" content="0; url=\/portal-academico\/"/);
+    assert.doesNotMatch(registration, /<form\b|<script\b/i);
+    assert.ok(!fs.existsSync(path.join(root, `js/login_${course}.js`)));
     for (const page of course === 'micropython' ? ['index.html', 'ejercicios.html'] : ['index.html']) {
       const file = base + 'contenido/' + page, html = read(file);
       assert.ok(html.includes(`data-auth-course="${course}" data-auth-login="${portal}"`));
@@ -52,7 +53,7 @@ test('guardas, controladores y contenido ajeno a los enlaces permanecen íntegro
 function portalEnv({ query = '', blocked = false, result = { ok: false, type: 'absent' } } = {}) {
   const ids = ['portal-login', 'portal-username', 'portal-password', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout', 'portal-login-layout', 'dashboard-title', 'academic-header', 'portal-public-header', 'portal-public-footer'];
   const nodes = Object.fromEntries(ids.map(id => [id, { hidden: false, value: '', handlers: {}, addEventListener(n, f) { this.handlers[n] = f; }, setAttribute() {}, focus() {} }]));
-  for (const id of ['portal-register', 'portal-register-course', 'portal-register-code', 'portal-register-username', 'portal-register-password', 'portal-register-confirm', 'portal-show-register', 'portal-show-login', 'portal-legacy']) nodes[id] = { hidden: false, value: '', handlers: {}, addEventListener(n, f) { this.handlers[n] = f; }, setAttribute() {}, focus() {} };
+  for (const id of ['portal-register', 'portal-register-course', 'portal-register-code', 'portal-register-username', 'portal-register-password', 'portal-register-confirm', 'portal-show-register', 'portal-show-login']) nodes[id] = { hidden: false, value: '', handlers: {}, addEventListener(n, f) { this.handlers[n] = f; }, setAttribute() {}, focus() {} };
   const cards = courses.map(course => ({ dataset: { course }, hidden: true }));
   nodes['portal-login'].querySelector = () => ({});
   nodes['portal-register'].querySelector = () => ({});

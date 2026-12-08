@@ -1,3 +1,4 @@
+const legacyAt9795d83 = require('./helpers/gen-03i4-r2-historical.cjs');
 ﻿const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const read=p=>fs.readFileSync(require('path').join(__dirname, '..', p.startsWith('tests/') ? p : 'src/frontend/' + p), 'utf8'), exp='2030-01-01T00:00:00Z', user={id:'90071992547409931234',username:'alice'};
 const good=(role='student')=>({ok:true,status:200,data:{role,user,expiresAt:exp,...(role==='student'?{courseIds:['iot','logica','micropython']}:{})}});
@@ -11,7 +12,7 @@ function formEnv(course, initial, loginResult) {
  const document={addEventListener(name,f){if(name==='DOMContentLoaded')f()},getElementById(id){if(id==='login-admin-form')return form(id);if(id==='admin-login-error')return error;return {value:inputs[id]}}};
  const $=selector=>selector===document?{ready:f=>f()}:{on:(_,f)=>{handlers[selector.slice(1)]=f;form(selector.slice(1))},val:()=>inputs[selector.slice(1)]};
  const context={window:{location},document,$,URLSearchParams,TextEncoder,alert:x=>alerts.push(x),localStorage:{getItem:k=>store[k],setItem:(k,v)=>{store[k]=v}},QuynzaSession:{isBlocked:()=>false,getSession:()=>initial.then(r=>r.ok?{...r,courseIds:[course]}:r),login:async(role,credentials)=>{calls.push([role,credentials]);const r=await loginResult();return r.ok?{...r,courseIds:[course]}:r}},QuynzaAPI:{errorMessage:()=> 'error controlado',request:async(p,o)=>{calls.push([p,o]);return {ok:true,status:200,data:{message:'Usuario registrado con \u00e9xito'}}}}};
- vm.runInNewContext(read(course==='admin'?'admin/js/login_admin.js':'js/login_'+course+'.js'),context);
+ vm.runInNewContext(course==='admin' ? read('admin/js/login_admin.js') : legacyAt9795d83('js/login_'+course+'.js'),context);
  return {form,location,alerts,store,calls,error,submit:id=>handlers[id].call(form(id),{preventDefault(){},stopImmediatePropagation(){}})};
 }
 const resp=(status,data)=>({status,ok:status>=200&&status<300,text:async()=>typeof data==='string'?data:JSON.stringify(data)});
@@ -52,8 +53,8 @@ await t('P34',async()=>{let resolve;let e=formEnv('iot',new Promise(r=>resolve=r
 await t('P35',async()=>{let resolve,e=formEnv('iot',Promise.resolve({ok:false,type:'absent'}),()=>new Promise(r=>resolve=r));let first=e.submit('login-form-iot');await e.submit('login-form-iot');assert.equal(e.calls.length,1);resolve({ok:false,type:'network'});await first});
 await t('P36',async()=>{let e=formEnv('iot',Promise.resolve({ok:false,type:'absent'}),async()=>({ok:false,type:'network'}));await e.submit('login-form-iot');assert.equal(e.form('login-form-iot').button.disabled,false)});
 await t('P37',async()=>{let e=formEnv('iot',Promise.resolve({ok:false,type:'absent'}),async()=>({ok:true}));await e.submit('register-form');assert.equal(e.calls[0][0],'/register');assert.deepEqual(JSON.parse(e.calls[0][1].body),{code:'abc',username:'bob',password:'password',course_id:'iot'});assert.equal(e.calls[0][1].credentials,undefined)});
-await t('P38',()=>{for(const c of ['iot','logica','micropython','admin']){let h=read(c==='admin'?'admin/login_admin.html':'products/curso_'+c+'/login.html');let a=h.indexOf('/js/api_client.js'),b=h.indexOf('/js/auth_session.js'),d=h.indexOf(c==='admin'?'/admin/js/login_admin.js':'/js/login_'+c+'.js');assert.ok(a>=0&&a<b&&b<d)}});
-await t('P39',()=>{for(const c of ['iot','logica','micropython'])assert.ok(read('js/login_'+c+'.js').includes('/products/curso_'+c+'/contenido/'));assert.ok(read('admin/js/login_admin.js').includes('/admin/dashboard_admin.html'))});
-await t('P40',()=>{for(const p of ['js/login_iot.js','js/login_logica.js','js/login_micropython.js','admin/js/login_admin.js'])assert.doesNotMatch(read(p),/localStorage\.(?:setItem|getItem)/)});
+await t('P38',()=>{for(const c of ['iot','logica','micropython','admin']){let h=c==='admin' ? read('admin/login_admin.html') : legacyAt9795d83('products/curso_'+c+'/login.html');let a=h.indexOf('/js/api_client.js'),b=h.indexOf('/js/auth_session.js'),d=h.indexOf(c==='admin'?'/admin/js/login_admin.js':'/js/login_'+c+'.js');assert.ok(a>=0&&a<b&&b<d)}});
+await t('P39',()=>{for(const c of ['iot','logica','micropython'])assert.ok(legacyAt9795d83('js/login_'+c+'.js').includes('/products/curso_'+c+'/contenido/'));assert.ok(read('admin/js/login_admin.js').includes('/admin/dashboard_admin.html'))});
+await t('P40',()=>{for(const p of ['js/login_iot.js','js/login_logica.js','js/login_micropython.js','admin/js/login_admin.js'])assert.doesNotMatch(p.startsWith('admin/') ? read(p) : legacyAt9795d83(p),/localStorage\.(?:setItem|getItem)/)});
 if(failures)process.exitCode=1;
 })();

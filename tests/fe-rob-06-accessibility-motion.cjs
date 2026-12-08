@@ -14,10 +14,8 @@ function label(html, id) {
   assert.match(html, new RegExp(`<label\\b[^>]*\\bfor="${id}"[^>]*>[^<]+</label>`));
 }
 test('etiquetas de ingreso, registro y filtros', () => {
-  for (const course of courses) {
-    const html = read(`products/curso_${course}/login.html`);
-    for (const id of ['usuario', 'contraseña', 'code', 'new-usuario', 'new-contraseña']) label(html, id);
-  }
+  const portal = read('portal-academico/index.html');
+  for (const id of ['portal-username', 'portal-password', 'portal-register-course', 'portal-register-code', 'portal-register-username', 'portal-register-password', 'portal-register-confirm']) label(portal, id);
   const admin = read('admin/login_admin.html');
   for (const id of ['admin-usuario', 'admin-contraseña']) label(admin, id);
   assert.match(admin, /id="admin-login-error" role="alert"/);
@@ -41,7 +39,7 @@ test('foco visible y reduccion selectiva en estilos', () => {
     assert.doesNotMatch(css, /\*\s*\{[^}]*animation-duration/s);
   }
 });
-test('registro conserva slideToggle y evita ocultar el foco', () => {
+test('referencia 9795d83: registro evitaba ocultar el foco', () => {
   for (const reduced of [false, true]) for (const inside of [false, true]) {
     let click, duration, focused = 0;
     const active = {}, panel = { contains: node => node === active && inside };
@@ -51,7 +49,7 @@ test('registro conserva slideToggle y evita ocultar el foco', () => {
     const window = { matchMedia: query => { assert.equal(query, '(prefers-reduced-motion: reduce)'); return { matches: reduced }; } };
     const $ = selector => selector === '#toggle-register' ? { click: fn => { click = fn; } } :
       { slideToggle: (...args) => { duration = args; } };
-    vm.runInNewContext(read('js/load_html_created.js'), { window, document, $, console });
+    vm.runInNewContext(require('./helpers/gen-03i4-r2-historical.cjs')('js/load_html_created.js'), { window, document, $, console });
     let prevented = 0; click({ preventDefault() { prevented++; } });
     assert.equal(prevented, 1); assert.equal(focused, inside ? 1 : 0);
     assert.deepEqual(duration, reduced ? [0] : []);

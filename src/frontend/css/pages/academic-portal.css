@@ -33,7 +33,4 @@
 .academic__course a { font-weight: 700; overflow-wrap: anywhere; }
 #portal-empty { margin-block: 1rem; }
 #portal-retry { margin-bottom: 1rem; }
-.academic__legacy { margin-top: 1.5rem; padding: 1rem 1.25rem; border: 1px solid #dce5e7; border-radius: var(--radius-sm); }
-.academic__legacy summary { color: var(--petrol); font-weight: 700; cursor: pointer; }
-.academic__legacy ul { margin-bottom: 0; padding-left: 1.25rem; }
 @media (max-width: 48rem) { .academic__layout { grid-template-columns: minmax(0, 1fr); } .academic__motif { margin-block: 2rem; } }

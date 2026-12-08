@@ -51,7 +51,7 @@ test('recursos y rutas representativos se conservan', () => {
   for (const [file, tokens] of Object.entries({
     'index.html': ['/img/banner_vacio.png', '/quehacemos/', '/contact/'],
     'products/tractomula/index.html': ['/img/video-tractomula.mp4', 'controls'],
-    'products/curso_iot/login.html': ['id="login-form-iot"', 'id="register-form"'],
+    'portal-academico/index.html': ['id="portal-login"', 'id="portal-register"'],
     'html/footer_main.html': ['/contact', 'Contacto']
   })) for (const token of tokens) {
     const html = file === 'index.html' ? execFileSync('git', ['show', '0531971:src/frontend/index.html'], { cwd: root, encoding: 'utf8' }) : read(file);

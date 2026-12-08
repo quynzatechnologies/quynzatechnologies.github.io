@@ -15,7 +15,7 @@ const identity = { ok: true, user: { id: 'u', username: 'alumno' }, courseIds: [
 const event = { preventDefault() {} };
 
 function environment(options = {}) {
-  const ids = ['portal-login', 'portal-username', 'portal-password', 'portal-register', 'portal-register-course', 'portal-register-code', 'portal-register-username', 'portal-register-password', 'portal-register-confirm', 'portal-show-register', 'portal-show-login', 'portal-legacy', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout', 'portal-login-layout', 'dashboard-title', 'academic-header', 'portal-public-header', 'portal-public-footer'];
+  const ids = ['portal-login', 'portal-username', 'portal-password', 'portal-register', 'portal-register-course', 'portal-register-code', 'portal-register-username', 'portal-register-password', 'portal-register-confirm', 'portal-show-register', 'portal-show-login', 'portal-courses', 'portal-course-intro', 'portal-empty', 'portal-status', 'portal-retry', 'portal-logout', 'portal-login-layout', 'dashboard-title', 'academic-header', 'portal-public-header', 'portal-public-footer'];
   let focused = null;
   const nodes = Object.fromEntries(ids.map(id => [id, { id, hidden: false, disabled: false, value: '', textContent: '', handlers: {},
     addEventListener(n, fn) { this.handlers[n] = fn; }, setAttribute(n, value) { this[n] = value; }, focus() { focused = id; } }]));
@@ -209,7 +209,7 @@ test('operaciones simultáneas, respuestas obsoletas y cambios de sesión', asyn
 test('sesión válida mantiene dashboard y oculta los accesos', async () => {
   const e = environment({ session: identity }); await flush();
   assert.equal(e.nodes['portal-courses'].hidden, false); assert.equal(e.nodes['portal-login-layout'].hidden, true);
-  assert.equal(e.nodes['portal-register'].hidden, true); assert.equal(e.nodes['portal-legacy'].hidden, true);
+  assert.equal(e.nodes['portal-register'].hidden, true);
   assert.deepEqual(e.cards.filter(c => !c.hidden).map(c => c.dataset.course), ['iot']);
   e.open(); assert.equal(e.nodes['portal-register'].hidden, true);
 });

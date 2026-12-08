@@ -16,9 +16,10 @@ const productDetails = new Set(['products/entrenadoresp32/index.html', 'products
 const serviceDetails = new Set(['servicios/consultoria_ia/index.html', 'servicios/consultoria_robotica/index.html', 'servicios/sistemas_embebidos/index.html', 'servicios/impresion_3d/index.html', 'servicios/escaner_3d/index.html']);
 const courseDetails = new Set(['products/curso_logica/index.html', 'products/curso_micropython/index.html', 'products/curso_iot/index.html', 'products/curso_ia/index.html']);
 const institutionalPages = new Set(['quehacemos/index.html', 'quienessomos/index.html']);
+const compatibilityPages = new Set(['iot', 'logica', 'micropython'].map(course => `products/curso_${course}/login.html`));
 const academicCoursePages = new Set(['iot', 'logica', 'micropython'].map(course => `products/curso_${course}/contenido/index.html`));
 const comparison = p => {
-  const commit = academicCoursePages.has(p) ? 'e7b478e' : p === '404.html' ? 'ab85c70' : p === 'index.html' ? '0531971' : p === 'contact/index.html' ? 'dbe3473' : productDetails.has(p) ? '7f114a04bbdbcdb1648c1991457eb63993f58c18' : serviceDetails.has(p) ? '8777bfac492f8a69371292c459dd96cac149cdaf' : courseDetails.has(p) ? 'dc19855' : institutionalPages.has(p) ? '73a3f7c' : null;
+  const commit = compatibilityPages.has(p) ? '9795d83' : academicCoursePages.has(p) ? 'e7b478e' : p === '404.html' ? 'ab85c70' : p === 'index.html' ? '0531971' : p === 'contact/index.html' ? 'dbe3473' : productDetails.has(p) ? '7f114a04bbdbcdb1648c1991457eb63993f58c18' : serviceDetails.has(p) ? '8777bfac492f8a69371292c459dd96cac149cdaf' : courseDetails.has(p) ? 'dc19855' : institutionalPages.has(p) ? '73a3f7c' : null;
   return commit ? git('show', `${commit}:src/frontend/${p}`).replace(/\r\n/g, '\n') : read(p);
 };
 const original = p => git('show', `${baseline}:${p}`).replace(/\r\n/g, '\n');
@@ -76,7 +77,7 @@ test('T01', 'inventario de documentos completos', () => {
   assert.equal(files.length, 279); assert.equal(affected.length, 33);
   for (const p of affected) assert.match(original(p), /<!doctype\s+html[\s\S]*<html\b[\s\S]*<head\b/i, p);
   const current = files.filter(p => fs.existsSync(path.join(root, 'src', 'frontend', p)) && read(p).includes(loader));
-  assert.deepEqual(current, affected);
+  assert.deepEqual(current, affected.filter(p => !compatibilityPages.has(p)));
 });
 test('T02', 'UTF-8 temprano', () => { for (const p of affected) { const s = read(p); const m = /<meta\s+charset=["']UTF-8["']\s*\/?\s*>/i.exec(head(s)); assert.ok(m && s.indexOf(m[0]) + Buffer.byteLength(m[0]) <= 1024, p); } });
 test('T03', 'viewport directo y único', () => { for (const p of affected) assert.equal(head(read(p)).split(viewport).length - 1, 1, p); });
@@ -85,7 +86,7 @@ test('T05', 'cascada original y estilos internos', () => { const expected = link
 test('T06', 'versiones, SRI, crossorigin y rutas originales', () => { for (const p of affected.filter(p => !redesignedIndexes.has(p))) assert.deepEqual(links(head(comparison(p))), links(config), p); });
 test('T07', 'sin carga dinámica duplicada', () => { const s = read('js/load_html_created.js'); assert.doesNotMatch(s, /head_config\.html|fonts\.googleapis|fontawesome|bootstrap.*\.css|style\.(?:default|sections|navbar)/i); assert.ok(!fs.existsSync(path.join(root, 'src', 'frontend', 'html/head_config.html'))); });
 test('T08', 'sin reconstrucción del head', () => assert.doesNotMatch(read('js/load_html_created.js'), /document\s*\.\s*head\s*\.\s*innerHTML/i));
-test('T09', 'componentes compartidos conservados', () => { const s = read('js/load_html_created.js'); for (const name of ['nav_header_main', 'footer_main', 'footer_copyright', 'header_comm']) assert.ok(s.includes('/html/' + name + '.html'), name); for (const p of affected) for (const id of ['header-nav-main-container', 'footer-main-container', 'footer-copyright-container', 'header-comm-container']) assert.equal(read(p).includes(id), academicCoursePages.has(p) ? false : original(p).includes(id), p + ': ' + id); });
+test('T09', 'componentes compartidos conservados', () => { const s = read('js/load_html_created.js'); for (const name of ['nav_header_main', 'footer_main', 'footer_copyright', 'header_comm']) assert.ok(s.includes('/html/' + name + '.html'), name); for (const p of affected) for (const id of ['header-nav-main-container', 'footer-main-container', 'footer-copyright-container', 'header-comm-container']) assert.equal(read(p).includes(id), academicCoursePages.has(p) || compatibilityPages.has(p) ? false : original(p).includes(id), p + ': ' + id); });
 test('T10', 'orden y atributos de scripts conservados en FE-ROB-01.A', () => { for (const p of affected) assert.deepEqual(scripts(git('show', `${initialRenderCommit}:${p}`).replace(/\r\n/g, '\n')), scripts(original(p)), p); });
 test('T11', 'fragmentos y demás HTML sin cambios', () => { for (const p of files.filter(p => !affected.includes(p) && p !== 'html/head_config.html')) { assert.equal(git('show', `${initialRenderCommit}:${p}`).replace(/\r\n/g, '\n'), original(p), p + ': alcance histórico'); if (redesignedFragments.has(p)) { assert.equal(normalizeAccessibility(git('show', `${sharedRedesignBase}:src/frontend/${p}`).replace(/\r\n/g, '\n'), p), original(p), p + ': referencia historica'); } else { assert.equal(normalizeAccessibility(read(p), p), original(p), p); } } });
 test('T12', 'rutas, contenido y resto del documento conservados', () => {

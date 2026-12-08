@@ -1,5 +1,13 @@
 # Fundamentos del rediseño Quynza
 
+## Estado vigente: retirada definitiva GEN-03.I.4.R2
+
+El único punto de entrada académico para ingreso, registro y activación adicional es `/portal-academico/`. Los formularios individuales y sus controladores fueron retirados definitivamente. Las tres rutas históricas `/products/curso_{logica,micropython,iot}/login.html` solo redirigen al portal mediante HTML estático, sin parámetros ni scripts, y ofrecen un enlace de respaldo. Las fichas y guardas enlazan directamente al portal. El registro unificado conserva el endpoint existente y la activación adicional se realiza desde el dashboard.
+
+El cargador compartido ya no contiene el control de registro anterior. Se conservan jQuery, Bootstrap y la caché del simulador: siguen existiendo consumidores en aulas y administración. Las cuentas y códigos ficticios, escenarios, derechos y aislamiento siguen disponibles. No se cambian backend, datos de usuarios, administración ni funciones de las aulas.
+
+Las secciones posteriores narran etapas históricas y describen el estado de cada etapa en su momento; cualquier referencia a accesos anteriores como disponibles quedó sustituida por esta retirada.
+
 ## Navegación académica GEN-03.C
 
 El portal verificado y las tres páginas protegidas comparten la identidad y los estilos de `components/academic-header.css`: una cabecera compacta con enlaces directos a Mis cursos y al sitio público. En los cursos está dentro de `#all` y conserva el botón `cerrar-sesion` conectado a `cerrarSesion()`; el pie comercial se retira, pero permanecen los controles de lecciones. El cargador compartido y los scripts de currículo, progreso y protección siguen presentes.

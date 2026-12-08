@@ -1,3 +1,4 @@
+const legacyAt9795d83 = require('./helpers/gen-03i4-r2-historical.cjs');
 // Contratos del simulador, sin navegador, red ni servicios externos.
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -151,11 +152,11 @@ test('escenarios anteriores y aislamiento de red conservados', () => {
   assert.equal(localResponse(jquery.url + '?other=1', 'GET', new Map([[jquery.url, Buffer.from('x')]])), null);
 });
 
-test('los tres formularios conservan contrato, controles y jQuery con SRI exacto', () => {
+test('referencia 9795d83: formularios anteriores, contrato y jQuery con SRI exacto', () => {
   const jquery = resources.find(item => item.file === 'jquery-3.7.1.min.js');
   for (const course of ['logica', 'micropython', 'iot']) {
-    const html = read(`src/frontend/products/curso_${course}/login.html`);
-    const script = read(`src/frontend/js/login_${course}.js`);
+    const html = legacyAt9795d83(`products/curso_${course}/login.html`);
+    const script = legacyAt9795d83(`js/login_${course}.js`);
     for (const id of ['toggle-register', 'register-form-container', 'register-form', 'code', 'new-usuario', 'new-contraseña'])
       assert.ok(html.includes(`id="${id}"`), id);
     assert.ok(html.includes(`src="${jquery.url}" integrity="${jquery.sri}"`));

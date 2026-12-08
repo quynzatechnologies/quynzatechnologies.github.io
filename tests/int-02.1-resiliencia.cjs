@@ -1,3 +1,4 @@
+const legacyAt9795d83 = require('./helpers/gen-03i4-r2-historical.cjs');
 ﻿const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -27,7 +28,7 @@ function harness(course, fetchImpl) {
   context.window.crypto=require('node:crypto'); context.window.localStorage=context.localStorage; context.window.navigator={locks:{request:(_n,_o,callback)=>callback({})}}; context.URLSearchParams=URLSearchParams;
   vm.createContext(context); vm.runInContext(source('js/api_client.js'),context); context.QuynzaAPI=context.window.QuynzaAPI;
   vm.runInContext(source('js/auth_session.js'),context); context.QuynzaSession=context.window.QuynzaSession;
-  vm.runInContext(source(course==='admin'?'admin/js/login_admin.js':`js/login_${course}.js`),context);
+  vm.runInContext(course==='admin' ? source('admin/js/login_admin.js') : legacyAt9795d83(`js/login_${course}.js`),context);
   const submit = id => handlers[id].call(form(id),{preventDefault(){},stopImmediatePropagation(){}});
   return {context, submit, form, alerts, storage, location, errorBox};
 }
@@ -59,6 +60,6 @@ function harness(course, fetchImpl) {
  let resolve; let calls=0; h=harness('iot',()=>{calls++;return new Promise(r=>resolve=r);});const first=h.submit('register-form');assert.equal(h.form('register-form').button.disabled,true);await h.submit('register-form');assert.equal(calls,1);resolve(response(200,JSON.stringify({message:'Usuario registrado con éxito'})));await first;assert.equal(h.form('register-form').button.disabled,false);
  let aborted=false;h=harness('iot',(_,opts)=>new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>{aborted=true;reject(Error('aborted'));})));let result=await h.context.QuynzaAPI.request('/login',{timeout:5});assert.equal(result.type,'timeout');assert.equal(result.status,null);assert.equal(aborted,true);
  aborted=false;h=harness('iot',async (_,opts)=>({status:200,ok:true,text:()=>new Promise((resolve,reject)=>opts.signal.addEventListener('abort',()=>{aborted=true;reject(Error('aborted'));}))}));result=await h.context.QuynzaAPI.request('/login',{timeout:5});assert.equal(result.type,'timeout');assert.equal(result.status,200);assert.equal(aborted,true);
- for (const [path,consumer] of [['products/curso_iot/login.html','login_iot.js'],['products/curso_logica/login.html','login_logica.js'],['products/curso_micropython/login.html','login_micropython.js'],['admin/login_admin.html','login_admin.js']]) {const html=source(path);assert.ok(html.indexOf('/js/api_client.js')>=0 && html.indexOf('/js/api_client.js')<html.indexOf(consumer));assert.match(html,/<script src="\/js\/api_client.js" defer><\/script>/);}
+ for (const [path,consumer] of [['products/curso_iot/login.html','login_iot.js'],['products/curso_logica/login.html','login_logica.js'],['products/curso_micropython/login.html','login_micropython.js'],['admin/login_admin.html','login_admin.js']]) {const html=path.startsWith('admin/') ? source(path) : legacyAt9795d83(path);assert.ok(html.indexOf('/js/api_client.js')>=0 && html.indexOf('/js/api_client.js')<html.indexOf(consumer));assert.match(html,/<script src="\/js\/api_client.js" defer><\/script>/);}
  console.log(`Pruebas aisladas aprobadas: ${count} cursos, administrador, errores, plazos, concurrencia, contratos y orden HTML.`);
 })().catch(e=>{console.error(e);process.exitCode=1;});

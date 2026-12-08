@@ -1,5 +1,7 @@
 # Pruebas y validaciones
 
+Las secciones de etapas anteriores conservan su contexto histórico. Desde GEN-03.I.4.R2 los formularios individuales están retirados definitivamente; para las comprobaciones operativas actuales véase la sección GEN-03.I.4.R2 al final y la guía del simulador.
+
 ## GEN-03.D.R1: recursos del editor en la previsualización
 
 La inspección estática identifica el bloqueo de las solicitudes CDN como causa probable del fallback de Ace; Skulpt y su biblioteca estándar también quedaban bloqueados. El CSS nuevo no oculta explícitamente `.editor-python` ni fija su altura a cero; Ace configura un mínimo de dos líneas. La presentación y las medidas reales requieren revisión en navegador.
@@ -320,7 +322,7 @@ Con `scripts/run_local.sh`, backend simulado y cuentas sin credenciales reales, 
 
 `tests/gen-03h1-preview-register.cjs` prepara comprobaciones de los tres códigos, errores y consumo, login posterior, derechos, progreso por identidad, restablecimiento, escenarios anteriores, bloqueo de red y compatibilidad estática de los formularios. `devtools/preview/check-resources.cjs` conserva las comprobaciones de la caché verificada ampliada. Quedan pendientes, por instrucción, `node --test tests/gen-03h1-preview-register.cjs` y `node devtools/preview/check-resources.cjs`, además de las regresiones académicas y de sesión pertinentes; no se ejecutaron suites ni navegador. La inspección estática no acredita la integración visual o funcional.
 
-Para la revisión manual, preparar la caché actualizada y seguir el procedimiento de [credenciales ficticias](../devtools/README.md#credenciales-y-códigos-de-activación-ficticios): iniciar `bash scripts/run_local.sh --scenario sin-sesion`, registrar cuentas distintas en los tres formularios, comprobar códigos incorrectos, incompatibles y usados, usuario duplicado, contraseña inválida, derechos por producto y progreso aislado, logout y reinicio. Con `backend-indisponible`, comprobar el fallo de red del registro. Verificar también que se bloquean las URL externas no enumeradas y que siguen funcionando los escenarios anteriores. No emplear el modo `--static` para estas pruebas.
+Para la revisión manual, preparar la caché actualizada y seguir el procedimiento de [credenciales ficticias](../devtools/README.md#credenciales-y-códigos-de-activación-ficticios): iniciar `bash scripts/run_local.sh --scenario sin-sesion`, registrar cuentas distintas en el formulario unificado seleccionando cada curso, comprobar códigos incorrectos, incompatibles y usados, usuario duplicado, contraseña inválida, derechos por producto y progreso aislado, logout y reinicio. Con `backend-indisponible`, comprobar el fallo de red del registro. Verificar también que se bloquean las URL externas no enumeradas y que siguen funcionando los escenarios anteriores. No emplear el modo `--static` para estas pruebas.
 
 # GEN-03.G.R1: alcance histórico de homologación
 
@@ -374,3 +376,15 @@ Realizar después la revisión manual descrita en [el simulador](../devtools/REA
 GEN-03.G comparaba íntegramente `auth_session.js` y `api_client.js` con `4443844`, por lo que rechazaba el bloqueo exclusivo y el tratamiento de `Retry-After` para activaciones autorizados en GEN-03.I.4. La comparación sigue siendo completa: construye cada expectativa desde la referencia histórica mediante sustituciones literales cuyos bloques deben aparecer exactamente una vez. GEN-03.C, GEN-03.D y GEN-03.E tenían la misma incompatibilidad y conservan sus propias referencias y comprobaciones mediante la misma adaptación. Se restauró el BOM UTF-8 original de `auth_session.js`.
 
 Una espera cuya fecha final supera el límite de enteros seguros queda bloqueada de forma conservadora, en vez de recortarse y desbloquearse antes de tiempo. Los temporizadores siguen divididos en intervalos como máximo de 2147483647 ms y no envían solicitudes automáticamente. Se preparó una prueba focalizada para esperas largas y extremas; no se ejecutó ninguna suite. Quedan pendientes las suites anteriores, incluidas GEN-03.D y GEN-03.E, y la revisión manual indicadas arriba cuando se autoricen.
+
+## GEN-03.I.4.R2: retirada definitiva de accesos individuales
+
+Las secciones anteriores describen las condiciones de sus respectivas etapas. Los formularios individuales están retirados definitivamente; las instrucciones operativas vigentes están aquí y en la guía del simulador.
+
+`tests/gen-03i4-r2-remove-legacy-auth.cjs` prepara comprobaciones de los documentos de compatibilidad, enlaces activos, eliminación de controladores, formulario unificado, sesión autoritativa, bloqueos, derechos, progreso, administración, dependencias y simulador. Compara el código conservado con `9795d83` y exige sustituciones exactas para los bloques retirados. Las pruebas históricas afectadas conservan sus escenarios anteriores mediante esa referencia explícita; se requieren Git y los commits históricos indicados por cada suite. Los escenarios históricos sobre controladores eliminados no comprueban el frontend actual, cubierto por GEN-03.A/H.2/I.4 y R2.
+
+Por instrucción no se ejecutaron suites ni navegador. Cuando se autorice, ejecutar R2 y las regresiones GEN-02.B-R3.B, GEN-02.G, GEN-03.A/B/C/G/H.1/H.2/I.3/I.4, FE-ROB-01.A/01.B/04.B/06 e INT-02.1/03.4/03.5A/03.5B.2/06C/09, además de las pruebas de sesión, bloqueos y progreso. Revisar manualmente con el simulador aislado las tres rutas históricas con parámetros, su enlace sin JavaScript, registro y login con las cuentas y códigos ficticios, sesión existente, activación, derechos, progreso, cierre, errores y administración. La inspección estática no acredita el comportamiento integrado ni visual.
+
+### GEN-03.I.4.R2.1: inventario de archivos protegidos
+
+El inventario de R2 usa Git para incluir archivos registrados y nuevos no ignorados, sin contar dependencias ni cachés ignoradas. Los archivos históricos siguen comparándose íntegramente con `9795d83`: su ausencia o modificación falla, incluso si un patrón de exclusión los afecta, y el inventario detecta archivos adicionales no ignorados. La revisión de la suite no identificó otro inventario comparable. En R2.1 solo se realizaron comprobaciones estáticas y sintácticas y `git diff --check`; no se ejecutaron suites ni navegador.

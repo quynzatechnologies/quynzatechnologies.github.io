@@ -14,7 +14,6 @@
     const registerConfirm = document.getElementById("portal-register-confirm");
     const showRegister = document.getElementById("portal-show-register");
     const showLogin = document.getElementById("portal-show-login");
-    const legacy = document.getElementById("portal-legacy");
     const courses = document.getElementById("portal-courses");
     const cards = [...courses.querySelectorAll("[data-course]")];
     const intro = document.getElementById("portal-course-intro");
@@ -60,7 +59,6 @@
         publicHeader.hidden = false;
         publicFooter.hidden = false;
         layout.hidden = false;
-        legacy.hidden = false;
         cards.forEach(card => { card.hidden = true; });
     }
     function clearRegistrationSecrets() {
@@ -132,7 +130,6 @@
         register.hidden = true;
         clearRegistrationSecrets();
         layout.hidden = true;
-        legacy.hidden = true;
         courses.hidden = false;
         publicHeader.hidden = true;
         publicFooter.hidden = true;

@@ -33,7 +33,7 @@ test('catálogos y accesos corresponden a documentos existentes', () => {
     'products/index.html': groups.products,
     'servicios/index.html': groups.services,
     'cursos/index.html': groups.courses,
-    'portal-academico/index.html': portal
+    'portal-academico/index.html': ['/products/curso_logica/contenido/', '/products/curso_micropython/contenido/', '/products/curso_iot/contenido/']
   })) {
     const html = read(file);
     for (const href of expected) { assert.ok(hrefs(html).includes(href), file + ': ' + href); assert.ok(fs.existsSync(target(href)), href); }
@@ -41,7 +41,7 @@ test('catálogos y accesos corresponden a documentos existentes', () => {
     const pageStyles = { 'products/index.html': 'products', 'servicios/index.html': 'services', 'cursos/index.html': 'courses', 'portal-academico/index.html': 'academic-portal' };
     for (const resource of ['/css/core/tokens.css', '/css/core/base.css', '/css/components/cards.css', '/css/pages/' + pageStyles[file] + '.css', '/js/load_html_created.js']) assert.ok(html.includes(resource), file + ': ' + resource);
   }
-  assert.deepEqual(hrefs(read('portal-academico/index.html')).filter(href => href.endsWith('/login.html')), portal);
+  assert.deepEqual(hrefs(read('portal-academico/index.html')).filter(href => portal.includes(href)), []);
 });
 test('controles, fallback y pie incluyen las nuevas rutas', () => {
   const loader = read('js/load_html_created.js');

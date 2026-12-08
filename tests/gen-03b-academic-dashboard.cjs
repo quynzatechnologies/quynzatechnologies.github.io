@@ -130,7 +130,8 @@ test('solo lectura, sin persistencia nueva y rutas académicas conservadas', () 
   assert.doesNotMatch(source, /localStorage|sessionStorage|ProgresoState|\.init\s*\(|method:\s*['"](?:POST|PUT|DELETE)/);
   assert.match(source, /withSharedSession/); assert.match(source, /credentials:\s*"include"/); assert.match(source, /timeout\s*}/);
   for (const id of ['logica', 'micropython', 'iot']) {
-    for (const suffix of ['contenido/', 'login.html']) assert.ok(html.includes(`/products/curso_${id}/${suffix}`));
+    assert.ok(html.includes(`/products/curso_${id}/contenido/`));
+    assert.ok(!html.includes(`/products/curso_${id}/login.html`));
     assert.ok(fs.existsSync(path.join(root, `products/curso_${id}/contenido/index.html`)));
   }
   for (const file of ['css/pages/academic-dashboard.css', 'js/academico/dashboard.js']) assert.ok(fs.existsSync(path.join(root, file)));

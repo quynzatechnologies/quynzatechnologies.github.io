@@ -178,3 +178,9 @@ No se ejecutaron suites durante GEN-02.F. Quedan pendientes las suites modificad
 ### GEN-02.F-R1 — metadatos sociales
 
 Las cinco fichas usan imágenes locales específicas en `og:image` y `twitter:image`, con URLs absolutas. La comprobación GEN-02.F verifica ambas referencias y la existencia de cada archivo. No se ejecutaron suites durante esta corrección.
+
+## GEN-02.G: fichas públicas de cursos
+
+`tests/gen-02g-course-details.cjs` prepara controles estáticos de rutas, anclas, textos originales, beneficios, relacionados, accesos existentes, ausencia de acceso de IA, metadatos, dimensiones de imágenes, semántica, recursos y dependencias. Compara los contenidos con `dc19855` y requiere ese commit disponible. FE-ROB-01.A T04–T06 y T12 usan `dc19855` exclusivamente para las cuatro presentaciones reconstruidas; conservan las demás referencias y aserciones, mientras inventario, UTF-8, viewport y componentes compartidos siguen verificando los documentos actuales. Se revisaron también FE-ROB-01.B, FE-ROB-04.B, INT-09 y las pruebas de navegación y catálogos: sus comprobaciones y referencias no requieren cambios.
+
+No se ejecutaron suites durante GEN-02.G. Quedan pendientes GEN-02.G, FE-ROB-01.A y las regresiones pertinentes, además de revisar las cuatro rutas servidas por HTTP en navegadores reales desde 320 hasta 1920 px y anchos intermedios: desbordamientos, proporciones, contraste, foco, teclado, lector de pantalla, tacto, enlaces, accesos y navegación alternativa al fallar el fragmento. Los controles estáticos no acreditan presentación, accesibilidad ni interacción reales.

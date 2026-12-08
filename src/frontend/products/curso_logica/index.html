@@ -1,217 +1,83 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <script src="/js/load_html_created.js" defer></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
-    
-    <title>Curso Lógica Digital</title>
-    <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-    <link href='https://fonts.googleapis.com/css?family=Montserrat:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.11.2/css/all.css" integrity="sha384-KA6wR/X5RY4zFAHpv/CnoG2UW1uogYfdnP67Uv7eULvTveboZJg0qUpmJZb5VqzN" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="/css/style.default.clean.css" id="theme-stylesheet-default">
-    <link rel="stylesheet" href="/css/style.sections.css" id="theme-stylesheet-sections">
-    <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
-
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-
-    <link rel="alternate" href="http://localhost:1313/index.xml" type="application/rss+xml" title="Quynza Technologies">
-
-    <meta property="og:locale" content="es">
-    <meta property="og:site_name" content="Quynza Technologies">
-    <meta property="og:title" content="Tags">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="http://localhost:1313/tags/" />
-    <meta property="og:description" content="Página web de Quynza Technologies">
-    <meta property="og:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="800">
-    <meta property="og:image:height" content="420">
-    <meta property="og:updated_time" content="2021-08-01T21:29:20&#43;0200">
-
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Tags">
-    <meta name="twitter:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta name="twitter:description" content="Página web de Quynza Technologies">
-    <meta name="robots" content="all,follow">
-    <meta name="googlebot" content="index,follow,snippet,archive">
-
-    <meta name="author" content="" />
-    <meta name="description" content="Página web de Quynza Technologies">
-    <meta name="generator" content="Hugo 0.134.1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Curso de Lógica Digital | Quynza Technologies</title>
+  <meta name="description" content="Programa de formación técnico-experimental orientado al estudio de la lógica digital, el álgebra de Boole y el diseño de circuitos digitales combinacionales y secuenciales.">
+  <link rel="canonical" href="https://quynza.co/products/curso_logica/">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Quynza Technologies">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Curso de Lógica Digital | Quynza Technologies">
+  <meta property="og:description" content="Programa de formación técnico-experimental orientado al estudio de la lógica digital, el álgebra de Boole y el diseño de circuitos digitales combinacionales y secuenciales.">
+  <meta property="og:url" content="https://quynza.co/products/curso_logica/">
+  <meta property="og:image" content="https://quynza.co/img/entrenador_logica-sinbg.png">
+  <meta property="og:image:width" content="610">
+  <meta property="og:image:height" content="409">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Curso de Lógica Digital | Quynza Technologies">
+  <meta name="twitter:description" content="Programa de formación técnico-experimental orientado al estudio de la lógica digital, el álgebra de Boole y el diseño de circuitos digitales combinacionales y secuenciales.">
+  <meta name="twitter:image" content="https://quynza.co/img/entrenador_logica-sinbg.png">
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+  <link rel="alternate" href="/index.xml" type="application/rss+xml" title="Quynza Technologies">
+  <link rel="stylesheet" href="/css/core/tokens.css">
+  <link rel="stylesheet" href="/css/core/base.css">
+  <link rel="stylesheet" href="/css/components/buttons.css">
+  <link rel="stylesheet" href="/css/components/cards.css">
+  <link rel="stylesheet" href="/css/components/header.css">
+  <link rel="stylesheet" href="/css/components/navigation.css">
+  <link rel="stylesheet" href="/css/components/footer.css">
+  <link rel="stylesheet" href="/css/components/course-detail.css">
+  <script src="/js/load_html_created.js" defer></script>
 </head>
-
 <body>
-    <div id="all">
-        <!-- Header -->
-        <header id="header-comm-container"></header>
-        <header id="header-nav-main-container"></header>
-
-        <!-- Hero Section -->
-        <div id="hero-banner" class="hero-full-background" style="background: url('/img/banner_curso_iot.png') no-repeat center center;">
-            <div class="row">
-                <div class="col-md-7">
-                    <h1>Curso de Lógica Digital</h1>
-                    <p>Programa de formación técnico-experimental orientado al estudio de la lógica digital, el álgebra de Boole y el diseño de circuitos digitales combinacionales y secuenciales.</p>
-                    <p>El curso se desarrolla mediante prácticas de laboratorio con el entrenador QLT-010, integrando razonamiento lógico, verificación experimental y documentación técnica.</p>
-                    <a href="/products/entrenadorlogica/" class="btn btn-neutral">Ver Kit del Entrenador Lógica</a>
-                    <a href="/products/curso_logica/login.html" class="btn btn-neutral">Iniciar Curso</a>
-                    <a href="/contact/" class="btn btn-neutral">Contacto con soporte</a>
-                </div>
-            </div>
-        </div>
-
-        <!-- Características -->
-        <div id="features">
-            <div class="container bg-light">
-                <div class="row">
-                    <div class="col-md-12 text-center">
-                        <h2>Contenido Destacado</h2>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Fundamentos de Lógica Digital</h4>
-                            <p>Estudio de señales digitales, sistema binario, variables lógicas y su aplicación en sistemas digitales reales.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Compuertas Lógicas y Tablas de Verdad</h4>
-                            <p>Análisis teórico y práctico de compuertas AND, OR, NOT, NAND, NOR, XOR y XNOR, incluyendo símbolos normalizados y verificación experimental.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Circuitos Combinacionales</h4>
-                            <p>Diseño e implementación de circuitos combinacionales como semisumadores, sumadores completos y multiplexores, validados mediante tablas de verdad.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Álgebra de Boole</h4>
-                            <p>Aplicación de leyes fundamentales del álgebra de Boole, simplificación de expresiones lógicas y validación mediante circuitos equivalentes.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Circuitos Secuenciales</h4>
-                            <p>Introducción a memoria digital, uso de reloj y construcción de flip-flops RS y D, verificando su comportamiento en laboratorio.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Proyecto Integrador</h4>
-                            <p>Desarrollo de un sistema digital completo que integra lógica combinacional, secuencial y argumentación lógica, documentado con rigor técnico.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Beneficios -->
-        <div id="benefits">
-            <div class="container bg-light">
-                <div class="row">
-                    <div class="col-md-12 text-center">
-                        <h2>Beneficios para los Participantes</h2>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Comprensión Profunda de la Lógica Digital</h4>
-                            <p>Desarrolla una base sólida en lógica digital y razonamiento formal, esencial para electrónica, computación y sistemas digitales.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Aprendizaje Experimental</h4>
-                            <p>Valida cada concepto teórico mediante montajes reales en el entrenador QLT-010, fortaleciendo la relación entre teoría y práctica.</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Desarrollo de Razonamiento Lógico</h4>
-                            <p>Traduce enunciados y situaciones reales a proposiciones lógicas, tablas de verdad y circuitos digitales funcionales.</p>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="image-container text-center" style="padding: 20px">
-                            <h4>Base para Electrónica y Computación</h4>
-                            <p>Este curso constituye la base conceptual para estudios posteriores en electrónica digital, microcontroladores y arquitectura de computadores.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Productos Relacionados -->
-        <div id="related-products" class="container bg-light">
-            <hr>
-            <div class="row">
-                <div class="col-md-12 text-center">
-                    <h2>Complementa tu aprendizaje</h2>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/products/entrenadoresp32/">
-                            <img src="/img/entrenador_logica-sinbg.png" alt="Entrenador de Lógica Digital" class="img-fluid icon-hover">
-                            <h4>Entrenador de Lógica Digital</h4>
-                        </a>
-                        <p>Plataforma experimental diseñada específicamente para el estudio de lógica digital, álgebra de Boole y circuitos combinacionales y secuenciales.</p>
-                        <a href="/products/entrenadorlogica/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/products/curso_micropython/">
-                            <img src="/img/curso_esp32.png" alt="Curso de Programación Micropython" class="img-fluid icon-hover">
-                            <h4>Curso de Programación Micropython</h4>
-                        </a>
-                        <p>Curso orientado a programación de sistemas embebidos, ideal como complemento posterior una vez dominados los fundamentos lógicos.</p>
-                        <a href="/products/curso_micropython/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-                <div class="col-md-4">
-                    <div class="image-container text-center" style="padding: 20px">
-                        <a href="/products/curso_ia/">
-                            <img src="/img/curso_ia.png" alt="Curso de Inteligencia Artificial" class="img-fluid icon-hover">
-                            <h4>Curso de Inteligencia Artificial</h4>
-                        </a>
-                        <p>Formación en inteligencia artificial que se apoya en fundamentos de lógica, razonamiento formal y estructuras de decisión.</p>
-                        <a href="/products/curso_ia/" class="btn btn-neutral">Ver más</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- CTA -->
-        <div id="cta" class="text-light text-center">
-            <div class="container bg-contact">
-                <h2>Construye una base sólida en lógica digital</h2>
-                <p>Este curso te proporciona los fundamentos teóricos y prácticos necesarios para comprender y diseñar sistemas digitales reales.</p>
-                <a href="/contact/" class="btn btn-neutral">Hablar con soporte técnico</a>
-            </div>
-        </div>
-
-        <!-- Footer -->
-        <footer class="footer" id="footer-main-container"></footer>
-        <div class="copyright" id="footer-copyright-container"></div>
-    </div>
+  <a class="course-skip" href="#contenido">Saltar al contenido</a>
+  <header id="header-comm-container"></header>
+  <div id="header-nav-main-container"></div>
+  <main id="contenido" class="course-detail">
+    <section id="hero-banner" class="course-hero" aria-labelledby="hero-title">
+      <div class="container">
+        <nav class="course-breadcrumb" aria-label="Ruta de navegación"><a href="/cursos/">← Todos los cursos</a><span aria-hidden="true">/</span><span aria-current="page">Curso de Lógica Digital</span></nav>
+        <div class="course-hero__layout"><div class="course-hero__copy">
+          <p class="course-kicker">01 / Electrónica</p><h1 id="hero-title">Curso de Lógica Digital</h1>
+          <p>Programa de formación técnico-experimental orientado al estudio de la lógica digital, el álgebra de Boole y el diseño de circuitos digitales combinacionales y secuenciales.</p>
+          <p>El curso se desarrolla mediante prácticas de laboratorio con el entrenador QLT-010, integrando razonamiento lógico, verificación experimental y documentación técnica.</p>
+          <div class="course-hero__actions"><a class="button button--primary" href="/products/curso_logica/login.html">Acceso para estudiantes</a><a class="button course-button--light" href="/products/entrenadorlogica/">Ver entrenador</a><a class="course-hero__support" href="/contact/">Contacto con soporte →</a></div>
+        </div><div class="course-hero__visual"><div class="course-hero__image"><img src="/img/entrenador_logica-sinbg.png" width="610" height="409" alt="" fetchpriority="high"></div><span aria-hidden="true">QUYNZA / FORMACIÓN</span></div></div>
+      </div>
+    </section>
+    <section id="features" class="course-section" aria-labelledby="features-title"><div class="container">
+      <div class="course-heading"><p class="course-kicker">Contenido destacado</p><h2 id="features-title">¿Qué aprenderás?</h2></div>
+      <div class="course-topics">
+          <article class="course-topic"><span class="course-topic__number" aria-hidden="true">01</span><h3>Fundamentos de Lógica Digital</h3><p>Estudio de señales digitales, sistema binario, variables lógicas y su aplicación en sistemas digitales reales.</p></article>
+          <article class="course-topic"><span class="course-topic__number" aria-hidden="true">02</span><h3>Compuertas Lógicas y Tablas de Verdad</h3><p>Análisis teórico y práctico de compuertas AND, OR, NOT, NAND, NOR, XOR y XNOR, incluyendo símbolos normalizados y verificación experimental.</p></article>
+          <article class="course-topic"><span class="course-topic__number" aria-hidden="true">03</span><h3>Circuitos Combinacionales</h3><p>Diseño e implementación de circuitos combinacionales como semisumadores, sumadores completos y multiplexores, validados mediante tablas de verdad.</p></article>
+          <article class="course-topic"><span class="course-topic__number" aria-hidden="true">04</span><h3>Álgebra de Boole</h3><p>Aplicación de leyes fundamentales del álgebra de Boole, simplificación de expresiones lógicas y validación mediante circuitos equivalentes.</p></article>
+          <article class="course-topic"><span class="course-topic__number" aria-hidden="true">05</span><h3>Circuitos Secuenciales</h3><p>Introducción a memoria digital, uso de reloj y construcción de flip-flops RS y D, verificando su comportamiento en laboratorio.</p></article>
+          <article class="course-topic"><span class="course-topic__number" aria-hidden="true">06</span><h3>Proyecto Integrador</h3><p>Desarrollo de un sistema digital completo que integra lógica combinacional, secuencial y argumentación lógica, documentado con rigor técnico.</p></article>
+      </div>
+    </div></section>
+    <section id="benefits" class="course-section course-benefits" aria-labelledby="benefits-title"><div class="container">
+      <div class="course-heading"><p class="course-kicker">Aprendizaje aplicado</p><h2 id="benefits-title">Beneficios para los participantes</h2></div>
+      <div class="course-benefits__grid">
+          <article class="course-benefit"><h3>Comprensión Profunda de la Lógica Digital</h3><p>Desarrolla una base sólida en lógica digital y razonamiento formal, esencial para electrónica, computación y sistemas digitales.</p></article>
+          <article class="course-benefit"><h3>Aprendizaje Experimental</h3><p>Valida cada concepto teórico mediante montajes reales en el entrenador QLT-010, fortaleciendo la relación entre teoría y práctica.</p></article>
+          <article class="course-benefit"><h3>Desarrollo de Razonamiento Lógico</h3><p>Traduce enunciados y situaciones reales a proposiciones lógicas, tablas de verdad y circuitos digitales funcionales.</p></article>
+          <article class="course-benefit"><h3>Base para Electrónica y Computación</h3><p>Este curso constituye la base conceptual para estudios posteriores en electrónica digital, microcontroladores y arquitectura de computadores.</p></article>
+      </div>
+    </div></section>
+    <section id="related-products" class="course-section" aria-labelledby="related-title"><div class="container">
+      <div class="course-heading"><p class="course-kicker">Sigue explorando</p><h2 id="related-title">Complementa tu aprendizaje</h2></div>
+      <div class="course-related">
+          <article class="course-related__card"><a class="course-related__image" href="/products/entrenadorlogica/" aria-label="Entrenador de Lógica Digital"><img src="/img/entrenador_logica-sinbg.png" width="610" height="409" alt="" loading="lazy"></a><div><h3><a href="/products/entrenadorlogica/">Entrenador de Lógica Digital</a></h3><p>Plataforma experimental diseñada específicamente para el estudio de lógica digital, álgebra de Boole y circuitos combinacionales y secuenciales.</p><a class="course-related__link" href="/products/entrenadorlogica/">Ver más <span aria-hidden="true">→</span></a></div></article>
+          <article class="course-related__card"><a class="course-related__image" href="/products/curso_micropython/" aria-label="Curso de Programación Micropython"><img src="/img/curso_esp32.png" width="1542" height="720" alt="" loading="lazy"></a><div><h3><a href="/products/curso_micropython/">Curso de Programación Micropython</a></h3><p>Curso orientado a programación de sistemas embebidos, ideal como complemento posterior una vez dominados los fundamentos lógicos.</p><a class="course-related__link" href="/products/curso_micropython/">Ver más <span aria-hidden="true">→</span></a></div></article>
+          <article class="course-related__card"><a class="course-related__image" href="/products/curso_ia/" aria-label="Curso de Inteligencia Artificial"><img src="/img/curso_ia.png" width="1920" height="896" alt="" loading="lazy"></a><div><h3><a href="/products/curso_ia/">Curso de Inteligencia Artificial</a></h3><p>Formación en inteligencia artificial que se apoya en fundamentos de lógica, razonamiento formal y estructuras de decisión.</p><a class="course-related__link" href="/products/curso_ia/">Ver más <span aria-hidden="true">→</span></a></div></article>
+      </div>
+    </div></section>
+    <section id="cta" class="course-contact" aria-labelledby="cta-title"><div class="container course-contact__layout"><div><p class="course-kicker">Conversemos</p><h2 id="cta-title">Construye una base sólida en lógica digital</h2><p>Este curso te proporciona los fundamentos teóricos y prácticos necesarios para comprender y diseñar sistemas digitales reales.</p></div><a class="button button--primary" href="/contact/">Hablar con soporte técnico →</a></div></section>
+  </main>
+  <footer id="footer-main-container"></footer>
+  <div id="footer-copyright-container"></div>
 </body>
 </html>

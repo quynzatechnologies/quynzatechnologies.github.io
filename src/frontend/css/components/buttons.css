@@ -1,0 +1,8 @@
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .75rem 1.35rem; border: 2px solid transparent; border-radius: var(--radius-pill); font-family: var(--font-heading); font-size: .875rem; font-weight: 700; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.button--primary { background: var(--green); color: var(--petrol); }
+.button--primary:hover { background: #a8c01c; }
+.button--primary:active { background: #94aa16; }
+.button--secondary { border-color: var(--petrol); background: transparent; color: var(--petrol); }
+.button--secondary:hover { background: var(--petrol); color: var(--white); }
+.button--secondary:active { background: var(--graphite); }
+.button:disabled, .button[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }

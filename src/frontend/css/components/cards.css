@@ -1,0 +1,5 @@
+.card { overflow: hidden; border: 1px solid #dce5e7; border-radius: var(--radius-lg); background: var(--white); box-shadow: var(--shadow-card); }
+.card__media { display: grid; place-items: center; min-height: 14rem; padding: var(--space-6); background: var(--light); }
+.card__media img { width: 100%; height: 12rem; object-fit: contain; }
+.card__body { display: grid; gap: var(--space-3); padding: var(--space-6); }
+.card__body a { justify-self: start; font-weight: 700; }

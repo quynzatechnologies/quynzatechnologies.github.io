@@ -51,6 +51,8 @@ function academicView(e) {
 }
 function courseWithoutHeaderChanges(html, course) {
   return html
+    .replace(/<script src="\/js\/academico\/progress-view\.js"><\/script>/g, '')
+    .replace(/<link rel="stylesheet" href="\/css\/components\/academic-progress\.css">/g, '')
     // GEN-03.D/E añaden únicamente clases de presentación y hojas a las aulas.
     .replace(/<link rel="stylesheet" href="\/css\/(?:components\/academic-(?:sidebar|lesson|editor|classroom)|pages\/course-micropython)\.css">/g, '')
     .replace('<body class="academic-learning">', '<body>')
@@ -80,7 +82,7 @@ test('cursos conservan guardas, controladores y navegación con un solo cierre',
     if (old.includes('id="usuario-curso"')) assert.ok(html.includes('id="usuario-curso"'));
     for (const id of ['header-comm-container', 'header-nav-main-container', 'footer-main-container', 'footer-copyright-container']) assert.ok(!html.includes(`id="${id}"`));
     assert.match(html, /<footer class="btn-course">/);
-    assert.deepEqual(tags(html), tags(old));
+    assert.deepEqual(tags(html).filter(tag => !tag.includes('/js/academico/progress-view.js')), tags(old));
     assert.equal(courseWithoutHeaderChanges(html, course), courseWithoutHeaderChanges(old, course));
     assert.ok(html.includes('/css/core/tokens.css') && html.includes('/css/components/academic-header.css'));
   }

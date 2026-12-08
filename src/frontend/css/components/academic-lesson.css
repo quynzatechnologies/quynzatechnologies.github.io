@@ -95,10 +95,6 @@
   letter-spacing: normal;
 }
 .academic-learning #all .academic-lesson :is(#btn-prev, #btn-next):hover { background: var(--cyan-soft, #e5f6f8); }
-/* El loader conserva su estado inline para permitir marcar y desmarcar. */
-.academic-learning #all .academic-lesson #btn-completar { background: #eef6dc !important; color: #254d1d !important; border-color: #9cba72; }
-.academic-learning #all .academic-lesson #btn-completar[style*="76, 175, 80"],
-.academic-learning #all .academic-lesson #btn-completar[style*="#4caf50" i] { background: #276c35 !important; color: #fff !important; border-color: #276c35; }
 .academic-learning #all .academic-lesson .btn-course { margin: 0; padding: 0; }
 .academic-learning #all .academic-lesson :is(a, button, [tabindex]):focus-visible { outline: 3px solid #08768a; outline-offset: 3px; }
 @media (max-width: 767px) {

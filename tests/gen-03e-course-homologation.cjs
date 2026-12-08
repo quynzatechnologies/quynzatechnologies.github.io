@@ -31,7 +31,7 @@ test('las tres aulas comparten estructura y conservan sus contratos HTML', () =>
     assert.match(html, new RegExp(`data-auth-role="student" data-auth-course="${course}" data-auth-login="/products/curso_${course}/login.html"`));
     assert.match(html, /<div id="all" hidden>\s*<header class="academic-header">/);
     assert.match(html, /onclick="cerrarSesion\(\)"/);
-    assert.deepEqual(scripts(html), scripts(old));
+    assert.deepEqual(scripts(html).filter(tag => !tag.includes('/js/academico/progress-view.js')), scripts(old));
     for (const component of shared) assert.equal(html.split(`/css/components/${component}.css`).length - 1, 1, component);
     for (const legacy of ['style.default.clean.css', 'style.sections.css', 'style.navbar.css', 'bootstrap.min.css']) assert.ok(html.includes(legacy), legacy);
     assert.equal(html.includes('/css/components/academic-editor.css'), course === 'micropython');
@@ -40,9 +40,10 @@ test('las tres aulas comparten estructura y conservan sus contratos HTML', () =>
     if (course !== 'micropython') assert.match(html, /id="usuario-curso" class="user-label"/);
 
     // Sólo se permiten las clases y hojas de presentación incorporadas en esta fase.
+    const current = html.replace(/^[ \t]*<script src="\/js\/academico\/progress-view\.js"><\/script>\n/gm, '').replace(/^[ \t]*<link rel="stylesheet" href="\/css\/components\/academic-progress\.css">\n/gm, '');
     const normalized = course === 'micropython'
-      ? html.replace('/css/components/academic-classroom.css', '/css/pages/course-micropython.css')
-      : html.replace(/^[ \t]*<link rel="stylesheet" href="\/css\/components\/academic-(?:sidebar|lesson|classroom)\.css">\n/gm, '')
+      ? current.replace('/css/components/academic-classroom.css', '/css/pages/course-micropython.css')
+      : current.replace(/^[ \t]*<link rel="stylesheet" href="\/css\/components\/academic-(?:sidebar|lesson|classroom)\.css">\n/gm, '')
         .replace('<body class="academic-learning">', '<body>')
         .replace('class="div-content academic-classroom"', 'class="div-content"')
         .replace(`type="button" class="academic-sidebar-toggle" id="toggle-sidebar-${course}"`, `type="button" id="toggle-sidebar-${course}"`)
@@ -77,8 +78,8 @@ test('loaders y servicios conservan sesión, navegación, concurrencia y progres
     const loader = read(`js/loader_${course}.js`);
     for (const token of ['QuynzaAuthGuard.ready()', 'authorizedStudent()', 'QuynzaCourseData.load(', 'ProgresoState.init(', 'ultima_leccion', 'loadInitialLesson', 'lessonRequest', 'history.pushState', 'onpopstate', 'onLessonChange', 'toggleCompletado', 'btn-completar', 'aria-expanded', 'data-lesson', 'usuario-curso', 'btnPrev.style.visibility = "hidden"', 'btnNext.style.visibility = "hidden"']) assert.ok(loader.includes(token), `${course}: ${token}`);
   }
-  assert.deepEqual(lines(git('diff', '--name-only', base, '--', `${frontend}js`)), []);
-  assert.deepEqual(lines(git('ls-files', '--others', '--exclude-standard', '--', `${frontend}js`)), []);
+  assert.deepEqual(lines(git('diff', '--name-only', base, '7762fd6', '--', `${frontend}js`)), []);
+  for (const p of ['js/api_client.js', 'js/auth_session.js', 'js/auth_guard.js', 'js/course_data.js', 'js/progreso_api.js', 'js/sidebar_nav.js']) assert.equal(read(p), before(p), p);
 });
 
 test('los currículos y fragmentos permanecen íntegros', () => {

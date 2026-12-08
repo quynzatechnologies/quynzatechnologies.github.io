@@ -2,6 +2,9 @@
   "use strict";
   const prefix = "progreso_local_v2:";
   const states = Object.create(null), initializing = Object.create(null);
+  const observers = new Set();
+  function subscribe(callback) { observers.add(callback); return () => observers.delete(callback); }
+  function notify(courseId) { for (const callback of observers) { try { callback(courseId); } catch (_) { /* La presentación no debe afectar la persistencia. */ } } }
   const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   function identity() {
     const g = window.QuynzaAuthGuard;
@@ -157,7 +160,7 @@
       if (!current(st)) return { ok: false, reason: "SESSION_ERROR" };
       if (!result.ok) { st.remoteReadFailed = true; st.syncUnconfirmed = true; notice(st); return result; }
       const local = { ultima_leccion: st.ultima_leccion, completadas: [...st.completadas], registros: st.registros, pendientes: st.pendientes };
-      reconcile(st, result.data, local, true); st.remoteReadFailed = false; save(st);
+      reconcile(st, result.data, local, true); st.remoteReadFailed = false; save(st); notify(st.courseId);
       for (const id of Object.keys(st.pendientes)) {
         if (!current(st)) return { ok: false, reason: "SESSION_ERROR" };
         if (!st.allLessons.includes(id)) continue;
@@ -169,6 +172,7 @@
     } finally { st.recovering = false; }
   }
   function notice(st) {
+    notify(st.courseId);
     const container = document.getElementById("content-curso"); if (!container) return;
     let el = document.getElementById("progreso-aviso");
     if (!st.syncUnconfirmed && !st.localStorageFailed) { if (el && typeof el.remove === "function") el.remove(); return; }
@@ -180,5 +184,5 @@
       el.appendChild(button);
     }
   }
-  window.ProgresoState = { init, onLessonChange, marcarComoCompletado, toggleCompletado, getState: course => current(states[course]) ? states[course] : null, sincronizar };
+  window.ProgresoState = { init, onLessonChange, marcarComoCompletado, toggleCompletado, getState: course => current(states[course]) ? states[course] : null, sincronizar, subscribe };
 })(window);

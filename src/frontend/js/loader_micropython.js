@@ -102,6 +102,7 @@ function buildSidebar() {
 
     aside.appendChild(rootUl);
     container.appendChild(aside);
+    if (window.QuynzaAcademicProgress) window.QuynzaAcademicProgress.mount("micropython", COURSE_DATA.estructura, container, () => highlightCompletedLessons("micropython"));
 }
 
 
@@ -248,18 +249,10 @@ function insertCompletionButton(courseId, lessonId) {
 
     const btn = document.createElement("button");
     btn.id = "btn-completar";
-    btn.style.marginTop = "20px";
-    btn.className = "btn";
-
-    if (isCompleted) {
-        btn.textContent = "Completado ✔ (click para desmarcar)";
-        btn.style.backgroundColor = "#4CAF50";
-        btn.style.color = "white";
-    } else {
-        btn.textContent = "Marcar como completado";
-        btn.style.backgroundColor = "#e0e0e0";
-        btn.style.color = "#333";
-    }
+    btn.type = "button";
+    btn.dataset.lesson = lessonId;
+    btn.className = "btn academic-completion " + (isCompleted ? "is-completed" : "is-pending");
+    btn.textContent = isCompleted ? "\u2713 Completado (desmarcar)" : "\u25cb Marcar como completado";
 
     btn.addEventListener("click", () => {
         if (!authorizedStudent()) return;

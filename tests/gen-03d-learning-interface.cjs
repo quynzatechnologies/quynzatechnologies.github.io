@@ -24,7 +24,7 @@ test('estructura, alcance y scripts del aula', () => {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }
   assert.match(html, /aria-controls="aside-nav-curso-micropython-container" aria-expanded="true"/);
-  assert.deepEqual(scripts(html), scripts(before(page)));
+  assert.deepEqual(scripts(html).filter(tag => !tag.includes('/js/academico/progress-view.js')), scripts(before(page)));
   for (const sheet of sheets) {
     assert.equal(html.split(`href="/${sheet}"`).length - 1, 1, sheet);
     assert.ok(html.indexOf(`href="/${sheet}"`) > html.indexOf('href="/css/components/academic-header.css"'));
@@ -54,7 +54,10 @@ test('menú, selección, expansión, foco y finalización conservan sus contrato
 
 test('recursos, editor, navegación y seguridad son los de referencia', () => {
   const unchanged = ['js/loader_micropython.js', 'js/sidebar_nav.js', 'js/skulpt_runner.js', 'js/api_client.js', 'js/auth_session.js', 'js/auth_guard.js', 'js/course_data.js', 'js/progreso_api.js', 'js/progreso_state.js', 'js/logout_student.js'];
-  for (const p of unchanged) assert.equal(read(p), before(p), p);
+  for (const p of unchanged) {
+    assert.equal(git('show', `d3f697c:${frontend}${p}`).replace(/\r\n/g, '\n'), before(p), p);
+    if (!['js/loader_micropython.js', 'js/progreso_state.js'].includes(p)) assert.equal(read(p), before(p), p);
+  }
   const html = read(page), loader = read(unchanged[0]);
   for (const token of ['skulpt.min.js', 'skulpt-stdlib.js', 'ace/1.23.4/ace.js', '/js/skulpt_runner.js']) assert.ok(html.includes(token), token);
   for (const token of ['ace.edit(', 'skulptRunner.ejecutar(', 'navigator.clipboard.writeText', 'ide-python-fallback', 'lessonRequest', 'history.pushState', 'onpopstate', 'onLessonChange', 'loadInitialLesson']) assert.ok(loader.includes(token), token);

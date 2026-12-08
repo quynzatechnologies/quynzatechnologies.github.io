@@ -1,5 +1,15 @@
 # Pruebas y validaciones
 
+## GEN-02.J2: revisión transversal
+
+El 7 de diciembre de 2026 se inspeccionaron estáticamente las 20 rutas del sitemap, 404 y los cuatro fragmentos: existencia de páginas, referencias locales y anclas HTML encontradas, orden de las siete hojas comunes, URL canónica y `og:url`, imágenes sociales locales declaradas y ausencia de las dependencias heredadas buscadas. No se detectaron rutas ni anclas inexistentes en esa comprobación. El portal académico no tenía URL canónica ni metadatos sociales básicos; se añadieron y se comprobó de nuevo la coincidencia de URL en las 20 rutas. Inicio y los tres catálogos no declaran imágenes sociales, lo que no invalida sus tarjetas `summary`. La búsqueda es estática y no valida recursos generados dinámicamente ni destinos externos.
+
+Se revisó por lectura el contrato de contacto: controles y etiquetas, botón inicialmente deshabilitado, estado alternativo, validación y solicitud mediante el cliente existente. No se enviaron formularios, no se realizaron comprobaciones funcionales ni conexiones al backend; las respuestas simuladas quedan pendientes. 404 contiene acciones directas a inicio y contacto independientes de los fragmentos. El cargador conserva una navegación alternativa ante fallo de su solicitud.
+
+`tests/gen-02j2-navigation.cjs` prepara una simulación focalizada de Escape para grupos y menú general en móvil y escritorio, con recuperación de foco; no se ejecutó. Se comprobaron sintácticamente con `node --check` el cargador y la prueba. No se ejecutó ninguna suite. Se revisó el diff con `git diff --check`, incluyendo por separado el archivo nuevo.
+
+El host de acceso al navegador no estaba disponible. Quedan pendientes las validaciones reales de presentación de contacto y 404 y la revisión representativa a 320, 390, 768, 1024, 1199, 1200, 1366 y 1920 px: desbordamiento de desplegables, hover, Escape y foco, cambio de tamaño, fallback, proporciones, contraste, movimiento reducido y consumidores heredados. También quedan pendientes tacto, lector de pantalla y regresiones autorizadas. La inspección estática y la prueba simulada no acreditan estos comportamientos ni conformidad integral de accesibilidad.
+
 La raíz HTTP actual es `src/frontend/`. Desde la raíz del repositorio, servirla con `python -m http.server 8000 --directory src/frontend`; ejecutar las suites `node tests/...` desde la raíz del repositorio. Los commits históricos anteriores al traslado se sirven desde su propia raíz.
 
 ## GEN-02.J1: recursos auxiliares

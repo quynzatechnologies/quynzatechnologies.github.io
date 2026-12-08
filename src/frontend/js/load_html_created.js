@@ -24,6 +24,7 @@
     const nav = container.querySelector('.q-nav');
     if (!nav) return;
     const groups = Array.from(nav.querySelectorAll('.q-nav__group'));
+    const desktop = window.matchMedia && window.matchMedia('(min-width: 1200px)');
     const closeOthers = function (except) {
       groups.forEach(function (group) {
         const details = group.querySelector('details');
@@ -46,7 +47,7 @@
       if (isGroup) item.open = false;
       sync();
       item.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && item.open) {
+        if (event.key === 'Escape' && item.open && (isGroup || !desktop || !desktop.matches)) {
           event.preventDefault(); event.stopPropagation(); item.open = false; sync(); summary.focus();
         }
       });
@@ -69,7 +70,6 @@
         }
       });
     });
-    const desktop = window.matchMedia && window.matchMedia('(min-width: 1200px)');
     const menu = nav.querySelector('.q-nav__menu');
     if (desktop && menu) {
       const keepDesktopMenuOpen = function () {

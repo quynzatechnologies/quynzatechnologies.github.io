@@ -1,5 +1,13 @@
 # Fundamentos del rediseño Quynza
 
+## Revisión transversal GEN-02.J2
+
+Se revisaron estáticamente las 20 rutas del sitemap y los cuatro fragmentos compartidos. El portal académico carecía de descripción, URL canónica y metadatos sociales básicos: ahora los incluye, sin cambiar sus tres accesos. Inicio y los tres catálogos usan tarjetas sociales `summary` sin imagen explícita; los otros metadatos y recursos locales examinados no mostraron destinos inexistentes. Las hojas compartidas aparecen en el orden documentado y las páginas del sitemap no cargan Bootstrap, jQuery ni las bases heredadas. Esas dependencias y `style.navbar.css` se conservan para sus consumidores.
+
+En el cargador, Escape ya no cierra el menú general al estar en escritorio, donde su control está oculto; sigue cerrando cada grupo y devolviendo el foco a su control, y mantiene el cierre del menú móvil. El código de los componentes compartidos usa dimensiones y puntos de corte en píxeles, evitando que su tamaño dependa directamente de un `rem` heredado. La navegación alternativa sigue ofreciendo destinos públicos, y la página 404 conserva enlaces directos a inicio y contacto aun sin fragmentos.
+
+La inspección del código no demuestra la presentación ni la interacción real. Sigue pendiente revisar en navegador el posible desbordamiento de los desplegables cercanos al borde derecho, el paso del puntero al desplegable, el foco, el cambio de tamaño y los consumidores heredados; también contacto, 404, contraste, movimiento reducido y anchos de 320 a 1920 px. No se ha rediseñado ninguna página ni se han cambiado los contratos de contacto o los flujos académicos.
+
 ## Identidad
 
 La paleta corporativa usa verde `#BFD730`, cian `#5DC8DA` y rojo `#EF3F45`; se complementa con blanco `#FFFFFF`, gris claro `#F4F7F8`, grafito `#30343B` y petróleo oscuro `#142F36`. Alternar superficies blancas, neutras, corporativas y oscuras para crear ritmo sin saturar. El verde y el cian pueden ocupar secciones o bloques representativos; sus variantes suaves sirven como fondos secundarios. Reservar el rojo para franjas y detalles gráficos. Usar texto oscuro sobre fondos claros o corporativos y texto claro sobre fondos oscuros; verificar el contraste de textos, controles y estados de foco en cada combinación. Montserrat define títulos y Lato el texto general. Las fuentes se solicitan a Google Fonts desde `tokens.css`, con alternativas sans-serif si no están disponibles. Los logotipos existentes se usan sin recolorear ni alterar su proporción.

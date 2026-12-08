@@ -1,0 +1,165 @@
+(function (window, document) {
+    "use strict";
+    const role = "student";
+    const form = document.getElementById("portal-login");
+    const username = document.getElementById("portal-username");
+    const password = document.getElementById("portal-password");
+    const submit = form.querySelector('button[type="submit"]');
+    const courses = document.getElementById("portal-courses");
+    const cards = [...courses.querySelectorAll("[data-course]")];
+    const intro = document.getElementById("portal-course-intro");
+    const empty = document.getElementById("portal-empty");
+    const status = document.getElementById("portal-status");
+    const retry = document.getElementById("portal-retry");
+    const logout = document.getElementById("portal-logout");
+    let pending = false, revision = 0, identity = null, expiryTimer = null;
+
+    function clearView() {
+        identity = null;
+        window.clearTimeout(expiryTimer);
+        courses.hidden = true;
+        cards.forEach(card => { card.hidden = true; });
+    }
+    function message(text, canRetry) {
+        status.textContent = text;
+        retry.hidden = !canRetry;
+    }
+    function loginView(text, canRetry) {
+        clearView();
+        form.hidden = false;
+        message(text, canRetry);
+    }
+    function busy(value) {
+        pending = value;
+        submit.disabled = value;
+        retry.disabled = value;
+        logout.disabled = value;
+        form.setAttribute("aria-busy", String(value));
+    }
+    function errorText(result) {
+        return window.QuynzaAPI && typeof window.QuynzaAPI.errorMessage === "function"
+            ? window.QuynzaAPI.errorMessage(result, false)
+            : "No se pudo comprobar la sesión. Inténtalo nuevamente.";
+    }
+    function current(result) {
+        const generation = window.QuynzaSession.generation(role);
+        return !window.QuynzaSession.isBlocked(role) && generation.ok && generation.value === result.generation &&
+            Number.isFinite(Date.parse(result.expiresAt)) && Date.parse(result.expiresAt) > Date.now();
+    }
+    function expire() {
+        if (!identity) return;
+        const remaining = Date.parse(identity.expiresAt) - Date.now();
+        if (remaining <= 0 || !current(identity)) {
+            ++revision;
+            window.QuynzaSession.invalidate(role);
+            loginView("La sesión ha finalizado o ha cambiado. Inicia sesión para continuar.", false);
+            return;
+        }
+        expiryTimer = window.setTimeout(expire, Math.min(remaining, 2147483647));
+    }
+    function showSession(result) {
+        if (!current(result)) {
+            loginView("La sesión ha cambiado. Vuelve a comprobarla o inicia sesión nuevamente.", true);
+            return;
+        }
+        identity = result;
+        let count = 0;
+        cards.forEach(card => {
+            const allowed = result.courseIds.includes(card.dataset.course);
+            card.hidden = !allowed;
+            if (allowed) ++count;
+        });
+        intro.hidden = count === 0;
+        empty.hidden = count !== 0;
+        form.hidden = true;
+        courses.hidden = false;
+        message("Sesión académica verificada.", false);
+        expire();
+    }
+    async function check() {
+        if (pending) return;
+        const turn = ++revision;
+        clearView();
+        form.hidden = true;
+        message("Comprobando la sesión académica…", false);
+        busy(true);
+        try {
+            if (window.QuynzaSession.isBlocked(role)) {
+                loginView("La sesión está bloqueada; si intentaste cerrarla, puede que el cierre remoto no se haya confirmado. Inicia sesión para continuar.", false);
+                return;
+            }
+            const result = await window.QuynzaSession.getSession(role);
+            if (turn !== revision) return;
+            if (window.QuynzaSession.isBlocked(role)) loginView("La sesión está bloqueada. Inicia sesión para continuar.", false);
+            else if (result.ok) showSession(result);
+            else if (result.type === "absent") loginView("Inicia sesión para acceder a tus cursos.", false);
+            else loginView(errorText(result), true);
+        } catch (_) {
+            if (turn === revision) loginView("No se pudo comprobar la sesión. Inténtalo nuevamente.", true);
+        } finally { busy(false); }
+    }
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (pending) return;
+        const turn = ++revision;
+        const credentials = { username: username.value, password: password.value };
+        busy(true);
+        message("Iniciando sesión y verificando tus cursos…", false);
+        try {
+            const result = await window.QuynzaSession.login(role, credentials);
+            if (turn !== revision) return;
+            if (!result.ok) { loginView(errorText(result), true); return; }
+            const confirmed = await window.QuynzaSession.getSession(role);
+            if (turn !== revision) return;
+            if (!confirmed.ok) { loginView(errorText(confirmed), true); return; }
+            if (confirmed.user.id !== result.user.id || confirmed.user.username !== result.user.username) {
+                loginView("La sesión ha cambiado. Vuelve a comprobarla.", true); return;
+            }
+            showSession(confirmed);
+            status.focus();
+        } catch (_) {
+            if (turn === revision) loginView("No se pudo confirmar el ingreso. Inténtalo nuevamente.", true);
+        } finally { password.value = ""; busy(false); }
+    });
+    logout.addEventListener("click", async () => {
+        if (pending) return;
+        const turn = ++revision;
+        clearView();
+        form.hidden = true;
+        message("Cerrando la sesión académica…", false);
+        busy(true);
+        let confirmed = false;
+        try {
+            window.QuynzaSession.block(role);
+            const result = await window.QuynzaSession.logout(role);
+            confirmed = result.ok && result.remoteRevoked === true;
+        } catch (_) { /* El cierre remoto sigue sin confirmarse. */ }
+        finally {
+            if (turn === revision) {
+                loginView(confirmed ? "Sesión académica cerrada." : "No se pudo confirmar el cierre remoto de la sesión académica. Inicia sesión para continuar.", false);
+                status.focus();
+            }
+            busy(false);
+        }
+    });
+    retry.addEventListener("click", check);
+    courses.addEventListener("click", event => {
+        if (event.target.closest("a") && (!identity || !current(identity))) {
+            event.preventDefault();
+            ++revision;
+            window.QuynzaSession.invalidate(role);
+            loginView("La sesión ha finalizado o ha cambiado. Inicia sesión para continuar.", false);
+        }
+    });
+    window.addEventListener("storage", event => {
+        if ((event.key === "quynza-logout-blocked-" + role || event.key === "quynza-session-generation-" + role) && event.oldValue !== event.newValue) {
+            ++revision;
+            window.QuynzaSession.invalidate(role);
+            loginView("La sesión ha cambiado. Vuelve a comprobarla o inicia sesión nuevamente.", true);
+        }
+    });
+    window.addEventListener("pagehide", () => { ++revision; clearView(); form.hidden = true; if (window.QuynzaSession) window.QuynzaSession.invalidate(role); });
+    window.addEventListener("pageshow", event => { if (event.persisted) window.location.reload(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && identity) check(); });
+    check();
+})(window, document);

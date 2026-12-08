@@ -25,20 +25,56 @@
   <link rel="stylesheet" href="/css/components/footer.css">
   <link rel="stylesheet" href="/css/pages/academic-portal.css">
   <script src="/js/load_html_created.js" defer></script>
+  <script src="/js/api_client.js" defer></script>
+  <script src="/js/auth_session.js" defer></script>
+  <script src="/js/academico/portal.js" defer></script>
 </head>
 <body>
   <a class="academic-skip" href="#contenido">Saltar al contenido</a>
   <header><div id="header-comm-container"></div><div id="header-nav-main-container"></div></header>
   <main id="contenido" class="academic container">
-    <p class="academic__eyebrow">Para estudiantes</p>
-    <h1>Portal académico</h1>
-    <p class="academic__intro">Selecciona el acceso correspondiente a tu curso.</p>
-    <div class="academic__grid">
-      <article class="card academic__card"><div class="card__body"><h2>Curso de Lógica Digital</h2><a href="/products/curso_logica/login.html">Ir al acceso: Curso de Lógica Digital →</a></div></article>
-      <article class="card academic__card"><div class="card__body"><h2>Curso de Programación en MicroPython con ESP32</h2><a href="/products/curso_micropython/login.html">Ir al acceso: Curso de Programación en MicroPython con ESP32 →</a></div></article>
-      <article class="card academic__card"><div class="card__body"><h2>Curso de IoT con ESP32</h2><a href="/products/curso_iot/login.html">Ir al acceso: Curso de IoT con ESP32 →</a></div></article>
+    <div class="academic__layout">
+      <section class="academic__welcome" aria-labelledby="portal-title">
+        <p class="academic__eyebrow">Espacio de aprendizaje · Quynza</p>
+        <h1 id="portal-title">Tu acceso al conocimiento</h1>
+        <p class="academic__intro">Un espacio para continuar aprendiendo tecnología, electrónica y programación.</p>
+        <div class="academic__motif" aria-hidden="true"><span>01</span><span> / </span><span>APRENDER</span><span class="academic__line"></span><span>→</span></div>
+        <p class="academic__catalog">¿Quieres conocer nuestra oferta formativa? <a href="/cursos/">Explora los cursos</a>.</p>
+      </section>
+      <section class="academic__panel card" aria-labelledby="access-title">
+        <div class="academic__panel-inner">
+          <p class="academic__label">Portal académico</p>
+          <h2 id="access-title">Tu espacio de aprendizaje</h2>
+          <p id="portal-status" class="academic__status" role="status" aria-live="polite" tabindex="-1">Comprobando la sesión académica…</p>
+          <noscript><p class="academic__status">Activa JavaScript para usar el ingreso unificado. También puedes utilizar los accesos anteriores.</p></noscript>
+          <button id="portal-retry" class="button button--secondary" type="button" hidden>Volver a comprobar</button>
+          <form id="portal-login" method="post" hidden>
+            <p>Ingresa con tu cuenta académica existente.</p>
+            <div class="academic__field"><label for="portal-username">Usuario</label><input id="portal-username" name="username" type="text" autocomplete="username" required></div>
+            <div class="academic__field"><label for="portal-password">Contraseña</label><input id="portal-password" name="password" type="password" autocomplete="current-password" required></div>
+            <button class="button button--primary academic__submit" type="submit">Iniciar sesión</button>
+          </form>
+          <div id="portal-courses" hidden>
+            <p id="portal-course-intro">Selecciona un curso para continuar.</p>
+            <div class="academic__courses">
+              <article class="academic__course" data-course="logica" hidden><span>01 / Electrónica</span><h3>Lógica Digital</h3><a href="/products/curso_logica/contenido/">Entrar a Lógica Digital →</a></article>
+              <article class="academic__course" data-course="micropython" hidden><span>02 / Programación</span><h3>MicroPython con ESP32</h3><a href="/products/curso_micropython/contenido/">Entrar a MicroPython →</a></article>
+              <article class="academic__course" data-course="iot" hidden><span>03 / Conectividad</span><h3>IoT con ESP32</h3><a href="/products/curso_iot/contenido/">Entrar a IoT →</a></article>
+            </div>
+            <p id="portal-empty" hidden>Esta cuenta no tiene cursos habilitados actualmente.</p>
+            <button id="portal-logout" class="button button--secondary" type="button">Cerrar sesión académica</button>
+          </div>
+        </div>
+      </section>
     </div>
-    <p class="academic__note">Para conocer la oferta formativa, visita el <a href="/cursos/">catálogo de cursos</a>.</p>
+    <details class="academic__legacy">
+      <summary>Accesos anteriores por curso</summary>
+      <ul>
+        <li><a href="/products/curso_logica/login.html">Acceso a Lógica Digital</a></li>
+        <li><a href="/products/curso_micropython/login.html">Acceso a MicroPython</a></li>
+        <li><a href="/products/curso_iot/login.html">Acceso a IoT</a></li>
+      </ul>
+    </details>
   </main>
   <footer><div id="footer-main-container"></div><div id="footer-copyright-container"></div></footer>
 </body>

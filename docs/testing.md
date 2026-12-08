@@ -1,5 +1,11 @@
 # Pruebas y validaciones
 
+## GEN-03.A: ingreso académico unificado
+
+`tests/gen-03a-academic-login.cjs` prepara controles de estructura, recursos y destinos, y escenarios simulados de sesión ausente, derechos múltiples o vacíos, identificadores desconocidos, bloqueo, errores, confirmación, concurrencia, cierre incierto, cambio entre pestañas y expiración. No usa el backend. Los controles de navegación anteriores conservan los tres enlaces a los accesos originales y no precisan cambios. No se ejecutó ninguna suite durante esta intervención; los escenarios simulados tampoco demuestran la integración real ni la accesibilidad visual.
+
+Queda pendiente ejecutar manualmente `node tests/gen-03a-academic-login.cjs` y las regresiones de navegación y sesión pertinentes, incluidas `gen-02b-r3b-navigation`, `gen-02d-catalogs`, `int-03.4-auth-session`, `int-03.5a-r1.1-session-locks`, `int-03.5a-r1.2-guard-context` e `int-06c-course-access`. En un entorno de pruebas autorizado y aislado, con servicios simulados y sin cuentas reales, verificar el ingreso, los tres destinos y sus guardas, derechos vacíos, expiración, indisponibilidad, reintento, pestañas, bfcache y cierre incierto. Revisar también teclado, foco, lector de pantalla, contraste y diseño adaptable en varios anchos y navegadores; estas comprobaciones requieren interacción real y no quedan acreditadas por revisión estática.
+
 ## GEN-02.J2: revisión transversal
 
 El 7 de diciembre de 2026 se inspeccionaron estáticamente las 20 rutas del sitemap, 404 y los cuatro fragmentos: existencia de páginas, referencias locales y anclas HTML encontradas, orden de las siete hojas comunes, URL canónica y `og:url`, imágenes sociales locales declaradas y ausencia de las dependencias heredadas buscadas. No se detectaron rutas ni anclas inexistentes en esa comprobación. El portal académico no tenía URL canónica ni metadatos sociales básicos; se añadieron y se comprobó de nuevo la coincidencia de URL en las 20 rutas. Inicio y los tres catálogos no declaran imágenes sociales, lo que no invalida sus tarjetas `summary`. La búsqueda es estática y no valida recursos generados dinámicamente ni destinos externos.

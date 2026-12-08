@@ -1,5 +1,11 @@
 # Fundamentos del rediseño Quynza
 
+## Ingreso académico unificado GEN-03.A
+
+`/portal-academico/` ofrece ingreso con cuentas existentes y una vista provisional de los cursos incluidos en `courseIds`: Lógica Digital, MicroPython e IoT. La consulta de sesión determina la vista, incluso si la cuenta no tiene cursos conocidos habilitados. El contenido sigue protegido por sus guardas y el backend; el portal no sustituye sus verificaciones. Los tres accesos anteriores y el catálogo siguen enlazados. El refinamiento del dashboard corresponde a GEN-03.B.
+
+El controlador `js/academico/portal.js` usa `QuynzaSession` con el rol `student`, vuelve a consultar después del login, comprueba bloqueo, generación y expiración, y oculta los cursos al cambiar la sesión o al salir. El cierre distingue la revocación confirmada de la incierta. La coordinación, los bloqueos y las credenciales siguen a cargo de los mecanismos existentes; la sesión administrativa permanece separada. No se incorporan registro ni nuevos campos personales. El portal conserva los fragmentos públicos y utiliza los fundamentos, componentes y hoja propia de GEN-02. Las secciones siguientes describen el estado de sus etapas históricas.
+
 ## Revisión transversal GEN-02.J2
 
 Se revisaron estáticamente las 20 rutas del sitemap y los cuatro fragmentos compartidos. El portal académico carecía de descripción, URL canónica y metadatos sociales básicos: ahora los incluye, sin cambiar sus tres accesos. Inicio y los tres catálogos usan tarjetas sociales `summary` sin imagen explícita; los otros metadatos y recursos locales examinados no mostraron destinos inexistentes. Las hojas compartidas aparecen en el orden documentado y las páginas del sitemap no cargan Bootstrap, jQuery ni las bases heredadas. Esas dependencias y `style.navbar.css` se conservan para sus consumidores.

@@ -1,144 +1,59 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-	<script src="/js/load_html_created.js" defer></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
-
-	<title>¿Quiénes somos?</title>
-    <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-    <link href='https://fonts.googleapis.com/css?family=Montserrat:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.11.2/css/all.css" integrity="sha384-KA6wR/X5RY4zFAHpv/CnoG2UW1uogYfdnP67Uv7eULvTveboZJg0qUpmJZb5VqzN" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="/css/style.default.clean.css" id="theme-stylesheet-default">
-    <link rel="stylesheet" href="/css/style.sections.css" id="theme-stylesheet-sections">
-    <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
-
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-
-    <link rel="alternate" href="http://localhost:1313/index.xml" type="application/rss+xml" title="Quynza Technologies">
-
-    <meta property="og:locale" content="es">
-    <meta property="og:site_name" content="Quynza Technologies">
-    <meta property="og:title" content="Tags">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="http://localhost:1313/tags/" />
-    <meta property="og:description" content="Página web de Quynza Technologies">
-    <meta property="og:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="800">
-    <meta property="og:image:height" content="420">
-    <meta property="og:updated_time" content="2021-08-01T21:29:20&#43;0200">
-
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Tags">
-    <meta name="twitter:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta name="twitter:description" content="Página web de Quynza Technologies">
-    <meta name="robots" content="all,follow">
-    <meta name="googlebot" content="index,follow,snippet,archive">
-
-    <meta name="author" content="" />
-    <meta name="description" content="Página web de Quynza Technologies">
-    <meta name="generator" content="Hugo 0.134.1">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>¿Quiénes somos? | Quynza Technologies</title>
+  <meta name="description" content="Conoce a Quynza, empresa colombiana de base tecnológica dedicada a la ingeniería, la innovación y la fabricación.">
+  <link rel="canonical" href="https://quynza.co/quienessomos/">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Quynza Technologies">
+  <meta property="og:title" content="¿Quiénes somos? | Quynza Technologies">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://quynza.co/quienessomos/">
+  <meta property="og:description" content="Conoce a Quynza, empresa colombiana de base tecnológica dedicada a la ingeniería, la innovación y la fabricación.">
+  <meta property="og:image" content="https://quynza.co/img/logo-hor.png">
+  <meta property="og:image:alt" content="Logotipo de Quynza Technologies">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="¿Quiénes somos? | Quynza Technologies">
+  <meta name="twitter:description" content="Conoce a Quynza, empresa colombiana de base tecnológica dedicada a la ingeniería, la innovación y la fabricación.">
+  <meta name="twitter:image" content="https://quynza.co/img/logo-hor.png">
+  <meta name="twitter:image:alt" content="Logotipo de Quynza Technologies">
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="/css/core/tokens.css">
+  <link rel="stylesheet" href="/css/core/base.css">
+  <link rel="stylesheet" href="/css/components/buttons.css">
+  <link rel="stylesheet" href="/css/components/cards.css">
+  <link rel="stylesheet" href="/css/components/header.css">
+  <link rel="stylesheet" href="/css/components/navigation.css">
+  <link rel="stylesheet" href="/css/components/footer.css">
+  <link rel="stylesheet" href="/css/pages/about.css">
+  <script src="/js/load_html_created.js" defer></script>
 </head>
-
 <body>
-	<div id="all">
-		<!-- Header -->
-		<header id="header-comm-container"></header>
-		<header id="header-nav-main-container"></header>
-
-		<!-- About Us Section -->
-		<div id="hero-banner" class="hero-full-background" style="background: url('/img/banner_que_hacemos.png') no-repeat center center;">
-			<div class="row">
-				<div class="col-md-7" style="padding-left: 160px;">
-					<h1>¿Quiénes somos?</h1>
-					<p>Quynza es una empresa colombiana de base tecnológica dedicada a la investigación, el diseño y el desarrollo de soluciones de ingeniería avanzada.</p>
-					<p>Trabajamos en la intersección entre robótica móvil, inteligencia artificial, mecatrónica y sistemas electrónicos, abordando problemas reales mediante soluciones técnicas bien fundamentadas y orientadas a resultados.</p>
-					<p>Más que desarrollar productos aislados, diseñamos sistemas completos que integran software, hardware y fabricación, cubriendo todo el ciclo de vida del proyecto: desde la conceptualización y el diseño, hasta la validación y puesta en operación.</p>
-					<p>Desde nuestra fundación, hemos adoptado un enfoque práctico y riguroso de la innovación, priorizando soluciones funcionales, escalables y sostenibles en el tiempo.</p>
-					<p>Acompañamos a nuestros clientes para que estén siempre un paso adelante en un entorno tecnológico cada vez más exigente y competitivo.</p>
-					<a href="/contact/" class="btn btn-neutral">Contáctanos para más información</a>
-				</div>
-			</div>
-		</div>
-
-		<!-- Our Vision and Values Section -->
-		<section id="benefits" class="bg-light py-5">
-		<div class="container">
-			<h2 class="text-center mb-4">Nuestra Visión y Valores</h2>
-
-			<div class="row">
-				<div class="col-md-4">
-					<div class="image-container text-center" style="padding: 20px">
-						<h4>Innovación</h4>
-						<p>Entendemos la innovación como la aplicación rigurosa del conocimiento para resolver problemas reales. Desarrollamos soluciones técnicas que mejoran procesos, productos y sistemas, generando un impacto tangible en la industria y la sociedad.</p>
-					</div>
-				</div>
-				<div class="col-md-4">
-					<div class="image-container text-center" style="padding: 20px">
-						<h4>Trabajo en Equipo</h4>
-						<p>Fomentamos la colaboración entre disciplinas como electrónica, software, mecánica y análisis de datos. Creemos que las mejores soluciones surgen del trabajo coordinado entre profesionales con distintas perspectivas técnicas.</p>
-					</div>
-				</div>
-				<div class="col-md-4">
-					<div class="image-container text-center" style="padding: 20px">
-						<h4>Compromiso</h4>
-						<p>Asumimos cada proyecto con responsabilidad técnica y ética, cuidando la calidad del diseño, la robustez de la implementación y la satisfacción del cliente en cada etapa del desarrollo.</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</section>
-
-
-		<!-- Meet the Team Section -->
-		<section id="specialties" class="py-5">
-			<div class="container">
-				<h2 class="text-center mb-4">Conoce Nuestro Equipo</h2>
-				<div class="row">
-					<div class="col-md-4">
-						<div class="image-container text-center" style="padding: 20px">
-							<h4>Ingenieros Especializados</h4>
-							<p>Nuestro equipo está conformado por ingenieros con formación sólida y experiencia en áreas como mecatrónica, electrónica, robótica e inteligencia artificial, capaces de abordar proyectos complejos con criterio técnico y metodológico.</p>
-						</div>
-					</div>
-					<div class="col-md-4">
-						<div class="image-container text-center" style="padding: 20px">
-							<h4>Creatividad Aplicada</h4>
-							<p>La creatividad en Quynza no es decorativa: es una herramienta de ingeniería. Analizamos problemas desde distintos ángulos para proponer soluciones eficientes, innovadoras y técnicamente viables.</p>
-						</div>
-					</div>
-					<div class="col-md-4">
-						<div class="image-container text-center" style="padding: 20px">
-							<h4>Visión a Largo Plazo</h4>
-							<p>Trabajamos con una visión estratégica orientada al futuro, diseñando soluciones que no solo funcionen hoy, sino que puedan evolucionar y adaptarse a nuevas necesidades tecnológicas.</p>
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
-
-
-		<!-- CTA -->
-		<div id="cta" class="text-center">
-			<div class="container bg-contact">
-				<h2>Únete a la Revolución Tecnológica</h2>
-				<p>En Quynza diseñamos y construimos soluciones tecnológicas que integran ingeniería, innovación y fabricación real.</p>
-				<p>Si tienes una idea, un desafío técnico o un proyecto en desarrollo, conversemos y encontremos juntos la mejor solución.</p>
-				<a href="/contact/" class="btn btn-neutral">Contáctanos ahora</a>
-			</div>
-		</div>
-
-		<!-- Footer -->
-		<footer class="footer" id="footer-main-container"></footer>
-		<div class="copyright" id="footer-copyright-container"></div>
-	</div>
+  <a class="institutional-skip" href="#contenido">Saltar al contenido</a>
+  <header id="header-comm-container"></header>
+  <div id="header-nav-main-container"></div>
+  <main id="contenido">
+    <section id="hero-banner" class="about-hero"><div class="container about-hero__layout"><div><p class="about-eyebrow">Quynza Technologies / Colombia</p><h1>¿Quiénes somos?</h1><p class="about-lead">Quynza es una empresa colombiana de base tecnológica dedicada a la investigación, el diseño y el desarrollo de soluciones de ingeniería avanzada.</p><a class="button button--primary" href="/contact/">Contáctanos para más información</a></div><div class="about-hero__mark" aria-hidden="true"><span>Ingeniería</span><span>Innovación</span><span>Fabricación</span></div></div></section>
+    <section class="about-story"><div class="container about-story__layout"><div><p class="about-eyebrow">Nuestra identidad</p><h2>Tecnología para resolver problemas reales</h2></div><div><p>Trabajamos en la intersección entre robótica móvil, inteligencia artificial, mecatrónica y sistemas electrónicos, abordando problemas reales mediante soluciones técnicas bien fundamentadas y orientadas a resultados.</p>
+          <p>Más que desarrollar productos aislados, diseñamos sistemas completos que integran software, hardware y fabricación, cubriendo todo el ciclo de vida del proyecto: desde la conceptualización y el diseño, hasta la validación y puesta en operación.</p>
+          <p>Desde nuestra fundación, hemos adoptado un enfoque práctico y riguroso de la innovación, priorizando soluciones funcionales, escalables y sostenibles en el tiempo.</p>
+          <p>Acompañamos a nuestros clientes para que estén siempre un paso adelante en un entorno tecnológico cada vez más exigente y competitivo.</p></div></div></section>
+    <section id="benefits" class="about-values"><div class="container about-values__layout"><div><p class="about-eyebrow">Lo que nos guía</p><h2>Nuestra Visión y Valores</h2></div><div class="about-values__list">
+          <article><span aria-hidden="true">01</span><div><h3>Innovación</h3><p>Entendemos la innovación como la aplicación rigurosa del conocimiento para resolver problemas reales. Desarrollamos soluciones técnicas que mejoran procesos, productos y sistemas, generando un impacto tangible en la industria y la sociedad.</p></div></article>
+          <article><span aria-hidden="true">02</span><div><h3>Trabajo en Equipo</h3><p>Fomentamos la colaboración entre disciplinas como electrónica, software, mecánica y análisis de datos. Creemos que las mejores soluciones surgen del trabajo coordinado entre profesionales con distintas perspectivas técnicas.</p></div></article>
+          <article><span aria-hidden="true">03</span><div><h3>Compromiso</h3><p>Asumimos cada proyecto con responsabilidad técnica y ética, cuidando la calidad del diseño, la robustez de la implementación y la satisfacción del cliente en cada etapa del desarrollo.</p></div></article>
+    </div></div></section>
+    <section id="specialties" class="about-team"><div class="container"><div class="about-team__heading"><p class="about-eyebrow">Perspectivas que se complementan</p><h2>Conoce Nuestro Equipo</h2></div><div class="about-team__grid">
+          <article><h3>Ingenieros Especializados</h3><p>Nuestro equipo está conformado por ingenieros con formación sólida y experiencia en áreas como mecatrónica, electrónica, robótica e inteligencia artificial, capaces de abordar proyectos complejos con criterio técnico y metodológico.</p></article>
+          <article><h3>Creatividad Aplicada</h3><p>La creatividad en Quynza no es decorativa: es una herramienta de ingeniería. Analizamos problemas desde distintos ángulos para proponer soluciones eficientes, innovadoras y técnicamente viables.</p></article>
+          <article><h3>Visión a Largo Plazo</h3><p>Trabajamos con una visión estratégica orientada al futuro, diseñando soluciones que no solo funcionen hoy, sino que puedan evolucionar y adaptarse a nuevas necesidades tecnológicas.</p></article>
+    </div></div></section>
+    <section id="cta" class="about-cta"><div class="container about-cta__layout"><div><p class="about-eyebrow">Construyamos juntos</p><h2>Únete a la Revolución Tecnológica</h2><p>En Quynza diseñamos y construimos soluciones tecnológicas que integran ingeniería, innovación y fabricación real.</p>
+          <p>Si tienes una idea, un desafío técnico o un proyecto en desarrollo, conversemos y encontremos juntos la mejor solución.</p></div><a class="button button--primary" href="/contact/">Contáctanos ahora</a></div></section>
+  </main>
+  <footer id="footer-main-container"></footer>
+  <div id="footer-copyright-container"></div>
 </body>
 </html>

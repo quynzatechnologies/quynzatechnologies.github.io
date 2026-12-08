@@ -152,3 +152,13 @@ FE-ROB-01.A T11 comprueba el alcance histórico entre `b9662dbcb6ea9d9f38d41080d
 `tests/gen-02c-home.cjs` prepara controles estáticos de dependencias, componentes, estructura, metadatos, rutas, imágenes y carga diferida. FE-ROB-01.A T04–T06 y T12 conservan sus comparaciones originales del inicio mediante la versión anterior en `0531971:src/frontend/index.html`; sus controles de inventario, charset, viewport y contenedores siguen examinando el inicio actual. FE-ROB-04.B conserva sus referencias históricas de recursos del inicio en ese mismo commit. Las demás páginas mantienen sus comprobaciones anteriores y T13 de INT-09 ya compara los commits históricos propios de INT-09. Estas referencias requieren los commits disponibles en Git.
 
 No se ejecutaron suites para GEN-02.C. Queda pendiente servir el frontend y comprobar en navegadores reales escritorio y móvil, anchos intermedios, proporciones y carga de imágenes, fragmentos y enlaces, foco y navegación por teclado, lector de pantalla, contraste y movimiento reducido. Las comprobaciones estáticas no demuestran el aspecto ni el comportamiento interactivo.
+
+### GEN-02.D — catálogos públicos
+
+`tests/gen-02d-catalogs.cjs` prepara comprobaciones estáticas focalizadas de rutas, recursos locales, jerarquía, componentes, agrupaciones de servicios, presentaciones de cursos, separación del portal y carga de estilos. GEN-02.B-R3.B conserva sus comprobaciones de navegación y destinos; solo cambia la hoja esperada por cada índice. FE-ROB-01.A mantiene las comparaciones históricas y las excepciones existentes de los índices reconstruidos.
+
+No se ejecutó ninguna suite durante GEN-02.D. Queda pendiente ejecutar las regresiones pertinentes y revisar los tres catálogos por HTTP en navegadores reales, desde 320 hasta 1920 px y anchos intermedios: proporciones y carga de imágenes, desbordamientos, contraste, foco, teclado, lector de pantalla, tacto, navegación alternativa ante fallo del fragmento y enlaces. Estas comprobaciones estáticas no demuestran presentación ni comportamiento real.
+
+### GEN-02.D.R1 — refinamiento visual
+
+Los controles existentes esperan ahora la hoja específica `academic-portal.css` para el portal. No se ejecutaron suites. Queda pendiente revisar también el portal y los tres catálogos en navegadores reales, incluidos tamaños intermedios, imágenes, desbordamientos, contraste, foco, teclado y lector de pantalla, además de ejecutar las regresiones pertinentes cuando se autoricen.

@@ -4,6 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Cursos | Quynza Technologies</title>
+  <meta name="description" content="Explora las presentaciones de cursos de tecnología y formación aplicada de Quynza.">
+  <link rel="canonical" href="https://quynza.co/cursos/">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Quynza Technologies">
+  <meta property="og:title" content="Cursos | Quynza Technologies">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://quynza.co/cursos/">
+  <meta property="og:description" content="Explora las presentaciones de cursos de tecnología y formación aplicada de Quynza.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Cursos | Quynza Technologies">
+  <meta name="twitter:description" content="Explora las presentaciones de cursos de tecnología y formación aplicada de Quynza.">
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="/css/core/tokens.css">
   <link rel="stylesheet" href="/css/core/base.css">
   <link rel="stylesheet" href="/css/components/buttons.css">
@@ -11,22 +23,26 @@
   <link rel="stylesheet" href="/css/components/header.css">
   <link rel="stylesheet" href="/css/components/navigation.css">
   <link rel="stylesheet" href="/css/components/footer.css">
-  <link rel="stylesheet" href="/css/pages/catalog.css">
+  <link rel="stylesheet" href="/css/pages/courses.css">
   <script src="/js/load_html_created.js" defer></script>
 </head>
 <body>
-  <a class="catalog-skip" href="#contenido">Saltar al contenido</a>
-  <header><div id="header-comm-container"></div><div id="header-nav-main-container"></div></header>
-  <main id="contenido" class="catalog container">
-    <h1>Cursos</h1>
-    <p class="catalog__intro">Explora las presentaciones de nuestros cursos.</p>
-    <div class="catalog__grid">
-      <article class="card"><div class="card__body"><h2>Curso de Lógica Digital</h2><a href="/products/curso_logica/">Ver curso: Curso de Lógica Digital →</a></div></article>
-      <article class="card"><div class="card__body"><h2>Curso de Programación en MicroPython con ESP32</h2><a href="/products/curso_micropython/">Ver curso: Curso de Programación en MicroPython con ESP32 →</a></div></article>
-      <article class="card"><div class="card__body"><h2>Curso de IoT con ESP32</h2><a href="/products/curso_iot/">Ver curso: Curso de IoT con ESP32 →</a></div></article>
-      <article class="card"><div class="card__body"><h2>Curso de Inteligencia Artificial (IA)</h2><a href="/products/curso_ia/">Ver curso: Curso de Inteligencia Artificial (IA) →</a></div></article>
-    </div>
+  <a class="courses-skip" href="#contenido">Saltar al contenido</a>
+  <header id="header-comm-container"></header>
+  <div id="header-nav-main-container"></div>
+  <main id="contenido" class="courses">
+    <section class="courses-intro container" aria-labelledby="courses-title"><div><p class="courses-eyebrow">Formación tecnológica</p><h1 id="courses-title">Aprender tecnología desde la práctica</h1><p>Explora las presentaciones de nuestros cursos y descubre sus contenidos.</p></div><div class="courses-intro__mark" aria-hidden="true"><span></span><span></span><span></span></div></section>
+    <section class="courses-list" aria-labelledby="courses-list-title"><div class="container"><div class="courses-heading"><p class="courses-eyebrow">Explora los cursos</p><h2 id="courses-list-title">Conecta fundamentos y práctica</h2></div>
+      <div class="courses-grid">
+        <article class="card courses-card"><div class="courses-card__image"><img src="/img/entrenador_logica-sinbg.png" width="610" height="409" alt="" loading="lazy"></div><div class="card__body"><p class="courses-card__label">01 / Electrónica</p><h3>Curso de Lógica Digital</h3><p>Estudia lógica digital, álgebra de Boole y circuitos combinacionales y secuenciales.</p><a href="/products/curso_logica/">Ver presentación de Lógica Digital <span aria-hidden="true">→</span></a></div></article>
+        <article class="card courses-card"><div class="courses-card__image"><img src="/img/curso_esp32.png" width="1542" height="720" alt="" loading="lazy"></div><div class="card__body"><p class="courses-card__label">02 / Programación</p><h3>Curso de Programación en MicroPython con ESP32</h3><p>Programa sistemas embebidos con MicroPython y explora la interacción con sensores y actuadores.</p><a href="/products/curso_micropython/">Ver presentación de MicroPython <span aria-hidden="true">→</span></a></div></article>
+        <article class="card courses-card"><div class="courses-card__image"><img src="/img/curso_iot.png" width="1920" height="820" alt="" loading="lazy"></div><div class="card__body"><p class="courses-card__label">03 / Conectividad</p><h3>Curso de IoT con ESP32</h3><p>Explora el diseño de sistemas IoT que integran hardware, conectividad y aplicaciones.</p><a href="/products/curso_iot/">Ver presentación de IoT <span aria-hidden="true">→</span></a></div></article>
+        <article class="card courses-card"><div class="courses-card__image"><img src="/img/curso_ia.png" width="1920" height="896" alt="" loading="lazy"></div><div class="card__body"><p class="courses-card__label">04 / Inteligencia artificial</p><h3>Curso de Inteligencia Artificial (IA)</h3><p>Conoce los fundamentos y aplicaciones de la inteligencia artificial en ingeniería y negocio.</p><a href="/products/curso_ia/">Ver presentación de Inteligencia Artificial <span aria-hidden="true">→</span></a></div></article>
+      </div>
+    </div></section>
+    <section class="courses-portal container" aria-labelledby="portal-title"><div><p class="courses-eyebrow">Para estudiantes</p><h2 id="portal-title">¿Ya tienes acceso?</h2><p>Encuentra los accesos existentes en el portal académico.</p></div><a class="button button--primary" href="/portal-academico/">Ir al portal académico <span aria-hidden="true">&nbsp;→</span></a></section>
   </main>
-  <footer><div id="footer-main-container"></div><div id="footer-copyright-container"></div></footer>
+  <footer id="footer-main-container"></footer>
+  <div id="footer-copyright-container"></div>
 </body>
 </html>

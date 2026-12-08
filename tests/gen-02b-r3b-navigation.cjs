@@ -38,7 +38,8 @@ test('catálogos y accesos corresponden a documentos existentes', () => {
     const html = read(file);
     for (const href of expected) { assert.ok(hrefs(html).includes(href), file + ': ' + href); assert.ok(fs.existsSync(target(href)), href); }
     assert.doesNotMatch(html, /jquery|bootstrap/i);
-    for (const resource of ['/css/core/tokens.css', '/css/core/base.css', '/css/components/cards.css', '/css/pages/catalog.css', '/js/load_html_created.js']) assert.ok(html.includes(resource), file + ': ' + resource);
+    const pageStyles = { 'products/index.html': 'products', 'servicios/index.html': 'services', 'cursos/index.html': 'courses', 'portal-academico/index.html': 'academic-portal' };
+    for (const resource of ['/css/core/tokens.css', '/css/core/base.css', '/css/components/cards.css', '/css/pages/' + pageStyles[file] + '.css', '/js/load_html_created.js']) assert.ok(html.includes(resource), file + ': ' + resource);
   }
   assert.deepEqual(hrefs(read('portal-academico/index.html')).filter(href => href.endsWith('/login.html')), portal);
 });

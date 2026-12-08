@@ -1,0 +1,41 @@
+﻿.courses-skip { position: absolute; z-index: 100; top: 8px; left: 8px; padding: .75rem 1rem; background: var(--white); color: var(--petrol); transform: translateY(-150%); }
+.courses-skip:focus { transform: translateY(0); }
+.courses-eyebrow, .courses-card__label { margin: 0 0 .8rem; color: #3c6268; font: 700 .75rem/1.4 var(--font-heading); letter-spacing: .12em; text-transform: uppercase; }
+.courses-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, .35fr); align-items: center; gap: 3rem; padding-block: clamp(3rem, 6vw, 5rem); }
+.courses-intro h1 { max-width: 20ch; font-size: clamp(2rem, 4vw, 3.5rem); }
+.courses-intro p:last-child { max-width: 60ch; margin-top: 1.2rem; font-size: 1.1rem; }
+.courses-intro__mark { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.5rem; border-left: 4px solid var(--red); background: var(--cyan-soft); color: var(--petrol); font: 700 1rem/1.5 var(--font-heading); }
+.courses-intro__mark span:first-child { color: #42676d; font-size: .75rem; }
+.courses-list { padding-block: clamp(3rem, 6vw, 5rem); background: var(--light); }
+.courses-heading { margin-bottom: 2rem; }
+.courses-heading h2 { font-size: clamp(1.6rem, 3vw, 2.35rem); }
+.courses-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.courses-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); min-width: 0; }
+.courses-card__image { display: grid; place-items: center; min-width: 0; padding: 1rem; background: var(--cyan-soft); }
+.courses-card:nth-child(2n) .courses-card__image { background: var(--green-soft); }
+.courses-card__image img { width: 100%; height: auto; max-height: 11rem; object-fit: contain; }
+.courses-card .card__body { align-content: start; grid-template-rows: auto auto 1fr auto; }
+.courses-card__label { margin: 0; font-size: .7rem; letter-spacing: .06em; }
+.courses-card h3 { font-size: 1.15rem; overflow-wrap: anywhere; }
+.courses-portal { display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding-block: clamp(3.5rem, 7vw, 5rem); }
+.courses-portal h2 { font-size: clamp(1.6rem, 3vw, 2.35rem); }
+.courses-portal p:not(.courses-eyebrow) { margin-top: .8rem; }
+.courses-portal .button { flex-shrink: 0; }
+@media (max-width: 65rem) { .courses-card { grid-template-columns: 1fr; } .courses-card__image { min-height: 12rem; } }
+@media (max-width: 40rem) { .courses-intro, .courses-grid { grid-template-columns: minmax(0, 1fr); } .courses-intro { gap: 1.5rem; } .courses-intro__mark { max-width: 18rem; } .courses-portal { align-items: flex-start; flex-direction: column; } }
+
+/* GEN-02.D.R1: catálogo público y acceso académico diferenciado */
+.courses-intro__mark { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); align-items: end; gap: .75rem; min-height: 11rem; border-left: 0; border-bottom: 4px solid var(--red); border-radius: var(--radius-md); background-color: var(--cyan-soft); background-image: linear-gradient(rgb(20 47 54 / 5%) 1px, transparent 1px), linear-gradient(90deg, rgb(20 47 54 / 5%) 1px, transparent 1px); background-size: 24px 24px; }
+.courses-intro__mark span { display: block; height: 35%; border: 1px solid #89b9bd; border-radius: .4rem .4rem 0 0; background: #fff; }
+.courses-intro__mark span:nth-child(2) { height: 65%; background: var(--green-soft); }
+.courses-intro__mark span:nth-child(3) { height: 100%; background: #c6e9ed; }
+.courses-card { border-color: #d1e0e2; }
+.courses-card__image { background-image: linear-gradient(rgb(20 47 54 / 4%) 1px, transparent 1px), linear-gradient(90deg, rgb(20 47 54 / 4%) 1px, transparent 1px); background-size: 28px 28px; }
+.courses-card__image img { border-radius: .5rem; }
+.courses-card .card__body a { padding-top: .8rem; border-top: 1px solid #dce8e8; text-decoration-thickness: 1px; }
+.courses-portal { margin-block: clamp(2rem, 5vw, 4rem); padding: clamp(1.5rem, 4vw, 3rem); border-radius: var(--radius-lg); background: var(--petrol); color: #e2eff0; }
+.courses-portal h2 { color: var(--white); }
+.courses-portal .courses-eyebrow { color: var(--cyan); }
+.courses-portal a:focus-visible { outline-color: var(--white); }
+.courses-portal .button { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 40rem) { .courses-intro__mark { min-height: 8rem; width: 100%; max-width: none; } .courses-portal { margin-block: 2rem; } }

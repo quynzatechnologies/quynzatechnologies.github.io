@@ -1,0 +1,16 @@
+﻿.academic-skip { position: absolute; z-index: 100; top: 8px; left: 8px; padding: .75rem 1rem; background: var(--white); color: var(--petrol); transform: translateY(-150%); }
+.academic-skip:focus { transform: translateY(0); }
+.academic { padding-block: clamp(3rem, 6vw, 5rem); }
+.academic__eyebrow { margin-bottom: .8rem; color: #3c6268; font: 700 .75rem/1.4 var(--font-heading); letter-spacing: .12em; text-transform: uppercase; }
+.academic h1 { font-size: clamp(2rem, 4vw, 3.5rem); }
+.academic__intro { max-width: 60ch; margin-top: 1.2rem; font-size: 1.1rem; }
+.academic__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+.academic__card { min-width: 0; border-top: 4px solid var(--cyan); }
+.academic__card:nth-child(2) { border-top-color: var(--green); }
+.academic__card:nth-child(3) { border-top-color: var(--red); }
+.academic__card .card__body { height: 100%; grid-template-rows: 1fr auto; gap: 1.5rem; }
+.academic__card h2 { font-size: 1.2rem; overflow-wrap: anywhere; }
+.academic__card a { padding-top: 1rem; border-top: 1px solid #dce8e8; text-decoration-thickness: 1px; overflow-wrap: anywhere; }
+.academic__note { margin-top: 2.5rem; padding: 1.25rem 1.5rem; border-left: 3px solid var(--green); background: var(--light); }
+@media (max-width: 56rem) { .academic__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .academic__grid { grid-template-columns: minmax(0, 1fr); } }

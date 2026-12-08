@@ -1,0 +1,41 @@
+﻿.products-skip { position: absolute; z-index: 100; top: 8px; left: 8px; padding: .75rem 1rem; background: var(--white); color: var(--petrol); transform: translateY(-150%); }
+.products-skip:focus { transform: translateY(0); }
+.products-eyebrow { margin: 0 0 .8rem; color: #3c6268; font: 700 .75rem/1.4 var(--font-heading); letter-spacing: .12em; text-transform: uppercase; }
+.products-intro { padding-block: clamp(3rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem); }
+.products-intro h1 { max-width: 20ch; font-size: clamp(2rem, 4vw, 3.5rem); }
+.products-intro > p:last-child { max-width: 60ch; margin-top: 1.2rem; font-size: 1.1rem; }
+.products-list { padding-bottom: clamp(4rem, 7vw, 6rem); }
+.products-heading { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: 2rem; }
+.products-heading > p { max-width: 27ch; }
+.products-heading h2 { font-size: clamp(1.6rem, 3vw, 2.35rem); }
+.products-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; }
+.products-card { display: flex; flex-direction: column; min-width: 0; }
+.products-card .card__media { display: block; height: 15rem; min-height: 0; padding: 1.25rem; background: var(--light); }
+.products-card .card__media img { display: block; width: 100%; height: 100%; max-width: 100%; object-fit: contain; }
+.products-card .card__body { flex: 1; align-content: start; grid-template-rows: auto auto 1fr auto; }
+.products-card h3 { font-size: 1.2rem; overflow-wrap: anywhere; }
+.products-tag { color: #3c6268; font: 700 .7rem/1.4 var(--font-heading); letter-spacing: .08em; text-transform: uppercase; }
+.products-contact { padding-block: clamp(3rem, 6vw, 4.5rem); background: var(--petrol); color: #e2eff0; }
+.products-contact__layout { display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
+.products-contact h2 { max-width: 25ch; color: var(--white); font-size: clamp(1.6rem, 3vw, 2.35rem); }
+.products-contact p:not(.products-eyebrow) { margin-top: .8rem; }
+.products-contact .products-eyebrow { color: var(--cyan); }
+.products-contact .button { flex-shrink: 0; }
+.products-contact a:focus-visible { outline-color: var(--white); }
+@media (max-width: 56rem) { .products-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .products-grid { grid-template-columns: minmax(0, 1fr); } .products-heading, .products-contact__layout { align-items: flex-start; flex-direction: column; } }
+
+/* GEN-02.D.R1: composición e identidad del catálogo */
+.products-intro { position: relative; isolation: isolate; padding-right: clamp(1rem, 22vw, 16rem); }
+.products-intro::after { content: ""; position: absolute; z-index: -1; right: 0; top: 22%; width: clamp(5rem, 16vw, 12rem); aspect-ratio: 1; border: 1px solid #c7dcde; border-radius: 50%; background: radial-gradient(circle, var(--cyan) 0 4px, transparent 5px), linear-gradient(90deg, transparent 49.5%, #c7dcde 50%, transparent 50.5%), linear-gradient(transparent 49.5%, #c7dcde 50%, transparent 50.5%); opacity: .7; }
+.products-intro::before { content: ""; display: block; width: 3rem; height: 4px; margin-bottom: 1.5rem; background: linear-gradient(90deg, var(--green) 0 48%, var(--cyan) 48% 82%, var(--red) 82%); }
+.products-card { border-color: #d1e0e2; }
+.products-card .card__media { border-bottom: 1px solid #dce8e8; background-color: #f1f7f6; background-image: linear-gradient(rgb(20 47 54 / 3%) 1px, transparent 1px), linear-gradient(90deg, rgb(20 47 54 / 3%) 1px, transparent 1px); background-size: 32px 32px; }
+.products-card:nth-child(2) .card__media { background-color: #f4f8eb; }
+.products-card:nth-child(3) .card__media { background-color: #eef7f9; }
+.products-card .card__body { gap: .85rem; padding: 1.6rem; }
+.products-card .card__body a { display: inline-flex; align-items: baseline; gap: .5rem; padding-top: 1rem; border-top: 1px solid #dce8e8; text-decoration-thickness: 1px; }
+.products-card .card__body a span { color: #a5272c; }
+.products-contact { margin-bottom: clamp(2rem, 5vw, 4rem); border-top: 4px solid var(--green); }
+.products-contact .button { max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 40rem) { .products-intro { padding-right: 0; } .products-intro::after { top: 1rem; opacity: .25; } }

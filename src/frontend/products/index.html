@@ -4,6 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Productos | Quynza Technologies</title>
+  <meta name="description" content="Conoce los productos tecnológicos de Quynza para aprender, experimentar y crear.">
+  <link rel="canonical" href="https://quynza.co/products/">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Quynza Technologies">
+  <meta property="og:title" content="Productos | Quynza Technologies">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://quynza.co/products/">
+  <meta property="og:description" content="Conoce los productos tecnológicos de Quynza para aprender, experimentar y crear.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Productos | Quynza Technologies">
+  <meta name="twitter:description" content="Conoce los productos tecnológicos de Quynza para aprender, experimentar y crear.">
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
   <link rel="stylesheet" href="/css/core/tokens.css">
   <link rel="stylesheet" href="/css/core/base.css">
   <link rel="stylesheet" href="/css/components/buttons.css">
@@ -11,21 +23,30 @@
   <link rel="stylesheet" href="/css/components/header.css">
   <link rel="stylesheet" href="/css/components/navigation.css">
   <link rel="stylesheet" href="/css/components/footer.css">
-  <link rel="stylesheet" href="/css/pages/catalog.css">
+  <link rel="stylesheet" href="/css/pages/products.css">
   <script src="/js/load_html_created.js" defer></script>
 </head>
 <body>
-  <a class="catalog-skip" href="#contenido">Saltar al contenido</a>
-  <header><div id="header-comm-container"></div><div id="header-nav-main-container"></div></header>
-  <main id="contenido" class="catalog container">
-    <h1>Productos</h1>
-    <p class="catalog__intro">Conoce nuestros productos.</p>
-    <div class="catalog__grid">
-      <article class="card"><div class="card__body"><h2>Tractomula Escala 1:10</h2><a href="/products/tractomula/">Ver producto: Tractomula Escala 1:10 →</a></div></article>
-      <article class="card"><div class="card__body"><h2>Entrenador de Lógica Digital</h2><a href="/products/entrenadorlogica/">Ver producto: Entrenador de Lógica Digital →</a></div></article>
-      <article class="card"><div class="card__body"><h2>Entrenador de ESP32</h2><a href="/products/entrenadoresp32/">Ver producto: Entrenador de ESP32 →</a></div></article>
-    </div>
+  <a class="products-skip" href="#contenido">Saltar al contenido</a>
+  <header id="header-comm-container"></header>
+  <div id="header-nav-main-container"></div>
+  <main id="contenido" class="products">
+    <section class="products-intro container" aria-labelledby="products-title">
+      <p class="products-eyebrow">Productos tecnológicos</p>
+      <h1 id="products-title">Tecnología para aprender y crear</h1>
+      <p>Explora plataformas de formación y proyectos que integran electrónica, control y diseño.</p>
+    </section>
+    <section class="products-list container" aria-labelledby="products-list-title">
+      <div class="products-heading"><div><p class="products-eyebrow">Nuestro catálogo</p><h2 id="products-list-title">Conoce los productos</h2></div><p>De los fundamentos digitales a los sistemas robóticos.</p></div>
+      <div class="products-grid">
+        <article class="card products-card"><div class="card__media"><img src="/img/entrenador_esp32-sinbg.png" width="592" height="422" alt="Entrenador de ESP32"></div><div class="card__body"><p class="products-tag">Sistemas embebidos · IoT</p><h3>Entrenador de ESP32</h3><p>Plataforma para el aprendizaje práctico y prototipado de sistemas embebidos e Internet de las cosas.</p><a href="/products/entrenadoresp32/">Conocer entrenador de ESP32 <span aria-hidden="true">→</span></a></div></article>
+        <article class="card products-card"><div class="card__media"><img src="/img/entrenador_logica-sinbg.png" width="610" height="409" alt="Entrenador de Lógica Digital" loading="lazy"></div><div class="card__body"><p class="products-tag">Electrónica digital</p><h3>Entrenador de Lógica Digital</h3><p>Plataforma didáctica para experimentar con circuitos y fundamentos de electrónica digital.</p><a href="/products/entrenadorlogica/">Conocer entrenador de Lógica Digital <span aria-hidden="true">→</span></a></div></article>
+        <article class="card products-card"><div class="card__media"><img src="/img/proy_tractomula-sin-bg.png" width="1156" height="901" alt="Tractomula a escala 1:10" loading="lazy"></div><div class="card__body"><p class="products-tag">Robótica · Control</p><h3>Tractomula escala 1:10</h3><p>Plataforma robótica a escala que integra diseño mecánico, electrónica embebida y control inalámbrico.</p><a href="/products/tractomula/">Conocer Tractomula <span aria-hidden="true">→</span></a></div></article>
+      </div>
+    </section>
+    <section class="products-contact" aria-labelledby="products-contact-title"><div class="container products-contact__layout"><div><p class="products-eyebrow">Hablemos</p><h2 id="products-contact-title">¿Quieres saber más sobre nuestros productos?</h2><p>Conversemos sobre lo que necesitas.</p></div><a class="button button--primary" href="/contact/">Contactar a Quynza <span aria-hidden="true">&nbsp;→</span></a></div></section>
   </main>
-  <footer><div id="footer-main-container"></div><div id="footer-copyright-container"></div></footer>
+  <footer id="footer-main-container"></footer>
+  <div id="footer-copyright-container"></div>
 </body>
 </html>

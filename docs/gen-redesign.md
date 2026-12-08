@@ -28,7 +28,7 @@ El orden público es Inicio, Productos, Servicios, Cursos, Nosotros, Contacto y 
 
 Los índices `/products/` y `/servicios/` enlazan sus páginas existentes. El nuevo `/cursos/` es el catálogo público y enlaza las cuatro presentaciones que permanecen en `/products/curso_*/`. El nuevo `/portal-academico/` es un directorio provisional de los accesos existentes de Lógica Digital, MicroPython e IoT; Inteligencia Artificial solo tiene presentación pública. No centraliza el ingreso ni modifica sesiones, inscripciones, guardas o progreso. El sitemap recoge rutas públicas, sin incluir los accesos individuales ni contenido protegido.
 
-Los cuatro índices usan `core/`, los componentes compartidos y `css/pages/catalog.css`, sin cargar Bootstrap, jQuery ni las bases heredadas. La interacción de la navegación continúa en `js/load_html_created.js`; los destinos académicos conservan sus propios flujos.
+Los cuatro índices usan `core/` y los componentes compartidos, sin cargar Bootstrap, jQuery ni las bases heredadas. Los tres catálogos y el portal académico cargan hojas propias. La interacción de la navegación continúa en `js/load_html_created.js`; los destinos académicos conservan sus propios flujos.
 
 Temporalmente, `style.navbar.css` importa `core/tokens.css` y las tres hojas de componentes; todos los documentos que cargan estos fragmentos incluyen esa hoja. No se importa `core/base.css` en páginas heredadas. Para una página nueva, cargar tokens y las hojas de componentes explícitamente, sin duplicar la integración temporal. Mantener las hojas heredadas hasta migrar sus consumidores.
 
@@ -37,3 +37,15 @@ La identidad tecnológica puede expresarse mediante retículas o pistas discreta
 ## Inicio GEN-02.C
 
 La portada usa los fundamentos y componentes aprobados y `css/pages/home.css` para sus estilos propios, con un ancho máximo de 1152 px. Presenta las tres líneas de negocio, los tres productos, los cinco servicios, las cuatro presentaciones de cursos, metodología, públicos y contacto. El catálogo educativo y el portal de estudiantes tienen enlaces diferenciados; el inicio no incorpora autenticación. La composición reutiliza las imágenes existentes de los entrenadores y la Tractomula, sin alterar los fragmentos compartidos ni el cargador. Bootstrap, jQuery, Font Awesome y las hojas heredadas dejan de cargarse únicamente en esta página y permanecen disponibles para las demás.
+
+## Catálogos públicos GEN-02.D
+
+Productos presenta los tres dispositivos con las fotografías usadas en el inicio, encajadas sin deformación en áreas de tamaño controlado, y contacto comercial. Servicios agrupa las dos consultorías y los tres servicios de desarrollo y fabricación con una retícula técnica discreta. Cursos utiliza recursos gráficos existentes y tarjetas educativas que enlazan las cuatro presentaciones públicas; el acceso al portal es una acción independiente para estudiantes que ya cuentan con acceso. La presentación de IA no implica acceso académico.
+
+Cada catálogo carga respectivamente `css/pages/products.css`, `services.css` o `courses.css`, además de tokens, base y componentes compartidos. No se carga `home.css`. El portal académico usa `css/pages/academic-portal.css`, sin modificar sus accesos ni funcionamiento. Las páginas individuales, el cargador y los fragmentos compartidos conservan sus contratos.
+
+## Refinamiento GEN-02.D.R1 y arquitectura académica objetivo
+
+Productos conserva las fotografías proporcionadas y añade retículas y acciones más claras; Servicios usa iconografía técnica local para sus cinco servicios, pues las imágenes existentes son portadas con texto integrado. Cursos conserva sus tarjetas y distingue el acceso para estudiantes de las presentaciones públicas. El portal conserva los tres accesos existentes y el enlace al catálogo.
+
+La arquitectura académica objetivo contempla un único inicio de sesión y un panel de aprendizaje desde el que cada estudiante accederá a sus cursos habilitados. Esta etapa no implementa esa arquitectura ni modifica autenticación, registro, sesiones, backend o flujos de acceso existentes.

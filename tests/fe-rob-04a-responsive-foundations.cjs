@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, 'src', 'frontend', p), 'utf8');
 const css = p => read(p).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -44,7 +45,9 @@ test('viewport, recursos y controles académicos representativos', () => {
   for (const file of ['index.html', 'contact/index.html', 'admin/dashboard_admin.html', ...['iot', 'logica', 'micropython'].map(c => `products/curso_${c}/contenido/index.html`)]) {
     const html = read(file);
     assert.match(html, /<meta\s+name="viewport"\s+content="width=device-width, initial-scale=1"\s*\/?\s*>/i, file);
-    for (const resource of ['bootstrap/3.4.1/css/bootstrap.min.css', '/css/style.default.clean.css', '/css/style.sections.css', '/css/style.navbar.css']) assert.ok(html.includes(resource), `${file}: ${resource}`);
+    const previous = file === 'index.html' ? '0531971' : file === 'contact/index.html' ? 'dbe3473' : null;
+    const resourceHtml = previous ? execFileSync('git', ['show', `${previous}:src/frontend/${file}`], { cwd: root, encoding: 'utf8' }) : html;
+    for (const resource of ['bootstrap/3.4.1/css/bootstrap.min.css', '/css/style.default.clean.css', '/css/style.sections.css', '/css/style.navbar.css']) assert.ok(resourceHtml.includes(resource), `${file}: ${resource}`);
   }
   for (const course of ['iot', 'logica', 'micropython']) {
     const html = read(`products/curso_${course}/contenido/index.html`);

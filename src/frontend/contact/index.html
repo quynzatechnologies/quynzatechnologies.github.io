@@ -1,182 +1,139 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-	<script src="/js/load_html_created.js" defer></script>
-	<script src="/js/api_client.js" defer></script>
-	<script src="/js/contact.js" defer></script>
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js" integrity="sha384-aJ21OjlMXNL5UyIl/XNwTMqvzeRMZH2w8c5cRVpzpU8Y5bApTppSuUkhZXN0VxHd" crossorigin="anonymous"></script>
-
-	<title>Contacto</title>
-    <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-    <link href='https://fonts.googleapis.com/css?family=Montserrat:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
-
-    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.11.2/css/all.css" integrity="sha384-KA6wR/X5RY4zFAHpv/CnoG2UW1uogYfdnP67Uv7eULvTveboZJg0qUpmJZb5VqzN" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css" integrity="sha384-HSMxcRTRxnN+Bdg0JdbxYKrThecOKuH5zCYotlSAcp1+c8xmyTe9GYg1l9a69psu" crossorigin="anonymous">
-
-    <link rel="stylesheet" href="/css/style.default.clean.css" id="theme-stylesheet-default">
-    <link rel="stylesheet" href="/css/style.sections.css" id="theme-stylesheet-sections">
-    <link rel="stylesheet" href="/css/style.navbar.css" id="theme-stylesheet-navbar">
-
-    <link rel="shortcut icon" href="/img/favicon.ico" type="image/x-icon" />
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png" />
-
-    <link rel="alternate" href="http://localhost:1313/index.xml" type="application/rss+xml" title="Quynza Technologies">
-
-    <meta property="og:locale" content="es">
-    <meta property="og:site_name" content="Quynza Technologies">
-    <meta property="og:title" content="Tags">
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="http://localhost:1313/tags/" />
-    <meta property="og:description" content="Página web de Quynza Technologies">
-    <meta property="og:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="800">
-    <meta property="og:image:height" content="420">
-    <meta property="og:updated_time" content="2021-08-01T21:29:20&#43;0200">
-
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="Tags">
-    <meta name="twitter:image" content="http://localhost:1313/img/sharing-default.png">
-    <meta name="twitter:description" content="Página web de Quynza Technologies">
-    <meta name="robots" content="all,follow">
-    <meta name="googlebot" content="index,follow,snippet,archive">
-
-    <meta name="author" content="" />
-    <meta name="description" content="Página web de Quynza Technologies">
-    <meta name="generator" content="Hugo 0.134.1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contacto | Quynza Technologies</title>
+  <meta name="description" content="Comunícate con Quynza Technologies para resolver dudas y explorar oportunidades de colaboración.">
+  <link rel="canonical" href="https://quynza.co/contact/">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:site_name" content="Quynza Technologies">
+  <meta property="og:title" content="Contacto | Quynza Technologies">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://quynza.co/contact/">
+  <meta property="og:description" content="Comunícate con Quynza Technologies para resolver dudas y explorar oportunidades de colaboración.">
+  <meta property="og:image" content="https://quynza.co/img/logo-hor.png">
+  <meta property="og:image:alt" content="Logotipo de Quynza Technologies">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Contacto | Quynza Technologies">
+  <meta name="twitter:description" content="Comunícate con Quynza Technologies para resolver dudas y explorar oportunidades de colaboración.">
+  <meta name="twitter:image" content="https://quynza.co/img/logo-hor.png">
+  <meta name="twitter:image:alt" content="Logotipo de Quynza Technologies">
+  <link rel="icon" href="/img/favicon.ico" type="image/x-icon">
+  <link rel="stylesheet" href="/css/core/tokens.css">
+  <link rel="stylesheet" href="/css/core/base.css">
+  <link rel="stylesheet" href="/css/components/buttons.css">
+  <link rel="stylesheet" href="/css/components/cards.css">
+  <link rel="stylesheet" href="/css/components/header.css">
+  <link rel="stylesheet" href="/css/components/navigation.css">
+  <link rel="stylesheet" href="/css/components/footer.css">
+  <link rel="stylesheet" href="/css/pages/contact.css">
+  <script src="/js/load_html_created.js" defer></script>
+  <script src="/js/api_client.js" defer></script>
+  <script src="/js/contact.js" defer></script>
 </head>
-
 <body>
-    <div id="all">
-        <!-- Header -->
-        <header id="header-comm-container"></header>
-        <header id="header-nav-main-container"></header>
+  <a class="contact-skip" href="#contenido">Saltar al contenido</a>
+  <header id="header-comm-container"></header>
+  <div id="header-nav-main-container"></div>
+  <main id="contenido">
+    <section id="hero-banner" class="contact-hero">
+      <div class="container">
+        <p class="contact-eyebrow">Conversemos</p>
+        <h1>Contáctenos</h1>
+        <p>Estamos aquí para ayudarte a resolver tus dudas y explorar oportunidades de colaboración.</p>
+      </div>
+    </section>
 
-        <!-- Main Content -->
-        <main>
-            <div class="content">
-                <!-- Contact Information Section -->
-                <div id="hero-banner" class="container" id="contact">
-                    <div class="col-md-12">
-                        <h1 class="text-center">Contáctenos</h1>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <h2>Nos gustaría escucharte</h2>
-                            <p>Estamos aquí para ayudarte a resolver tus dudas y explorar oportunidades de colaboración. No dudes en comunicarte con nosotros a través de cualquiera de los siguientes medios:</p>
+    <section class="contact-section" aria-label="Información y formulario de contacto">
+      <div class="container contact-layout">
+        <div class="contact-info">
+          <p class="contact-eyebrow">Estamos para ayudarte</p>
+          <h2>Nos gustaría escucharte</h2>
+          <p>No dudes en comunicarte con nosotros a través de cualquiera de los siguientes medios:</p>
+          <ul class="contact-details">
+            <li><strong>Teléfono</strong><a href="tel:+57%20302-8693069">302-8693069</a></li>
+            <li><strong>Correo electrónico</strong><a href="mailto:quynzatechnologies@gmail.com">quynzatechnologies@gmail.com</a></li>
+            <li><strong>Dirección</strong><span>Calle 116 #18-45 of. 502, Bogotá D.C., Colombia</span></li>
+          </ul>
+        </div>
 
-                            <!-- Contact Information -->
-                            <div class="contact-info">
-                                <ul class="list-unstyled">
-                                    <li><strong>Teléfono:</strong> <a href="tel:+57%20302-8693069">302-8693069</a></li>
-                                    <li><strong>Correo electrónico:</strong> <a href="mailto:quynzatechnologies@gmail.com">quynzatechnologies@gmail.com</a></li>
-                                    <li><strong>Dirección:</strong> Calle 116 #18-45 of. 502, Bogotá D.C., Colombia</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <!-- Contact Form Section -->
-                        <div class="col-md-6">
-                            <h2>Envíanos un Mensaje</h2>
-                            <p>Si prefieres escribirnos directamente, completa el siguiente formulario y nos pondremos en contacto contigo a la mayor brevedad.</p>
-
-                            <!-- Contact Form -->
-                            <form id="contact-form" method="post" novalidate>
-
-                                <!-- Honeypot Anti-Bot -->
-                                <input type="text" id="hp" name="hp" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-                                <div class="form-group">
-                                    <label for="name">Nombre completo:</label>
-                                    <input type="text" class="form-control" id="name" name="name" 
-                                        required minlength="3" maxlength="80">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="email">Correo electrónico:</label>
-                                    <input type="email" class="form-control" id="email" name="email" required maxlength="254">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="phone">Teléfono (opcional):</label>
-                                    <input type="text" class="form-control" id="phone" name="phone"
-                                        maxlength="20">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="company">Empresa (opcional):</label>
-                                    <input type="text" class="form-control" id="company" name="company"
-                                        maxlength="80">
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="subject">Motivo de contacto:</label>
-                                    <select class="form-control" id="subject" name="subject" required>
-                                        <option value="">Seleccione una opción</option>
-                                        <option value="soporte">Soporte técnico</option>
-                                        <option value="cotizacion">Cotización</option>
-                                        <option value="capacitacion">Capacitación</option>
-                                        <option value="cursos">Información sobre un curso</option>
-                                        <option value="otro">Otro</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group">
-                                    <label for="message">Mensaje:</label>
-                                    <textarea class="form-control" id="message" name="message"
-                                            rows="4" required minlength="10" maxlength="2000"></textarea>
-                                </div>
-
-                                <div class="form-group form-check">
-                                    <input type="checkbox" id="privacy" required>
-                                    <label for="privacy">Acepto la política de tratamiento de datos.</label>
-                                </div>
-
-                                <button type="submit" class="btn btn-neutral" id="contact-submit-btn" disabled>
-                                    Enviar Mensaje
-                                </button>
-                            </form>
-
-                            <!-- Error / success box -->
-                            <div id="contact-response" style="margin-top:15px;" role="status" aria-live="polite" aria-atomic="true">El formulario no está disponible. Puedes comunicarte por correo o teléfono.</div>
-
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Map Section -->
-                <section class="bg-light py-5">
-                    <div class="container text-center">
-                        <h2>Visítanos</h2>
-                        <p>¿Prefieres visitarnos? Aquí te dejamos nuestra ubicación para que puedas llegar fácilmente.</p>
-                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3976.4139805262216!2d-74.0530379234959!3d4.697918183099317!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3f9ab72e44d8b9%3A0xb4bf817dad8f755f!2zQWMgMTE2ICMxOC00NSwgVXNhcXXDqW4sIEJvZ290w6E!5e0!3m2!1ses-419!2sco!4v1732406633433!5m2!1ses-419!2sco" 
-                        width=75% height="300" style="border:0;min-width: 275px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-                    </div>
-                </section>
-
-                <!-- Social Media and Additional Contact Options -->
-                <div id="cta" class="text-center">
-                    <div class="container bg-contact text-center py-5">
-                        <h2>Síguenos en Redes Sociales</h2>
-                        <p>Conéctate con nosotros a través de nuestras redes sociales para estar al tanto de todas nuestras novedades y proyectos.</p>
-                        <div class="social-links"></div>
-                            <a href="https://wa.me/573028693069?text=¡Bienvenid@%20a%20Quynza%20Technologies!%20Estamos%20aquí%20para%20ayudarte%20con%20soluciones%20tecnológicas%20innovadoras." target="_blank" class="btn btn-social btn-whatsapp"><i class="fab fa-whatsapp"></i> Whatsapp</a>
-                            <a href="https://www.facebook.com/quynzatechnologies" target="_blank" class="btn btn-social btn-facebook"><i class="fab fa-facebook-f"></i> Facebook</a>
-                            <a href="https://www.instagram.com/quynzatechnologies/" target="_blank" class="btn btn-social btn-instagram"><i class="fab fa-instagram"></i> Instagram</a>
-                        </div>
-                    </div>
-                </div>
-
+        <div class="contact-form-panel">
+          <p class="contact-eyebrow">Escríbenos</p>
+          <h2>Envíanos un Mensaje</h2>
+          <p>Si prefieres escribirnos directamente, completa el siguiente formulario y nos pondremos en contacto contigo a la mayor brevedad.</p>
+          <form id="contact-form" method="post" novalidate>
+            <input type="text" id="hp" name="hp" style="display:none !important;" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div class="contact-field">
+              <label for="name">Nombre completo:</label>
+              <input type="text" id="name" name="name" required minlength="3" maxlength="80">
             </div>
-        </main>
+            <div class="contact-field">
+              <label for="email">Correo electrónico:</label>
+              <input type="email" id="email" name="email" required maxlength="254">
+            </div>
+            <div class="contact-field">
+              <label for="phone">Teléfono (opcional):</label>
+              <input type="text" id="phone" name="phone" maxlength="20">
+            </div>
+            <div class="contact-field">
+              <label for="company">Empresa (opcional):</label>
+              <input type="text" id="company" name="company" maxlength="80">
+            </div>
+            <div class="contact-field">
+              <label for="subject">Motivo de contacto:</label>
+              <select id="subject" name="subject" required>
+                <option value="">Seleccione una opción</option>
+                <option value="soporte">Soporte técnico</option>
+                <option value="cotizacion">Cotización</option>
+                <option value="capacitacion">Capacitación</option>
+                <option value="cursos">Información sobre un curso</option>
+                <option value="otro">Otro</option>
+              </select>
+            </div>
+            <div class="contact-field">
+              <label for="message">Mensaje:</label>
+              <textarea id="message" name="message" rows="4" required minlength="10" maxlength="2000"></textarea>
+            </div>
+            <div class="contact-consent">
+              <input type="checkbox" id="privacy" required>
+              <label for="privacy">Acepto la política de tratamiento de datos.</label>
+            </div>
+            <button type="submit" class="button button--primary contact-submit" id="contact-submit-btn" disabled>Enviar Mensaje</button>
+          </form>
+          <div id="contact-response" role="status" aria-live="polite" aria-atomic="true">El formulario no está disponible. Puedes comunicarte por correo o teléfono.</div>
+        </div>
+      </div>
+    </section>
 
-        <!-- Footer -->
-        <footer class="footer" id="footer-main-container"></footer>
-        <div class="copyright" id="footer-copyright-container"></div>
-    </div>
+    <section class="contact-location">
+      <div class="container contact-location__layout">
+        <div>
+          <p class="contact-eyebrow">Encuéntranos</p>
+          <h2>Visítanos</h2>
+          <p>¿Prefieres visitarnos? Aquí te dejamos nuestra ubicación para que puedas llegar fácilmente.</p>
+          <p>Calle 116 #18-45 of. 502<br>Bogotá D.C., Colombia</p>
+        </div>
+        <iframe title="Ubicación de Quynza Technologies en Bogotá" src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3976.4139805262216!2d-74.0530379234959!3d4.697918183099317!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3f9ab72e44d8b9%3A0xb4bf817dad8f755f!2zQWMgMTE2ICMxOC00NSwgVXNhcXXDqW4sIEJvZ290w6E!5e0!3m2!1ses-419!2sco!4v1732406633433!5m2!1ses-419!2sco" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </section>
+
+    <section id="cta" class="contact-social">
+      <div class="container contact-social__layout">
+        <div>
+          <p class="contact-eyebrow">Sigamos conectados</p>
+          <h2>Síguenos en Redes Sociales</h2>
+          <p>Conéctate con nosotros para estar al tanto de nuestras novedades y proyectos.</p>
+        </div>
+        <div class="contact-social__links">
+          <a href="https://wa.me/573028693069?text=¡Bienvenid@%20a%20Quynza%20Technologies!%20Estamos%20aquí%20para%20ayudarte%20con%20soluciones%20tecnológicas%20innovadoras." target="_blank" rel="noopener noreferrer">Whatsapp</a>
+          <a href="https://www.facebook.com/quynzatechnologies" target="_blank" rel="noopener noreferrer">Facebook</a>
+          <a href="https://www.instagram.com/quynzatechnologies/" target="_blank" rel="noopener noreferrer">Instagram</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="footer-main-container"></footer>
+  <div id="footer-copyright-container"></div>
 </body>
 </html>

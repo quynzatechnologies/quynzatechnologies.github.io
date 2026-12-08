@@ -1,4 +1,4 @@
-// Contratos estáticos de GEN-03.E; requiere Git y la referencia fdb26cc.
+// Contratos estáticos de GEN-03.E; requiere Git y las referencias fdb26cc y 4443844.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -28,7 +28,7 @@ test('las tres aulas comparten estructura y conservan sus contratos HTML', () =>
       assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
     }
     assert.match(html, /#all\[hidden\]\s*\{\s*display:\s*none\s*!important/);
-    assert.match(html, new RegExp(`data-auth-role="student" data-auth-course="${course}" data-auth-login="/products/curso_${course}/login.html"`));
+    assert.match(html, new RegExp(`data-auth-role="student" data-auth-course="${course}" data-auth-login="/portal-academico/"`));
     assert.match(html, /<div id="all" hidden>\s*<header class="academic-header">/);
     assert.match(html, /onclick="cerrarSesion\(\)"/);
     assert.deepEqual(scripts(html).filter(tag => !tag.includes('/js/academico/progress-view.js')), scripts(old));
@@ -40,7 +40,9 @@ test('las tres aulas comparten estructura y conservan sus contratos HTML', () =>
     if (course !== 'micropython') assert.match(html, /id="usuario-curso" class="user-label"/);
 
     // Sólo se permiten las clases y hojas de presentación incorporadas en esta fase.
-    const current = html.replace(/^[ \t]*<script src="\/js\/academico\/progress-view\.js"><\/script>\n/gm, '').replace(/^[ \t]*<link rel="stylesheet" href="\/css\/components\/academic-progress\.css">\n/gm, '');
+    const current = html.replace('data-auth-login="/portal-academico/"', `data-auth-login="/products/curso_${course}/login.html"`)
+      .replace('<a href="/portal-academico/">Ir a Mis cursos; cerrar sesión allí para cambiar de cuenta</a>', `<a href="/products/curso_${course}/login.html">Cambiar de cuenta</a>`)
+      .replace(/^[ \t]*<script src="\/js\/academico\/progress-view\.js"><\/script>\n/gm, '').replace(/^[ \t]*<link rel="stylesheet" href="\/css\/components\/academic-progress\.css">\n/gm, '');
     const normalized = course === 'micropython'
       ? current.replace('/css/components/academic-classroom.css', '/css/pages/course-micropython.css')
       : current.replace(/^[ \t]*<link rel="stylesheet" href="\/css\/components\/academic-(?:sidebar|lesson|classroom)\.css">\n/gm, '')
@@ -85,6 +87,18 @@ test('loaders y servicios conservan sesión, navegación, concurrencia y progres
 test('los currículos y fragmentos permanecen íntegros', () => {
   const dirs = courses.map(course => `${frontend}products/curso_${course}/contenido`);
   const expected = courses.map(course => frontend + page(course)).sort();
-  assert.deepEqual(lines(git('diff', '--name-only', base, '--', ...dirs)).sort(), expected);
+  const exercises = 'products/curso_micropython/contenido/ejercicios.html';
+  assert.deepEqual(lines(git('diff', '--name-only', base, '4443844', '--', ...dirs)).sort(), expected);
+  assert.deepEqual(lines(git('diff', '--name-only', base, '--', ...dirs)).sort(), [...expected, frontend + exercises].sort());
   assert.deepEqual(lines(git('ls-files', '--others', '--exclude-standard', '--', ...dirs)), []);
+
+  let authorized = git('show', `4443844:${frontend}${exercises}`).replace(/\r\n/g, '\n');
+  for (const [oldValue, newValue] of [
+    ['data-auth-login="/products/curso_micropython/login.html"', 'data-auth-login="/portal-academico/"'],
+    ['<a href="/products/curso_micropython/login.html">Cambiar de cuenta</a>', '<a href="/portal-academico/">Ir a Mis cursos; cerrar sesión allí para cambiar de cuenta</a>']
+  ]) {
+    assert.equal(authorized.split(oldValue).length - 1, 1, oldValue);
+    authorized = authorized.replace(oldValue, newValue);
+  }
+  assert.equal(read(exercises), authorized, exercises);
 });

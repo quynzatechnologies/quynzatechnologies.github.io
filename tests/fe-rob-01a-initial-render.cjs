@@ -121,6 +121,10 @@ test('T12', 'rutas, contenido y resto del documento conservados', () => {
       assert.equal(s.split(newButton).length - 1, 1, p + ': botón accesible');
       s = s.replace(newButton, oldButton);
     }
+    if (p === 'products/curso_micropython/contenido/ejercicios.html') {
+      s = replaceOnce(s, 'data-auth-login="/portal-academico/"', 'data-auth-login="/products/curso_micropython/login.html"', p);
+      s = replaceOnce(s, '<a href="/portal-academico/">Ir a Mis cursos; cerrar sesión allí para cambiar de cuenta</a>', '<a href="/products/curso_micropython/login.html">Cambiar de cuenta</a>', p);
+    }
     assert.equal(s, original(p), p);
   }
 });

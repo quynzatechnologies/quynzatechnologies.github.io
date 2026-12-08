@@ -44,7 +44,7 @@ test('contenidos, beneficios, relaciones, anclas y acceso existentes', () => {
         assert.doesNotMatch(pathname, /(?:^|\/)(?:login\.html|contenido)(?:\/|$)/i, `${key}: acceso académico ${href}`);
       }
     }
-    else { assert.ok(exists(login)); assert.ok(html.includes(`href="${login}">Acceso para estudiantes</a>`)); }
+    else { assert.ok(exists(login)); assert.ok(html.includes('href="/portal-academico/">Acceso para estudiantes</a>')); }
     const oldCta = section(original, 'cta'), newCta = section(html, 'cta');
     for (const tag of ['h2', 'p']) { const value = text(oldCta.match(new RegExp(`<${tag}>([\\s\\S]*?)<\\/${tag}>`))[1]); assert.ok(text(newCta).includes(value), key + ': CTA ' + tag); }
   }

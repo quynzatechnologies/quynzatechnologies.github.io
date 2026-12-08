@@ -17,6 +17,27 @@
     const publicHeader = document.getElementById("portal-public-header");
     const publicFooter = document.getElementById("portal-public-footer");
     let pending = false, revision = 0, identity = null, expiryTimer = null, dashboard = null;
+    // La URL solo informa del resultado comunicado por el cierre; nunca modifica la sesión.
+    let logoutNotice = null;
+    if (window.location.search && window.URLSearchParams && window.history) {
+        const params = new window.URLSearchParams(window.location.search);
+        const reported = params.get("logout");
+        if (reported === "confirmed" || reported === "uncertain") {
+            logoutNotice = reported;
+            params.delete("logout");
+            const query = params.toString();
+            try {
+                window.history.replaceState(window.history.state, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
+            } catch (_) { /* El aviso no debe impedir la comprobación de sesión. */ }
+        }
+    }
+    function logoutMessage(notice, blocked) {
+        if (notice === "uncertain") return "No se pudo confirmar el cierre remoto de la sesión académica. Inicia sesión para continuar.";
+        if (notice === "confirmed") return blocked
+            ? "Se informó un cierre confirmado. La sesión sigue bloqueada; inicia sesión para continuar."
+            : "Se informó un cierre de sesión confirmado. Inicia sesión para continuar.";
+        return blocked ? "La sesión está bloqueada; si intentaste cerrarla, puede que el cierre remoto no se haya confirmado. Inicia sesión para continuar." : "Inicia sesión para acceder a tus cursos.";
+    }
 
     function clearView() {
         identity = null;
@@ -100,20 +121,22 @@
     async function check() {
         if (pending) return;
         const turn = ++revision;
+        const notice = logoutNotice;
+        logoutNotice = null;
         clearView();
         form.hidden = true;
         message("Comprobando la sesión académica…", false);
         busy(true);
         try {
             if (window.QuynzaSession.isBlocked(role)) {
-                loginView("La sesión está bloqueada; si intentaste cerrarla, puede que el cierre remoto no se haya confirmado. Inicia sesión para continuar.", false);
+                loginView(logoutMessage(notice, true), false);
                 return;
             }
             const result = await window.QuynzaSession.getSession(role);
             if (turn !== revision) return;
-            if (window.QuynzaSession.isBlocked(role)) loginView("La sesión está bloqueada. Inicia sesión para continuar.", false);
+            if (window.QuynzaSession.isBlocked(role)) loginView(logoutMessage(notice, true), false);
             else if (result.ok) showSession(result);
-            else if (result.type === "absent") loginView("Inicia sesión para acceder a tus cursos.", false);
+            else if (result.type === "absent") loginView(logoutMessage(notice, false), false);
             else loginView(errorText(result), true);
         } catch (_) {
             if (turn === revision) loginView("No se pudo comprobar la sesión. Inténtalo nuevamente.", true);

@@ -19,7 +19,7 @@ test('estructura, alcance y scripts del aula', () => {
   assert.match(html, /<body class="academic-learning">/);
   assert.match(html, /<div id="all" hidden>\s*<header class="academic-header">/);
   assert.match(html, /#all\[hidden\]\s*\{\s*display:\s*none\s*!important/);
-  assert.match(html, /data-auth-role="student" data-auth-course="micropython" data-auth-login="\/products\/curso_micropython\/login.html"/);
+  assert.match(html, /data-auth-role="student" data-auth-course="micropython" data-auth-login="\/portal-academico\/"/);
   for (const id of ['toggle-sidebar-micropython', 'aside-nav-curso-micropython-container', 'heading-breadcrumbs', 'breadcrumbs', 'content-curso', 'content', 'btn-prev', 'btn-next']) {
     assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) || []).length, 1, id);
   }

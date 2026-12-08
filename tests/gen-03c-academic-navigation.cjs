@@ -51,6 +51,8 @@ function academicView(e) {
 }
 function courseWithoutHeaderChanges(html, course) {
   return html
+    .replace('data-auth-login="/portal-academico/"', `data-auth-login="/products/curso_${course}/login.html"`)
+    .replace('<a href="/portal-academico/">Ir a Mis cursos; cerrar sesión allí para cambiar de cuenta</a>', `<a href="/products/curso_${course}/login.html">Cambiar de cuenta</a>`)
     .replace(/<script src="\/js\/academico\/progress-view\.js"><\/script>/g, '')
     .replace(/<link rel="stylesheet" href="\/css\/components\/academic-progress\.css">/g, '')
     // GEN-03.D/E añaden únicamente clases de presentación y hojas a las aulas.
@@ -73,7 +75,7 @@ test('cursos conservan guardas, controladores y navegación con un solo cierre',
     const p = `products/curso_${course}/contenido/index.html`, html = read(p), old = before(p);
     assert.match(html, /<div id="all" hidden>\s*<header class="academic-header">/);
     assert.match(html, /#all\[hidden\]\s*\{\s*display:\s*none\s*!important/);
-    assert.match(html, new RegExp(`data-auth-role="student" data-auth-course="${course}" data-auth-login="/products/curso_${course}/login.html"`));
+    assert.match(html, new RegExp(`data-auth-role="student" data-auth-course="${course}" data-auth-login="/portal-academico/"`));
     assert.match(html, /href="\/portal-academico\/"[^>]*>Mis cursos<\/a>/);
     assert.match(html, /href="\/">Sitio web<\/a>/);
     assert.equal((html.match(/id="cerrar-sesion"/g) || []).length, 1);

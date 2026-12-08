@@ -11,10 +11,10 @@ const { parseMetadata, metadataSri, validateSri } = require('./prepare-resources
 const root = path.resolve(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'src/frontend/products/curso_micropython/contenido/index.html'), 'utf8');
 const launcher = fs.readFileSync(path.join(__dirname, 'preview-launcher.cjs'), 'utf8');
-assert.equal(resources.length, 5);
-assert.equal(new Set(resources.map(item => item.url)).size, 5);
-assert.deepEqual(resources.map(item => item.file), ['ace.js', 'skulpt.min.js', 'skulpt-stdlib.js', 'mode-python.js', 'theme-chrome.js']);
-for (const item of resources.slice(0, 3)) {
+assert.equal(resources.length, 6);
+assert.equal(new Set(resources.map(item => item.url)).size, 6);
+assert.deepEqual(resources.map(item => item.file), ['jquery-3.7.1.min.js', 'ace.js', 'skulpt.min.js', 'skulpt-stdlib.js', 'mode-python.js', 'theme-chrome.js']);
+for (const item of resources.slice(1, 4)) {
   assert.ok(html.includes(`src="${item.url}" integrity="${item.sri}"`), item.file);
 }
 assert.match(launcher, /serviceWorkers: 'block'/);

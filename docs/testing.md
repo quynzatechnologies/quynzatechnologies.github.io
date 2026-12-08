@@ -46,6 +46,7 @@ bash scripts/run_local.sh --scenario logica
 bash scripts/run_local.sh --scenario tres-cursos
 bash scripts/run_local.sh --scenario progreso-parcial
 bash scripts/run_local.sh --scenario sin-cursos
+bash scripts/run_local.sh --scenario sin-sesion
 bash scripts/run_local.sh --scenario backend-indisponible
 bash scripts/run_local.sh --scenario sesion-expirada
 ```
@@ -306,3 +307,25 @@ En GEN-03.F.R1 no se ejecutaron suites ni se abrió un navegador. Queda pendient
 FE-ROB-05.C conserva intacta la comparación completa entre `799491d5` y `416f5f76`. Para los scripts actuales añade a la lista histórica únicamente la etiqueta exacta de `/js/academico/progress-view.js`, una vez después de `progreso_state.js` y antes de `loader_micropython.js`; el resto de etiquetas y su orden siguen comparándose íntegramente. Se mantienen las comprobaciones existentes de recursos, guardas y carga.
 
 La revisión estática focalizada de FE-ROB-06, INT-09, INT-08C.2 y GEN-03.C/D/E no identificó otra incompatibilidad histórica que requiera adaptación por GEN-03.F: INT-09 usa referencias históricas fijas y GEN-03.C/D/E ya contemplan los cambios de progreso. No se ejecutaron suites ni se abrió un navegador; quedan pendientes FE-ROB-05.C y las regresiones posteriores. La revisión por lectura no acredita que pasen.
+
+# GEN-03.G: rutas académicas
+
+`tests/gen-03g-academic-routes.cjs` prepara comprobaciones estáticas y escenarios con DOM y sesión simulados para accesos, registro individual, pérdida de sesión, cierre confirmado o incierto, cuenta sin derechos, destinos fijos y conservación de controladores, aulas, contenido y administración frente a `4443844`. Requiere Git y ese commit. GEN-02.G, GEN-03.C/D/E e INT-03.5B.2 adaptan únicamente las rutas y normalizaciones afectadas; conservan sus restantes comprobaciones. La revisión posterior de FE-ROB-01.A detectó una comparación adicional afectada, corregida en GEN-03.G.R1 como se indica abajo; en FE-ROB-05.C, INT-06C e INT-09 no se identificaron cambios necesarios por estas rutas.
+
+No se ejecutaron suites ni se abrió navegador en esta intervención. Cuando se autorice, ejecutar `node --test tests/gen-03g-academic-routes.cjs tests/gen-03a-academic-login.cjs tests/gen-03b-academic-dashboard.cjs tests/gen-03c-academic-navigation.cjs tests/gen-03d-learning-interface.cjs tests/gen-03e-course-homologation.cjs tests/gen-03f-academic-progress.cjs` y, por separado, `node tests/gen-02g-course-details.cjs`, `node tests/int-03.5b2-academic-integration.cjs`, `node tests/int-06c-course-access.cjs`, `node tests/fe-rob-01a-initial-render.cjs`, `node tests/fe-rob-05c-resource-loading.cjs` y `node tests/int-09-dependencies.cjs`, además de las regresiones de sesión, progreso y navegación pertinentes.
+
+Con `scripts/run_local.sh`, backend simulado y cuentas sin credenciales reales, comprobar las tres fichas, el acceso existente y los registros con código válido e inválido; probar cada aula con y sin derechos, cambio de cuenta desde Mis cursos, expiración y pérdida de sesión, cierre confirmado e incierto, avisos sin repetición y recarga con sesión activa o bloqueada. Verificar enlaces profundos, parámetros de lección, historial, anterior/siguiente, página de ejercicios y administración. Revisar teclado, foco y tamaños de pantalla. Las pruebas simuladas y la inspección estática no acreditan el funcionamiento integrado ni la presentación real.
+
+# GEN-03.H.1: registro simulado aislado
+
+`tests/gen-03h1-preview-register.cjs` prepara comprobaciones de los tres códigos, errores y consumo, login posterior, derechos, progreso por identidad, restablecimiento, escenarios anteriores, bloqueo de red y compatibilidad estática de los formularios. `devtools/preview/check-resources.cjs` conserva las comprobaciones de la caché verificada ampliada. Quedan pendientes, por instrucción, `node --test tests/gen-03h1-preview-register.cjs` y `node devtools/preview/check-resources.cjs`, además de las regresiones académicas y de sesión pertinentes; no se ejecutaron suites ni navegador. La inspección estática no acredita la integración visual o funcional.
+
+Para la revisión manual, preparar la caché actualizada y seguir el procedimiento de [credenciales ficticias](../devtools/README.md#credenciales-y-códigos-de-activación-ficticios): iniciar `bash scripts/run_local.sh --scenario sin-sesion`, registrar cuentas distintas en los tres formularios, comprobar códigos incorrectos, incompatibles y usados, usuario duplicado, contraseña inválida, acceso exclusivo y progreso aislado, logout y reinicio. Con `backend-indisponible`, comprobar el fallo de red del registro. Verificar también que se bloquean las URL externas no enumeradas y que siguen funcionando los escenarios anteriores. No emplear el modo `--static` para estas pruebas.
+
+# GEN-03.G.R1: alcance histórico de homologación
+
+GEN-03.E conserva la comparación de alcance desde `fdb26cc`: entre esa referencia y `4443844` solo aparecen los tres índices de aula, y en el árbol actual se admite además `curso_micropython/contenido/ejercicios.html`. Ese archivo se compara completo con `4443844`, sustituyendo exactamente una vez el destino de autenticación y el enlace de cambio de cuenta autorizados; cualquier otra diferencia falla. Se mantiene la detección de archivos adicionales y no versionados en los directorios de contenido. Se requieren Git y ambas referencias.
+
+La inspección focalizada también detectó que FE-ROB-01.A T12 compara el documento completo de ejercicios con su referencia histórica. Normaliza ahora exclusivamente esos dos cambios, con una aparición obligatoria de cada uno, y conserva la comparación completa. La revisión por lectura de GEN-02.B-R3.B, GEN-02.G, GEN-03.A/B/C/D/F/G, INT-03.5B.2, INT-06C, FE-ROB-05.C e INT-09 no identificó otra incompatibilidad por el destino o el archivo de ejercicios. El usuario informó que GEN-03.G aprobó seis pruebas y GEN-03.F nueve antes de esta intervención; esas ejecuciones no verifican los cambios de GEN-03.G.R1.
+
+En GEN-03.G.R1 solo se realizaron inspección estática, comprobaciones sintácticas y `git diff --check`; no se ejecutaron suites ni se abrió un navegador. Quedan pendientes GEN-03.E y FE-ROB-01.A, junto con las regresiones indicadas arriba. La revisión estática no acredita que pasen.

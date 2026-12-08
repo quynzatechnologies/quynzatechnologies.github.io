@@ -22,7 +22,7 @@ Opciones:
                         ni aislamiento de red; no abre el navegador.
   --help                Muestra esta ayuda.
 
-Escenarios: micropython-iot, logica, tres-cursos, progreso-parcial, sin-cursos,
+Escenarios: micropython-iot, logica, tres-cursos, progreso-parcial, sin-cursos, sin-sesion,
             backend-indisponible, sesion-expirada.
 Instalación y límites: devtools/README.md. Detener con Ctrl+C.
 EOF

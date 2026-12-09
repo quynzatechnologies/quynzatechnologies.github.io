@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudiantes – Administración</title>
+<script src="/admin/js/admin_shell.js" defer></script><script src="/js/api_client.js" defer></script><script src="/js/auth_session.js" defer></script><script src="/js/auth_guard.js" defer></script><script src="/admin/js/logout_admin.js" defer></script><script src="/admin/js/students_admin.js" defer></script>
+<link rel="stylesheet" href="/css/core/tokens.css"><link rel="stylesheet" href="/admin/admin.css"><link rel="stylesheet" href="/admin/analytics.css">
+</head><body>
+<section id="auth-guard-status" role="status" style="padding:2em"><p id="auth-guard-message">Comprobando la sesión…</p><button id="auth-guard-retry" type="button" hidden>Volver a comprobar</button> <a href="/admin/login_admin.html">Regresar al login</a></section>
+<div id="all" hidden><div id="admin-shell" data-section="students"></div><div class="admin-layout"><div id="admin-navigation"></div><main id="admin-main" class="admin-main" tabindex="-1">
+<div class="admin-page-heading"><p class="admin-eyebrow">Administración / Estudiantes</p><h1>Estudiantes</h1><p>Consulte cuentas, derechos y avance académico.</p></div>
+<p id="students-status" role="status" aria-live="polite">Cargando estudiantes…</p>
+<section id="students-list" hidden aria-label="Listado de estudiantes">
+<div id="students-totals" class="analytics-kpis"></div><p class="analytics-note">Los indicadores corresponden a todas las cuentas registradas. Las lecturas pueden mezclar cambios concurrentes.</p>
+<form id="students-filters" class="analytics-controls"><label>Buscar usuario <input id="students-search" type="search" maxlength="128"></label><label>Curso asociado <select id="students-course"><option value="">Todos los cursos</option></select></label><label>Estado de cuenta <select id="students-account"><option value="">Todos</option><option value="enabled">Habilitadas</option><option value="disabled">Deshabilitadas</option></select></label><button class="admin-button admin-button--primary">Buscar y actualizar</button></form>
+<div class="analytics-panel"><div class="analytics-scroll"><table><caption>Estudiantes de la consulta</caption><thead><tr><th>Usuario</th><th>Registro</th><th>Cuenta</th><th>Cursos asociados</th><th>Avance promedio</th><th>Última visita</th><th>Perfil</th></tr></thead><tbody id="students-rows"></tbody></table></div><p id="students-empty" hidden>No hay estudiantes para esta selección.</p><p><button type="button" class="admin-button" id="students-prev">Anterior</button> <span id="students-page"></span> <button type="button" class="admin-button" id="students-next">Siguiente</button></p></div>
+</section>
+<section id="student-profile" hidden aria-label="Perfil del estudiante"><button type="button" class="admin-button" id="student-back">← Volver al listado</button><div class="analytics-panel"><h2 id="student-name"></h2><dl id="student-info"></dl><p>Los derechos se conservan aunque el curso no esté disponible. La última visita registrada no es un historial completo de actividad.</p><button type="button" class="admin-button" id="student-change"></button></div><div class="analytics-panel"><h2>Cursos asociados</h2><div class="analytics-scroll"><table><thead><tr><th>Curso</th><th>Disponibilidad</th><th>Lecciones habilitadas</th><th>Completadas</th><th>Avance</th><th>Matrícula</th><th>Última visita</th></tr></thead><tbody id="student-courses"></tbody></table></div><p id="student-no-courses" hidden>Esta cuenta no tiene cursos asociados.</p></div></section>
+</main></div></div></body></html>

@@ -7,7 +7,8 @@ const validText = (value, min, max) => typeof value === 'string' && value.trim()
 
 // Estado en memoria del simulador; no se crean cookies ni sesiones reales.
 function createMockSession(scenario) {
-  const accounts = new Map([[credentials.username, { user, password: credentials.password, courseIds: [...scenario.courseIds] }]]);
+  const demoUser = scenario.admin ? { id: '9007199254740993', username: user.username } : user;
+  const accounts = new Map([[credentials.username, { user: demoUser, password: credentials.password, courseIds: [...scenario.courseIds], enabled: true }]]);
   const codes = new Map(Object.entries(activationCodes));
   let current = scenario.expired || scenario.signedOut ? null : accounts.get(credentials.username);
   let nextId = 1;
@@ -15,6 +16,9 @@ function createMockSession(scenario) {
   return {
     isAuthenticated: () => current !== null && Date.now() < Date.parse(expiresAt),
     identity: () => current,
+    allAccounts: () => [...accounts.values()],
+    addAccount(account) { accounts.set(account.user.username, account); },
+    setEnabled(id, enabled) { const account = [...accounts.values()].find(a => a.user.id === id); if (!account) return false; account.enabled = enabled; if (!enabled && current === account) current = null; return true; },
     session: () => ({ role: 'student', user: current.user, courseIds: [...current.courseIds], expiresAt }),
     register(body) {
       const { code, username, password, course_id: courseId } = body || {};
@@ -23,8 +27,8 @@ function createMockSession(scenario) {
           !productCourses || !productCourses.includes(courseId))
         return { status: 400, data: { error: 'Datos inválidos' } };
       if (accounts.has(username)) return { status: 409, data: { error: 'Usuario ya existe' } };
-      const account = { user: { id: `preview-student-${String(nextId++).padStart(3, '0')}-new`, username },
-        password, courseIds: [...productCourses] };
+      const account = { user: { id: scenario.admin ? String(100 + nextId++) : `preview-student-${String(nextId++).padStart(3, '0')}-new`, username },
+        password, courseIds: [...productCourses], enabled: true, registeredAt: new Date().toISOString() };
       accounts.set(username, account);
       codes.delete(code);
       return { status: 200, data: { message: 'Usuario registrado con éxito' } };
@@ -44,7 +48,7 @@ function createMockSession(scenario) {
     },
     login(body) {
       const account = body && accounts.get(body.username);
-      if (!account || body.password !== account.password) return null;
+      if (!account || account.enabled === false || body.password !== account.password) return null;
       current = account;
       expiresAt = new Date(Date.now() + 8 * 60 * 60 * 1000).toISOString();
       return { message: 'Login correcto', user: current.user, expiresAt };

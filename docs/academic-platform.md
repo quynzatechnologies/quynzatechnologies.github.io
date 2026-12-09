@@ -1,5 +1,7 @@
 # Plataforma académica
 
+GEN-04.G prepara la administración del estado de las cuentas sin alterar derechos ni progreso. Una cuenta deshabilitada requiere revocación de sesiones y comprobaciones en backend; al rehabilitarla se debe iniciar sesión de nuevo. La última visita no representa un historial completo. Véase [administración](administration.md); la migración y sus verificaciones están pendientes.
+
 ## Puesta en servicio — 7 de diciembre de 2026
 
 Se verificaron registro y consumo de códigos: QMT-020 habilita IoT y MicroPython y QLT-010 habilita Lógica. Se rechazó el acceso a cursos no autorizados. Se comprobó persistencia real en los tres cursos y aislamiento por estudiante; consultas antes y después demostraron que una visita posterior conserva la fecha de finalización. INT-11 incorporó los textos de ayuda del registro a los tres cursos y se publicó en `main`.

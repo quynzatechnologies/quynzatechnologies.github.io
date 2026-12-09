@@ -1,5 +1,7 @@
 # Pruebas y validaciones
 
+GEN-04.G prepara `tests/gen-04g-students.cjs` para el contrato de presentación, respuestas tardías, filtros y simulación de revocación y conservación. No se ejecutó la suite. Las pruebas históricas que esperan Estudiantes como sección futura y las que fijan el conjunto o agregados antiguos de `admin-local` requieren revisión en el siguiente punto de control; no se han adaptado aquí. Las pruebas SQL y de seguridad del backend son independientes y tampoco se ejecutaron.
+
 Las secciones de etapas anteriores conservan su contexto histórico. Desde GEN-03.I.4.R2 los formularios individuales están retirados definitivamente; para las comprobaciones operativas actuales véase la sección GEN-03.I.4.R2 al final y la guía del simulador.
 
 ## GEN-03.D.R1: recursos del editor en la previsualización

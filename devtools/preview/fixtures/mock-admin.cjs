@@ -1,16 +1,19 @@
 // Sesión y datos administrativos ficticios, aislados y efímeros.
 const curriculum = require('./mock-curriculum.cjs');
 const { academic } = require('./mock-analytics.cjs');
-function createMockAdmin(structures, scenario = {}) {
+const { createMockStudents } = require('./mock-students.cjs');
+function createMockAdmin(structures, scenario = {}, session, rowsFor) {
   let signedIn = false;
   let expiresAt = '';
   const user = { id: 'preview-admin-001', username: 'admin-demo' };
   const courses = new Map(Object.entries(structures).map(([course_id, json_data]) => [course_id, { course_id, json_data, updated_at: null }]));
   const lifecycleKey = '_quynza_course_lifecycle';
   const statusOf = data => data[lifecycleKey]?.status || 'active';
+  const students = session && rowsFor ? createMockStudents(structures, session, rowsFor) : null;
   const demo = id => ({id,titulo:id,estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]});
   for (const [id,status] of [['ejemplo-borrador','draft'],['ejemplo-archivado','archived']]) {
     const json_data = {...demo(id),[lifecycleKey]:{status}}; courses.set(id,{course_id:id,json_data,updated_at:null});
+    structures[id] = json_data;
   }
   let revision = 0;
   let messages = [
@@ -27,7 +30,7 @@ function createMockAdmin(structures, scenario = {}) {
       (url.pathname === '/api/admin/courses_upload' && method === 'POST') ||
       (url.pathname === '/api/admin/messages/list' && method === 'GET') ||
       (['/api/admin/messages/mark-read', '/api/admin/messages/delete'].includes(url.pathname) && method === 'POST') ||
-      (url.pathname === '/api/admin/stats' && method === 'GET' && views.has(url.searchParams.get('view')));
+      (url.pathname === '/api/admin/stats' && ((method === 'GET' && views.has(url.searchParams.get('view'))) || (['GET','POST'].includes(method) && url.searchParams.get('view') === 'students-v1')));
   }
   function handle(url, method, body) {
     if (!endpoint(url, method)) return null;
@@ -42,12 +45,13 @@ function createMockAdmin(structures, scenario = {}) {
       return signedIn && Date.now() < Date.parse(expiresAt) ? reply(200, { role: 'admin', user, expiresAt }) : reply(401, { error: 'Sesión no disponible' });
     }
     if (!signedIn || Date.now() >= Date.parse(expiresAt)) return reply(401, { error: 'Sesión no disponible' });
+    if (url.pathname === '/api/admin/stats' && url.searchParams.get('view') === 'students-v1') return students ? students.handle(url,method,body) : reply(503,{error:'Estudiantes no disponible'});
     if (url.pathname === '/api/admin/stats') {
       if (url.searchParams.get('view') !== 'academic-v1') return reply(200, {data: []});
       const course = url.searchParams.get('course'), period = url.searchParams.get('period') ?? '30';
       if ([...url.searchParams.keys()].some(k => !['view','course','period'].includes(k) || url.searchParams.getAll(k).length !== 1) || (course !== null && !['iot','logica','micropython'].includes(course)) || !['7','30','90'].includes(period)) return reply(400,{error:'Filtro inválido'});
       if (scenario.analyticsError) return reply(503,{error:'Analítica no disponible',code:'ACADEMIC_ANALYTICS_UNAVAILABLE',availability:'unavailable'});
-      return reply(200,{data:academic(course,Number(period))});
+      return reply(200,{data:students ? students.academic(course,Number(period)) : academic(course,Number(period))});
     }
     if (url.pathname === '/api/admin/messages/list') return reply(200, messages);
     if (url.pathname.startsWith('/api/admin/messages/')) {

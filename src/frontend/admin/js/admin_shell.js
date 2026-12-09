@@ -6,7 +6,7 @@
     const sections = [
         ["dashboard", "Resumen", "/admin/dashboard_admin.html"],
         ["courses", "Cursos", "/admin/courses_admin.html"],
-        ["students", "Estudiantes", null],
+        ["students", "Estudiantes", "/admin/students_admin.html"],
         ["codes", "Códigos", null],
         ["messages", "Mensajes", "/admin/messages_admin.html"],
         ["stats", "Analítica", "/admin/stats_admin.html"]

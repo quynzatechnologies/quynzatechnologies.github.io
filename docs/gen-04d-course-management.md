@@ -9,3 +9,7 @@ El derecho académico y la disponibilidad son conceptos distintos. El dashboard 
 Solo se prevén integraciones para `iot`, `logica` y `micropython`. Para incorporar electrónica se requieren rutas y recursos del aula, integración de navegación y dashboard, persistencia de progreso y sus autorizaciones, revisión de productos y activaciones, una incorporación explícita a la lista de integraciones del backend y validación coordinada de ambos repositorios. Crear el JSON en Supabase no realiza ninguno de estos pasos.
 
 El simulador incluye cursos ficticios activos, borradores y archivados, duplicados y transición con versiones; `curso-no-disponible` representa un derecho concedido sin disponibilidad. Los escenarios `admin-curriculo-error-lectura` y `admin-curriculo-error-guardado` siguen disponibles. La vista de aula es una instantánea; los archivos HTML estáticos publicados directamente no están protegidos por este estado. Para la condición de carrera entre archivado y escritura de progreso véase la documentación técnica del backend.
+
+## Mejora aplazada GEN-04.D.R2
+
+Prevista después de GEN-04.G y GEN-04.H: simplificar el editor curricular, mejorar las etiquetas de disponibilidad, permitir expandir y contraer módulos, facilitar la navegación de currículos extensos y mejorar la jerarquía visual de controles y acciones. Este refinamiento todavía no está implementado.

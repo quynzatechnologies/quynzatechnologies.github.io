@@ -65,7 +65,7 @@ bash scripts/run_local.sh --scenario admin-local
 
 El lanzador abre el ingreso administrativo sin sesión. Usar **`admin-demo` / `admin-local`**, credenciales exclusivamente ficticias. El escenario conserva por separado la sesión de estudiante, inicialmente ausente. Permite probar el ingreso, cierre, listado y edición local de estructuras de cursos, lectura y eliminación de mensajes ficticios y la página de analítica con agregados académicos ficticios. Todo cambio vive en memoria y se descarta al cerrar el lanzador. Los cursos parten de los JSON locales; abrir un curso sigue requiriendo una sesión de estudiante.
 
-El escenario no representa datos reales ni implementa Estudiantes o Códigos. La analítica usa barras HTML y tablas sin dependencia de Chart.js; Bootstrap y otras bibliotecas externas fuera de la caché verificada se bloquean. El bloqueo por defecto, el proxy de rechazo y la interceptación siguen activos; no abrir la URL en otro navegador ni usar el modo `--static` para esta revisión.
+El escenario no representa datos reales ni implementa Códigos. La analítica usa barras HTML y tablas sin dependencia de Chart.js; Bootstrap y otras bibliotecas externas fuera de la caché verificada se bloquean. El bloqueo por defecto, el proxy de rechazo y la interceptación siguen activos; no abrir la URL en otro navegador ni usar el modo `--static` para esta revisión.
 
 ## Credenciales y códigos de activación ficticios
 
@@ -121,6 +121,10 @@ El escenario `disponibilidad-curricular` modifica exclusivamente estructuras fic
 
 ### Analítica GEN-04.F
 
-Con la preparación local ya instalada, iniciar `bash scripts/run_local.sh --scenario admin-local`, ingresar con las credenciales ficticias indicadas y abrir Analítica. Los agregados en memoria incluyen los tres cursos, cuatro estudiantes únicos con cinco matrículas, avance desigual, una matrícula sin iniciar y otra completada, lecciones con diferente alcance, una finalización sin visita y un curso sin lecciones habilitadas con una matrícula no evaluable. Las fechas relativas permiten observar cero estudiantes activos en 7 días, uno en 30 y dos en 90. Cambiar curso y periodo, actualizar, buscar y ordenar lecciones y alternar módulos; las cifras son ficticias y no dependen de datos productivos ni de cambios en el editor.
+Con la preparación local ya instalada, iniciar `bash scripts/run_local.sh --scenario admin-local`, ingresar con las credenciales ficticias indicadas y abrir Analítica. Los agregados comparten las cuentas, derechos y progreso ficticios del listado de Estudiantes. Cambiar curso y periodo, actualizar, buscar y ordenar lecciones y alternar módulos; las cifras no proceden de datos productivos.
 
 Para revisar el error certificado, iniciar `bash scripts/run_local.sh --scenario admin-analitica-error`; devuelve `503 ACADEMIC_ANALYTICS_UNAVAILABLE` solo en la consulta académica. El aislamiento de red y de sesiones es el mismo de `admin-local`. El simulador representa el contrato, no acredita consultas, permisos ni consistencia del backend; las lecturas paginadas reales no son una instantánea transaccional única.
+
+## Estudiantes simulados
+
+En `admin-local`, abrir Estudiantes tras ingresar como `admin-demo` / `admin-local`. Hay cuentas ficticias con varios cursos y avance parcial, curso completado, curso sin iniciar, sin cursos, deshabilitada y derecho sobre un curso archivado. Buscar, filtrar, actualizar, abrir un perfil y confirmar la deshabilitación o rehabilitación. Los cambios son efímeros y se comparten con las sesiones académicas: las cuentas usan la contraseña ficticia `demo-local`; para `estudiante-demo`, deshabilitar revoca la sesión y rehabilitar exige iniciar sesión otra vez. Los derechos y el progreso se conservan. Cerrar y reiniciar el lanzador restablece el estado. La simulación no valida la atomicidad PostgreSQL ni sustituye las pruebas aisladas de concurrencia.

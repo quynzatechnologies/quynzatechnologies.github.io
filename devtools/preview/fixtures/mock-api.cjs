@@ -18,20 +18,20 @@ function createMockApi(scenario, frontendRoot) {
     if (module) { module.enabled = false; module.items[0].enabled = true; }
     nodes.find(node => node.id === 'inicio').enabled = false;
   }
-  const admin = scenario.admin ? createMockAdmin(structures, scenario) : null;
   const rowsByUser = new Map();
   const rowsFor = userId => {
     if (!rowsByUser.has(userId)) rowsByUser.set(userId, Object.fromEntries(courseIds.map(id => [id, new Map()])));
     return rowsByUser.get(userId);
   };
-  const demoRows = rowsFor(user.id);
+  const demoRows = rowsFor(scenario.admin ? '9007199254740993' : user.id);
   if (scenario.partial || scenario.availability) {
     for (const id of ['logica', 'micropython']) {
       // "inicio" existe en las tres estructuras locales y es una lección real.
-      demoRows[id].set('inicio', { user_id: user.id, leccion_id: 'inicio', completado: true,
+      demoRows[id].set('inicio', { user_id: scenario.admin ? '9007199254740993' : user.id, leccion_id: 'inicio', completado: true,
         fecha_completado: '2026-01-01T12:00:00Z', ultima_visita: '2026-01-01T12:00:00Z', tiempo_lectura_seg: 120 });
     }
   }
+  const admin = scenario.admin ? createMockAdmin(structures, scenario, session, rowsFor) : null;
   const response = (status, data) => ({ status, data });
   function endpoint(url, method) {
     const action = url.searchParams.get('action');

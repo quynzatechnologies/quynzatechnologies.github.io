@@ -1,8 +1,14 @@
 # Administración
 
+## GEN-04.G: estudiantes
+
+Estudiantes permite buscar por usuario, filtrar por curso asociado y estado, navegar páginas y actualizar manualmente. Los indicadores superiores son globales, mientras que el número de resultados corresponde a los filtros. El perfil distingue los derechos de la disponibilidad curricular y muestra progreso y estado de matrícula calculados por el motor académico; un valor no evaluable no se convierte en cero. La última visita registrada no constituye un historial completo.
+
+Deshabilitar y rehabilitar requiere confirmación y utiliza la versión del perfil para detectar cambios concurrentes. Deshabilitar revoca sesiones y conserva derechos, códigos y progreso; rehabilitar exige un nuevo inicio de sesión. Si no se confirma la escritura se vuelve a consultar el perfil y no se reintenta automáticamente. Las lecturas pueden mezclar cambios concurrentes. El contrato y la migración requieren revisión y validación en un laboratorio aislado antes de su aplicación; no se han ejecutado pruebas ni SQL en esta intervención.
+
 ## Interfaz administrativa GEN-04.A
 
-El ingreso y las cuatro páginas existentes utilizan una identidad visual administrativa común. `admin/js/admin_shell.js` construye la cabecera y la navegación una sola vez; las páginas indican la sección activa mediante `data-section`. Estudiantes y Códigos son rótulos de funcionalidades próximas, sin acciones ni rutas. El resumen enlaza a Cursos, Mensajes y Analítica y deja espacio para indicadores futuros sin solicitar estadísticas nuevas.
+El ingreso y las páginas administrativas utilizan una identidad visual común. `admin/js/admin_shell.js` construye la cabecera y la navegación una sola vez; las páginas indican la sección activa mediante `data-section`. Estudiantes tiene una ruta propia y Códigos sigue como funcionalidad próxima. El resumen enlaza a Cursos, Mensajes y Analítica y deja espacio para indicadores futuros sin solicitar estadísticas nuevas.
 
 La estructura protegida permanece dentro de `#all`, oculta hasta que `QuynzaAuthGuard` confirme la sesión administrativa con el servidor. La identidad mostrada procede de esa sesión y se asigna como texto. El ingreso, cierre, coordinación y expiración siguen utilizando `QuynzaSession`, el cliente API y los controladores existentes. Los formularios, tablas, gráficos y editor de las secciones conservan sus operaciones anteriores.
 

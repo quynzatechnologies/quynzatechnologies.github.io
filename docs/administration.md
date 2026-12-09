@@ -41,3 +41,5 @@ Se conservan `QuynzaSession`, `QuynzaAuthGuard` y el cliente API centralizado. L
 # GEN-04.C
 
 Véanse las reglas del borrador, conflictos y disponibilidad en [GEN-04.C](gen-04c-availability.md).
+
+Para la gestión de cursos, el ciclo de vida, los derechos y la integración académica, véase [GEN-04.D](gen-04d-course-management.md).

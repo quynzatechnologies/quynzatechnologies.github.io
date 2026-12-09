@@ -5,6 +5,12 @@ function createMockAdmin(structures, scenario = {}) {
   let expiresAt = '';
   const user = { id: 'preview-admin-001', username: 'admin-demo' };
   const courses = new Map(Object.entries(structures).map(([course_id, json_data]) => [course_id, { course_id, json_data, updated_at: null }]));
+  const lifecycleKey = '_quynza_course_lifecycle';
+  const statusOf = data => data[lifecycleKey]?.status || 'active';
+  const demo = id => ({id,titulo:id,estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]});
+  for (const [id,status] of [['ejemplo-borrador','draft'],['ejemplo-archivado','archived']]) {
+    const json_data = {...demo(id),[lifecycleKey]:{status}}; courses.set(id,{course_id:id,json_data,updated_at:null});
+  }
   let revision = 0;
   let messages = [
     { id: 'demo-1', name: 'Visitante ficticio', email: 'demo@example.test', subject: 'información', message: 'Mensaje de ejemplo para la revisión local.', created_at: '2026-01-01T12:00:00Z', read: false },
@@ -49,16 +55,29 @@ function createMockAdmin(structures, scenario = {}) {
       const row = courses.get(url.searchParams.get('course_id'));
       return row ? reply(200, { data: row }) : reply(404, { code: 'COURSE_NOT_FOUND' });
     }
-    const id = body?.course_id, data = body?.json_data;
+    const id = body?.course_id, data = body?.json_data, action = url.pathname.endsWith('/courses_upload') ? 'save' : (body?.action || 'save');
     if (scenario.courseWriteError) return reply(503, { error: 'Guardado simulado no confirmado' });
-    if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(id) || !curriculum.valid(data)) return reply(400, { error: 'Datos inválidos' });
-    const create = body.action === 'create';
-    if (create && courses.has(id)) return reply(409, { code: 'COURSE_ALREADY_EXISTS' });
-    if (!create && !courses.has(id)) return reply(404, { code: 'COURSE_NOT_FOUND' });
-    if (!create && Object.hasOwn(body, 'expected_updated_at') && body.expected_updated_at !== courses.get(id).updated_at) return reply(409, { code: 'COURSE_CONFLICT' });
-    const row = { course_id: id, json_data: JSON.parse(JSON.stringify(data)), updated_at: new Date(Date.UTC(2026, 0, 1) + ++revision * 1000).toISOString() }; courses.set(id, row);
+    if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/.test(id) || !['create','save','publish','archive','restore'].includes(action)) return reply(400,{error:'Datos invalidos'});
+    const create = action === 'create', old = courses.get(id);
+    if (create && old) return reply(409,{code:'COURSE_ALREADY_EXISTS'});
+    if (!create && !old) return reply(404,{code:'COURSE_NOT_FOUND'});
+    if (!create && Object.hasOwn(body,'expected_updated_at') && body.expected_updated_at !== old.updated_at) return reply(409,{code:'COURSE_CONFLICT'});
+    let next;
+    if (['create','save'].includes(action)) {
+      if (!curriculum.valid(data) || (create && ![data.titulo,data.title,data.curso?.titulo,data.curso?.title].some(v => typeof v === 'string' && v.trim()))) return reply(400,{error:'Datos invalidos'});
+      next = JSON.parse(JSON.stringify(data)); delete next[lifecycleKey];
+      if (create) next[lifecycleKey] = {status:'draft'};
+      else if (Object.hasOwn(old.json_data,lifecycleKey)) next[lifecycleKey] = old.json_data[lifecycleKey];
+    } else {
+      if (!Object.hasOwn(body,'expected_updated_at')) return reply(400,{error:'Version requerida'});
+      const target = ({draft:{publish:'active',archive:'archived'},active:{archive:'archived'},archived:{restore:'draft'}})[statusOf(old.json_data)]?.[action];
+      if (!target) return reply(409,{code:'COURSE_TRANSITION_INVALID'});
+      if (action === 'publish' && !['iot','logica','micropython'].includes(id)) return reply(409,{code:'COURSE_INTEGRATION_PENDING'});
+      next = {...old.json_data,[lifecycleKey]:{status:target}};
+    }
+    const row = {course_id:id,json_data:next,updated_at:new Date(Date.UTC(2026,0,1) + ++revision * 1000).toISOString()}; courses.set(id,row);
     structures[id] = row.json_data;
-    return reply(create ? 201 : 200, { data: [row] });
+    return reply(create ? 201 : 200,{data:[row]});
   }
   return { endpoint, handle };
 }

@@ -76,8 +76,12 @@
       const id = card.dataset.course;
       const progress = card.querySelector(".dashboard__progress"), bar = card.querySelector("progress"), last = card.querySelector(".dashboard__last"), link = card.querySelector("a");
       progress.textContent = "Cargando progreso…"; bar.hidden = true; last.hidden = true; last.textContent = ""; link.textContent = "Entrar al curso →";
+      link.hidden = true;
       const structure = await request(id, "/admin/courses?action=academic-get&course_id=" + encodeURIComponent(id));
       if (!active) return;
+      if (structure?.status === 409 && structure.data?.code === "COURSE_UNAVAILABLE") {
+        progress.textContent = "Curso temporalmente no disponible. Conservas tu derecho de acceso."; totals(); return;
+      }
       const row = structure?.ok && structure.status === 200 && structure.data?.data;
       if (!row || row.course_id !== id || !window.QuynzaCourseData.valid(row.json_data)) { progress.textContent = "Progreso no disponible."; totals(); return; }
       const remote = await request(id, "/progreso?action=obtener&course_id=" + encodeURIComponent(id) + "&user_id=" + encodeURIComponent(session.user.id));
@@ -90,6 +94,7 @@
       progress.textContent = label + " · " + summary.percent + "% · " + summary.completed + " de " + summary.total + " lecciones completadas";
       bar.value = summary.percent; bar.hidden = false;
       if (summary.last) { last.textContent = "Última lección: " + summary.last; last.hidden = false; }
+      link.hidden = false;
       link.textContent = (summary.completed === summary.total ? "Revisar curso" : (summary.started ? "Continuar curso" : "Comenzar curso")) + " →";
       totals();
     }

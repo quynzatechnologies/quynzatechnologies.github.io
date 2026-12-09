@@ -79,6 +79,7 @@ function createMockApi(scenario, frontendRoot) {
     const rows = rowsFor(identity.user.id);
     const id = method === 'POST' ? body?.course_id : url.searchParams.get('course_id');
     if (!courseIds.includes(id) || !identity.courseIds.includes(id)) return response(403, { error: 'Acceso denegado' });
+    if (scenario.unavailableCourse === id && (url.pathname === '/api/admin/courses' || method === 'POST')) return response(409, { error: 'Curso temporalmente no disponible', code: 'COURSE_UNAVAILABLE' });
     if (url.pathname === '/api/admin/courses') return scenario.courseReadError ? response(503, { error: 'Lectura simulada no disponible' }) : response(200, { data: { course_id: id, json_data: structures[id] } });
     if (method === 'GET') {
       if (url.searchParams.get('user_id') !== identity.user.id) return response(403, { error: 'Acceso denegado' });

@@ -14,6 +14,7 @@ const scenarios = Object.freeze({
   'micropython-iot': { courseIds: ['micropython', 'iot'] },
   'logica': { courseIds: ['logica'] },
   'tres-cursos': { courseIds: ['logica', 'micropython', 'iot'] },
+  'curso-no-disponible': { courseIds: ['logica'], partial: true, unavailableCourse: 'logica' },
   'progreso-parcial': { courseIds: ['logica', 'micropython', 'iot'], partial: true },
   'disponibilidad-curricular': { courseIds: ['logica', 'micropython', 'iot'], availability: true },
   'curriculo-error-lectura': { courseIds: ['logica'], courseReadError: true },

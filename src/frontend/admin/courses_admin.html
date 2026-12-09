@@ -135,7 +135,16 @@
 
                             <!-- LISTA DE CURSOS -->
                             <div class="col-md-4 courses-list">
-                                <h3>Cursos disponibles</h3>
+                                <h3>Cursos</h3>
+                                <button type="button" id="new-course" class="btn btn-primary btn-sm">Nuevo curso</button>
+                                <div id="new-course-form" hidden>
+                                    <label for="course-id-register">Identificador</label><input id="course-id-register" class="form-control" placeholder="ejemplo">
+                                    <label for="course-name-register">Nombre</label><input id="course-name-register" class="form-control">
+                                    <p>Prepare el curriculo visualmente o pegue o importe un JSON antes de registrar.</p>
+                                    <button type="button" id="prepare-course" class="btn btn-default btn-sm">Preparar curso</button>
+                                </div>
+                                <label for="course-search">Buscar</label><input id="course-search" class="form-control" type="search">
+                                <label for="course-filter">Estado</label><select id="course-filter" class="form-control"><option value="">Todos</option><option value="draft">Borrador</option><option value="active">Activo</option><option value="archived">Archivado</option></select>
                                 <p style="font-size: 13px;">Selecciona un curso para ver y validar su JSON maestro.</p>
 
                                 <label for="course-selector">Seleccionar curso</label>
@@ -144,7 +153,8 @@
                                 <table class="table table-striped" id="tablaCursos">
                                     <thead>
                                         <tr>
-                                            <th>Curso</th>
+                                            <th>Curso / identificador</th>
+                                            <th>Estado / curriculo</th>
                                             <th>Última actualización</th>
                                             <th></th>
                                         </tr>

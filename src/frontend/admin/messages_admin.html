@@ -18,6 +18,7 @@
     <script src="/js/auth_session.js" defer></script>
     <script src="/js/auth_guard.js" defer></script>
     <script src="/admin/js/logout_admin.js" defer></script>
+    <script src="/admin/js/admin_confirm.js" defer></script>
     <script src="/admin/js/messages_admin.js" defer></script>
     <style>#all[hidden], #auth-guard-status[hidden] { display: none !important; }</style>
     <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
@@ -59,6 +60,7 @@
     <meta name="generator" content="Hugo 0.134.1">
     <link rel="stylesheet" href="/css/core/tokens.css">
     <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="stylesheet" href="/admin/students.css">
 </head>
 
 <body>
@@ -119,6 +121,7 @@
     </div> <!-- admin-layout -->
 
     </div>
+<dialog id="admin-confirm" class="student-dialog" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-description"><h2 id="admin-confirm-title"></h2><p id="admin-confirm-description"></p><div class="student-dialog-actions"><button type="button" class="admin-button" id="admin-confirm-cancel">Cancelar</button><button type="button" class="admin-button admin-button--primary" id="admin-confirm-submit">Eliminar</button></div></dialog>
 </body>
 
 </html>

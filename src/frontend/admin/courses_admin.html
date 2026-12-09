@@ -20,6 +20,7 @@
     <script src="/js/auth_guard.js" defer></script>
     <script src="/admin/js/logout_admin.js" defer></script>
     <script src="/js/course_data.js" defer></script>
+    <script src="/admin/js/admin_confirm.js" defer></script>
     <script src="/admin/js/courses_admin.js" defer></script>
     <style>#all[hidden], #auth-guard-status[hidden] { display: none !important; }</style>
     <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
@@ -61,6 +62,7 @@
     <meta name="generator" content="Hugo 0.134.1">
     <link rel="stylesheet" href="/css/core/tokens.css">
     <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="stylesheet" href="/admin/students.css">
 </head>
 
 <body>
@@ -89,12 +91,11 @@
                         <div class="courses-table"><table id="tablaCursos"><caption>Catálogo de cursos</caption><thead><tr><th scope="col">Curso</th><th scope="col">Estado y currículo</th><th scope="col">Última actualización</th><th scope="col">Acciones</th></tr></thead><tbody></tbody></table></div>
                     </section>
                     <section id="course-editor-view" class="courses-panel" aria-labelledby="course-editor-heading" hidden>
-                        <button type="button" id="course-back" class="admin-button">← Volver al listado</button><h2 id="course-editor-heading">Administración del curso</h2><p id="curso-seleccionado-label">Ningún curso seleccionado.</p><ul id="course-summary"></ul>
-                        <p id="draft-status" role="status">Sin cambios pendientes.</p><p id="availability-summary" aria-live="polite"></p>
-                        <details id="server-version" hidden><summary>Versión consultada en el servidor</summary><pre id="server-version-json"></pre></details>
-                        <h3>Currículo y disponibilidad</h3><p>La disponibilidad efectiva depende también de los elementos superiores. Cambiar un padre conserva la configuración individual de sus descendientes.</p><div id="curriculum-tree" aria-label="Currículo del curso"></div>
-                        <details class="course-json"><summary>Editor JSON avanzado</summary><label for="json-editor">JSON maestro del curso</label><textarea id="json-editor" rows="20" placeholder="Selecciona un curso para ver su JSON" disabled></textarea><button id="btn-upload-json" class="admin-button" disabled>Importar JSON</button><input type="file" id="input-json-file" accept=".json" hidden></details>
-                        <div class="course-actions"><button id="btn-guardar-json" class="admin-button admin-button--primary" disabled>Guardar cambios</button><button id="btn-revertir-json" class="admin-button" disabled>Descartar cambios</button><button id="btn-validar-json" class="admin-button" disabled>Validar JSON</button><button id="btn-probar-curso" class="admin-button" disabled>Abrir curso</button></div><p>Abrir el curso requiere una sesión de estudiante.</p><div id="validation-results" style="display:none"></div>
+                        <button type="button" id="course-back" class="admin-button">← Volver al catálogo</button><header class="course-editor-header"><h2 id="course-editor-heading">Administración del curso</h2><p id="curso-seleccionado-label">Ningún curso seleccionado.</p><p id="availability-summary" aria-live="polite"></p></header>
+                        <button type="button" id="course-reload-version" class="admin-button" hidden>Consultar versión actual conservando el borrador</button><details id="server-version" hidden><summary>Versión consultada en el servidor</summary><pre id="server-version-json"></pre></details>
+                        <div class="curriculum-workspace"><section class="curriculum-explorer" aria-labelledby="explorer-heading"><h3 id="explorer-heading">Explorador curricular</h3><label for="curriculum-search">Buscar por título o identificador</label><input id="curriculum-search" type="search" class="form-control"><div class="curriculum-tools"><button type="button" id="curriculum-expand" class="admin-button">Expandir todo</button><button type="button" id="curriculum-collapse" class="admin-button">Contraer todo</button><button type="button" id="curriculum-add-root" class="admin-button">Agregar elemento raíz</button></div><div id="curriculum-tree" aria-label="Currículo del curso"></div></section><section class="curriculum-detail" aria-labelledby="detail-heading"><h3 id="detail-heading">Elemento seleccionado</h3><div id="curriculum-detail"><p>Seleccione un elemento del currículo.</p></div></section></div>
+                        <details class="course-json"><summary>Editor JSON avanzado</summary><p>El texto es el mismo borrador. Corrija los errores antes de volver al editor visual o guardar. Cambiar identificadores puede desvincular el progreso histórico.</p><label for="json-editor">JSON maestro del curso</label><textarea id="json-editor" rows="20" placeholder="Selecciona un curso para ver su JSON" disabled></textarea><button type="button" id="btn-upload-json" class="admin-button" disabled>Importar JSON</button><input type="file" id="input-json-file" accept=".json" hidden></details>
+                        <section class="course-save" aria-labelledby="course-save-heading"><h3 id="course-save-heading">Guardar o descartar</h3><p id="draft-status" role="status">Sin cambios pendientes.</p><div class="course-actions"><button type="button" id="btn-guardar-json" class="admin-button admin-button--primary" disabled>Guardar cambios</button><button type="button" id="btn-revertir-json" class="admin-button" disabled>Descartar cambios</button><button type="button" id="btn-validar-json" class="admin-button" disabled>Validar JSON y recursos</button><button type="button" id="btn-probar-curso" class="admin-button" disabled>Abrir curso</button></div><p>Abrir el curso requiere una sesión de estudiante.</p><div id="validation-results" style="display:none"></div><ul id="course-summary"></ul></section>
                     </section>
 
                 </div> <!-- #content-curso -->
@@ -106,5 +107,6 @@
 
 </div>
 
+<dialog id="admin-confirm" class="student-dialog" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-description"><h2 id="admin-confirm-title"></h2><p id="admin-confirm-description"></p><div class="student-dialog-actions"><button type="button" class="admin-button" id="admin-confirm-cancel">Cancelar</button><button type="button" class="admin-button admin-button--primary" id="admin-confirm-submit">Confirmar</button></div></dialog>
 </body>
 </html>

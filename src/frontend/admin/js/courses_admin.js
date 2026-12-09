@@ -20,6 +20,10 @@ function courseStatus(data) {
 }
 function curriculumOnly(data) { const copy = {...data}; delete copy[lifecycleKey]; return copy; }
 const expandedCurriculum = new Set();
+let selectedCurriculumId = null;
+let contextForm = null, contextDirty = false, replayingClick = false, lastCurriculumSearch = "";
+function clearContextForm() { contextDirty = false; contextForm = null; document.getElementById("json-editor").readOnly = false; }
+function courseNotice(message) { document.getElementById("courses-status").textContent = message; }
 const uncertainCourses = new Set();
 const validCourseId = id => typeof id === "string" && /^[a-z0-9][a-z0-9_-]*$/.test(id);
 
@@ -38,16 +42,31 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     }
 
-    document.getElementById("course-back").addEventListener("click", () => {
+    document.getElementById("course-back").addEventListener("click", async () => {
         if (writingCourse) return;
-        if (borradorPendiente() && !confirm("Hay cambios pendientes. ¿Descartarlos y volver al listado?")) return;
+        if (borradorPendiente() && !await window.adminConfirm("Hay cambios pendientes. ¿Descartarlos y volver al catálogo?", "Descartar borrador", "Descartar")) return;
         ++selectionRevision; currentCourseId = null; currentJsonOriginal = null; courseReady = false;
         document.getElementById("course-editor-view").hidden = true;
         document.getElementById("courses-list-view").hidden = false;
         document.getElementById("new-course").hidden = false;
         document.getElementById("new-course").focus();
     });
+    document.addEventListener("click", async event => {
+        const target = event.target.closest("button");
+        if (!contextDirty || replayingClick || !target || contextForm?.contains(target) || target.closest("#admin-confirm")) return;
+        event.preventDefault(); event.stopImmediatePropagation();
+        if (!await window.adminConfirm("Hay cambios en el formulario que aún no se han aplicado al borrador. ¿Descartarlos?", "Cambios sin aplicar", "Descartar")) return;
+        clearContextForm(); replayingClick = true; target.click(); replayingClick = false;
+    }, true);
     document.getElementById("json-editor").addEventListener("input", renderizarBorrador);
+    document.getElementById("curriculum-search").addEventListener("input", async event => {
+        if (contextDirty && !await window.adminConfirm("Hay cambios en el formulario que aún no se han aplicado al borrador. ¿Descartarlos?", "Cambios sin aplicar", "Descartar")) { event.target.value = lastCurriculumSearch; return; }
+        clearContextForm(); lastCurriculumSearch = event.target.value; renderizarBorrador();
+    });
+    document.getElementById("curriculum-expand").addEventListener("click", () => expandirCurriculo(true));
+    document.getElementById("curriculum-collapse").addEventListener("click", () => expandirCurriculo(false));
+    document.getElementById("curriculum-add-root").addEventListener("click", () => formularioNuevo(null));
+    document.getElementById("course-reload-version").addEventListener("click", () => { if (courseMode === "create") registrarCurso(); else seleccionarCurso(currentCourseId); });
     window.addEventListener("beforeunload", event => { if (borradorPendiente()) { event.preventDefault(); event.returnValue = ""; } });
 
     document.getElementById("new-course").addEventListener("click", () => { document.getElementById("new-course-form").hidden = false; document.getElementById("course-id-register").focus(); });
@@ -105,7 +124,10 @@ function habilitarCurso(ready) {
   const el = document.getElementById(id); if (el) el.disabled = !ready;
  }
  const tree = document.getElementById("curriculum-tree");
- if (tree) tree.querySelectorAll("input").forEach(input => { input.disabled = !ready; });
+ if (tree) tree.querySelectorAll("button").forEach(input => { input.disabled = !ready; });
+ const detail = document.getElementById("curriculum-detail");
+ if (detail) detail.querySelectorAll("input, button").forEach(input => { input.disabled = !ready; });
+ for (const id of ["curriculum-add-root", "curriculum-expand", "curriculum-collapse"]) document.getElementById(id).disabled = !ready;
 }
 async function cargarCursos() {
  const status = document.getElementById("courses-status"); status.textContent = "Cargando cursos...";
@@ -140,9 +162,10 @@ function renderizarCursos() {
 }
 async function cambiarEstado(row, action) {
  if (writingCourse || uncertainCourses.has(row.course_id)) return;
- if (currentCourseId === row.course_id && borradorPendiente()) { alert("Guarde o descarte el borrador antes de cambiar el estado."); return; }
+ if (currentCourseId === row.course_id && borradorPendiente()) { courseNotice("Guarde o descarte el borrador antes de cambiar el estado."); return; }
  const question = action === "archive" ? "Archivar este curso? Si esta vinculado a productos, sus estudiantes conservaran los derechos, pero no podran iniciar actividades ni registrar progreso mientras este archivado." : action === "publish" ? "Publicar este curso?" : "Restaurar este curso como borrador?";
- if (!confirm(question)) return;
+ if (!await window.adminConfirm(question, "Cambiar estado del curso")) return;
+ if (writingCourse || uncertainCourses.has(row.course_id) || !QuynzaAuthGuard.isAuthorized()) return;
  writingCourse = true;
  let result; try { result = await QuynzaAuthGuard.request(COURSES_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,course_id:row.course_id,expected_updated_at:row.updated_at})}); } catch (_) { result={ok:false,type:"network"}; }
  writingCourse = false; if (!QuynzaAuthGuard.isAuthorized()) return;
@@ -174,7 +197,7 @@ async function seleccionarCurso(courseId) {
  if (writingCourse) return;
  const preserveDraft = currentCourseId === courseId && uncertainCourses.has(courseId) && borradorPendiente();
  const retainedText = preserveDraft ? document.getElementById("json-editor").value : null;
- if (currentCourseId && borradorPendiente() && !preserveDraft && !confirm("Hay cambios pendientes. ¿Descartarlos para consultar otro curso?")) return;
+ if (currentCourseId && borradorPendiente() && !preserveDraft && !await window.adminConfirm("Hay cambios pendientes. ¿Descartarlos para consultar otro curso?", "Descartar borrador", "Descartar")) return;
  if (!courseId) return;
  const revision = ++selectionRevision; requestedCourseId = courseId; habilitarCurso(false);
  if (!validCourseId(courseId)) { document.getElementById("courses-status").textContent = "Identificador de curso inválido."; return; }
@@ -187,6 +210,7 @@ async function seleccionarCurso(courseId) {
   status.textContent = courseError(result.ok ? {type:"unexpected"} : result) + " La selección no se confirmó; vuelva a seleccionarla."; return;
  }
  uncertainCourses.delete(courseId); courseMode = "edit";
+ document.getElementById("course-reload-version").hidden = true;
  currentCourseId = courseId; currentJsonOriginal = data.json_data;
  currentCourseVersion = data.updated_at;
  reviewServerVersion = preserveDraft;
@@ -198,11 +222,12 @@ async function seleccionarCurso(courseId) {
  document.getElementById("courses-list-view").hidden = true;
  document.getElementById("course-editor-view").hidden = false;
  document.getElementById("new-course").hidden = true;
- expandedCurriculum.clear(); habilitarCurso(true); renderizarBorrador(); status.textContent = preserveDraft ? "Se conservó el borrador. Revise la versión consultada antes de volver a guardar." : ""; mostrarResultadosValidacion(validarEstructuraCurso(currentJsonOriginal));
+ if (!preserveDraft) { expandedCurriculum.clear(); selectedCurriculumId = null; lastCurriculumSearch = ""; document.getElementById("curriculum-search").value = ""; } habilitarCurso(true); renderizarBorrador(); status.textContent = preserveDraft ? "Se conservó el borrador. Revise la versión consultada antes de volver a guardar." : ""; mostrarResultadosValidacion(validarEstructuraCurso(currentJsonOriginal));
 }
 
 function borradorPendiente() {
  if (!currentJsonOriginal) return false;
+ if (contextDirty) return true;
  if (courseMode === "create") return true;
  try { return !jsonIgual(JSON.parse(document.getElementById("json-editor").value), currentJsonOriginal); }
  catch (_) { return true; }
@@ -212,35 +237,93 @@ function renderizarBorrador() {
  const editor = document.getElementById("json-editor"), tree = document.getElementById("curriculum-tree");
  const status = document.getElementById("draft-status"), summary = document.getElementById("availability-summary");
  status.textContent = borradorPendiente() ? "Cambios pendientes de guardar." : "Sin cambios pendientes.";
+ status.classList.toggle("draft-pending", borradorPendiente());
  tree.replaceChildren(); summary.textContent = "";
+ const detail = document.getElementById("curriculum-detail"); detail.replaceChildren();
  let draft;
- try { draft = JSON.parse(editor.value); } catch (_) { tree.textContent = "Corrige el JSON para usar el editor visual."; return; }
- if (!QuynzaCourseData.valid(draft)) { tree.textContent = "Corrige la estructura del JSON para usar el editor visual."; return; }
- let total = 0, enabled = 0;
- function append(nodes, container, parentEnabled) {
-  nodes.forEach(node => {
+ try { draft = JSON.parse(editor.value); } catch (_) { tree.textContent = "Corrija el JSON para usar el editor visual."; detail.textContent = "El borrador se conserva en el editor JSON."; return; }
+ if (!QuynzaCourseData.valid(draft)) { tree.textContent = "Corrija la estructura del JSON para usar el editor visual."; detail.textContent = "El borrador se conserva en el editor JSON."; return; }
+ const term = document.getElementById("curriculum-search").value.trim().toLocaleLowerCase();
+ let total = 0, available = 0, selected = null;
+ function matches(node) { return (node.titulo + " " + node.id).toLocaleLowerCase().includes(term) || (node.items || []).some(matches); }
+ function append(nodes, container, parentEnabled, depth) {
+  nodes.forEach((node, index) => {
    const effective = parentEnabled && node.enabled !== false;
-   if (node.archivo) { total++; if (effective) enabled++; }
-   const box = document.createElement(node.items?.length ? "details" : "div");
-   if (node.items?.length) { box.open = expandedCurriculum.has(node.id); box.addEventListener("toggle", () => { if (box.open) expandedCurriculum.add(node.id); else expandedCurriculum.delete(node.id); }); }
-   const header = document.createElement(node.items?.length ? "summary" : "div");
-   const title = document.createElement("strong"); title.textContent = node.titulo;
-   const file = document.createElement("span"); file.textContent = " · " + node.archivo;
-   const label = document.createElement("label"), toggle = document.createElement("input");
-   toggle.type = "checkbox"; toggle.checked = node.enabled !== false; toggle.disabled = !courseReady;
-   toggle.dataset.nodeId = node.id;
-   toggle.setAttribute("aria-label", "Habilitación propia de " + node.titulo);
-   label.append(toggle, document.createTextNode(" Habilitada individualmente"));
-   const hint = document.createElement("span"); hint.textContent = effective ? " · Disponible" : (node.enabled === false ? " · Deshabilitada individualmente" : " · Deshabilitada por un módulo superior");
-   toggle.addEventListener("click", event => event.stopPropagation());
-   toggle.addEventListener("change", () => { node.enabled = toggle.checked; editor.value = JSON.stringify(draft, null, 2); renderizarBorrador(); const replacement = [...tree.querySelectorAll("input")].find(input => input.dataset.nodeId === node.id); if (replacement) replacement.focus(); });
-   header.append(title, file, label, hint); box.appendChild(header);
-   if (node.items?.length) { const children = document.createElement("div"); children.className = "curriculum-children"; append(node.items, children, effective); box.appendChild(children); }
-   container.appendChild(box);
+   total++; if (effective) available++;
+   if (node.id === selectedCurriculumId) selected = {node, nodes, index, parentEnabled};
+   const visible = !term || matches(node);
+   const box = document.createElement("div"); box.className = "curriculum-node"; box.hidden = !visible;
+   const row = document.createElement("div"); row.className = "curriculum-row";
+   if (node.items?.length) {
+    const toggle = document.createElement("button"); toggle.type = "button"; toggle.className = "curriculum-toggle"; toggle.dataset.toggleId = node.id;
+    const open = !!term || expandedCurriculum.has(node.id); toggle.textContent = open ? "−" : "+";
+    toggle.setAttribute("aria-label", term ? "Expandido durante la búsqueda: " + node.titulo : (open ? "Contraer " : "Expandir ") + node.titulo); toggle.setAttribute("aria-expanded", String(open)); toggle.disabled = !courseReady || !!term;
+    toggle.addEventListener("click", () => { if (expandedCurriculum.has(node.id)) expandedCurriculum.delete(node.id); else expandedCurriculum.add(node.id); renderizarBorrador(); const replacement = [...tree.querySelectorAll("button")].find(el => el.dataset.toggleId === node.id); if (replacement) replacement.focus(); }); row.append(toggle);
+   }
+   const button = document.createElement("button"); button.type = "button"; button.className = "curriculum-select"; button.dataset.nodeId = node.id; button.disabled = !courseReady; button.setAttribute("aria-pressed", String(node.id === selectedCurriculumId));
+   const type = node.items?.length ? (depth === 0 ? "Módulo" : "Sección") : "Elemento";
+   const state = node.enabled === false ? "Deshabilitado individualmente" : effective ? "Disponible" : "No disponible por herencia";
+   button.textContent = type + " · " + node.titulo + " (" + node.id + ") · " + state;
+   button.addEventListener("click", () => { selectedCurriculumId = node.id; renderizarBorrador(); const replacement = [...tree.querySelectorAll("button")].find(el => el.dataset.nodeId === node.id); if (replacement) replacement.focus(); }); row.append(button); box.append(row);
+   if (node.items?.length) { const children = document.createElement("div"); children.className = "curriculum-children"; children.hidden = !term && !expandedCurriculum.has(node.id); append(node.items, children, effective, depth + 1); box.append(children); }
+   container.append(box);
   });
  }
- append(draft.estructura, tree, true);
- summary.textContent = `${total} lecciones · ${enabled} habilitadas · ${total - enabled} deshabilitadas`;
+ append(draft.estructura, tree, true, 0);
+ summary.textContent = `${total} elementos · ${available} disponibles · ${total - available} no disponibles`;
+ if (selected) mostrarDetalleCurriculo(draft, selected, detail);
+ else detail.textContent = "Seleccione un elemento del currículo.";
+}
+
+function guardarBorradorVisual(draft) {
+ if (!courseReady || writingCourse || !QuynzaCourseData.valid(draft)) return false;
+ document.getElementById("json-editor").value = JSON.stringify(draft, null, 2); renderizarBorrador();
+ const selected = [...document.getElementById("curriculum-tree").querySelectorAll("button")].find(button => button.dataset.nodeId === selectedCurriculumId);
+ if (selected && !selected.closest("[hidden]")) selected.focus(); else document.getElementById("curriculum-add-root").focus();
+ return true;
+}
+function expandirCurriculo(expand) {
+ let draft; try { draft = JSON.parse(document.getElementById("json-editor").value); } catch (_) { return; }
+ if (!QuynzaCourseData.valid(draft)) return;
+ expandedCurriculum.clear();
+ if (expand) { const stack = [...draft.estructura]; while (stack.length) { const node = stack.pop(); if (node.items?.length) { expandedCurriculum.add(node.id); stack.push(...node.items); } } }
+ renderizarBorrador();
+}
+function curriculumButton(label, action, disabled = false) {
+ const button = document.createElement("button"); button.type = "button"; button.className = "admin-button"; button.textContent = label; button.disabled = disabled || !courseReady; button.addEventListener("click", action); return button;
+}
+function mostrarDetalleCurriculo(draft, selected, container) {
+ const {node, nodes, index, parentEnabled} = selected;
+ const intro = document.createElement("p"); intro.textContent = "Identificador estable: " + node.id + ". Cambiarlo puede desvincular el progreso histórico."; container.append(intro);
+ const state = document.createElement("p"); state.textContent = node.enabled === false ? "Deshabilitado individualmente." : parentEnabled ? "Habilitado y disponible." : "Habilitado individualmente; no disponible por herencia."; container.append(state);
+ const form = document.createElement("form"); form.className = "curriculum-form";
+ contextForm = form; form.addEventListener("input", () => { contextDirty = true; document.getElementById("json-editor").readOnly = true; document.getElementById("draft-status").textContent = "Cambios sin aplicar en el formulario."; });
+ const hint = document.createElement("p"); hint.textContent = "Aplique los campos al borrador antes de cambiar de elemento o editar el JSON."; form.append(hint);
+ function field(labelText, value) { const label = document.createElement("label"), input = document.createElement("input"); label.textContent = labelText; input.value = value; input.required = true; input.className = "form-control"; label.append(input); form.append(label); return input; }
+ const title = field("Título", node.titulo), file = field("Archivo HTML relativo", node.archivo);
+ const label = document.createElement("label"), enabled = document.createElement("input"); enabled.type = "checkbox"; enabled.checked = node.enabled !== false; label.append(enabled, document.createTextNode(" Habilitado individualmente")); form.append(label);
+ const error = document.createElement("p"); error.setAttribute("role", "alert"); form.append(error);
+ const save = document.createElement("button"); save.type = "submit"; save.className = "admin-button admin-button--primary"; save.textContent = "Aplicar al borrador"; save.disabled = !courseReady; form.append(save);
+ form.addEventListener("submit", event => { event.preventDefault(); if (!courseReady) return; const oldTitle = node.titulo, oldFile = node.archivo, hadEnabled = Object.hasOwn(node, "enabled"), oldEnabled = node.enabled; node.titulo = title.value.trim(); node.archivo = file.value.trim(); if (enabled.checked !== (oldEnabled !== false)) node.enabled = enabled.checked; if (!QuynzaCourseData.valid(draft)) { node.titulo = oldTitle; node.archivo = oldFile; if (hadEnabled) node.enabled = oldEnabled; else delete node.enabled; error.textContent = "Indique un título y una ruta HTML relativa válidos."; return; } clearContextForm(); guardarBorradorVisual(draft); });
+ container.append(form);
+ const actions = document.createElement("div"); actions.className = "curriculum-tools";
+ actions.append(curriculumButton("Agregar elemento dentro", () => formularioNuevo(node.id)));
+ for (const [labelText, delta] of [["Subir", -1], ["Bajar", 1]]) actions.append(curriculumButton(labelText, async () => { if (!await window.adminConfirm("Cambiar el orden puede afectar la navegación académica. Los identificadores y el historial se conservan.", "Reordenar elemento", "Reordenar")) return; if (!courseReady || writingCourse) return; const target = index + delta; [nodes[index], nodes[target]] = [nodes[target], nodes[index]]; guardarBorradorVisual(draft); }, index + delta < 0 || index + delta >= nodes.length));
+ actions.append(curriculumButton("Eliminar del borrador", async () => { if (!await window.adminConfirm("Se eliminará este elemento y todos sus descendientes del borrador, incluidas sus propiedades. El historial académico se conserva, pero puede dejar de estar vinculado al currículo. Para ocultarlo sin eliminarlo, deshabilítelo.", "Eliminar elemento", "Eliminar")) return; if (!courseReady || writingCourse) return; nodes.splice(index, 1); selectedCurriculumId = null; guardarBorradorVisual(draft); }, node.id === "inicio"));
+ container.append(actions);
+}
+function formularioNuevo(parentId) {
+ if (!courseReady || writingCourse) return;
+ const container = document.getElementById("curriculum-detail"); container.replaceChildren();
+ const form = document.createElement("form"); form.className = "curriculum-form";
+ contextForm = form; form.addEventListener("input", () => { contextDirty = true; document.getElementById("json-editor").readOnly = true; document.getElementById("draft-status").textContent = "Cambios sin aplicar en el formulario."; });
+ const heading = document.createElement("h4"); heading.textContent = parentId ? "Nuevo elemento dentro de " + parentId : "Nuevo elemento raíz"; form.append(heading);
+ function field(labelText) { const label = document.createElement("label"), input = document.createElement("input"); label.textContent = labelText; input.required = true; input.className = "form-control"; label.append(input); form.append(label); return input; }
+ const id = field("Identificador estable"), title = field("Título"), file = field("Archivo HTML relativo");
+ const error = document.createElement("p"); error.setAttribute("role", "alert"); form.append(error);
+ const submit = document.createElement("button"); submit.type = "submit"; submit.className = "admin-button admin-button--primary"; submit.textContent = "Agregar al borrador"; form.append(submit, curriculumButton("Cancelar", async () => { if (contextDirty && !await window.adminConfirm("¿Descartar los campos sin aplicar?", "Cancelar elemento", "Descartar")) return; clearContextForm(); renderizarBorrador(); }));
+ form.addEventListener("submit", event => { event.preventDefault(); if (!courseReady || writingCourse) return; let draft; try { draft = JSON.parse(document.getElementById("json-editor").value); } catch (_) { return; } if (!QuynzaCourseData.valid(draft)) return; let target = draft.estructura; if (parentId) { const stack = [...draft.estructura]; let parent; while (stack.length) { const node = stack.pop(); if (node.id === parentId) { parent = node; break; } if (node.items) stack.push(...node.items); } if (!parent) return; target = parent.items || (parent.items = []); } const node = {id:id.value.trim(), titulo:title.value.trim(), archivo:file.value.trim()}; target.push(node); if (!QuynzaCourseData.valid(draft)) { error.textContent = "Revise el identificador único, el título y la ruta HTML relativa."; return; } clearContextForm(); selectedCurriculumId = node.id; if (parentId) expandedCurriculum.add(parentId); guardarBorradorVisual(draft); });
+ container.append(form); id.focus();
 }
 
 /* ============================================================
@@ -253,7 +336,7 @@ async function registrarCurso() {
  const status = document.getElementById("courses-status");
  if (!validCourseId(courseId) || !title) { status.textContent = "Indique un identificador valido y el nombre del curso."; return; }
  const preserve = uncertainCourses.has(courseId) && currentCourseId === courseId && courseMode === "create";
- if (currentCourseId && borradorPendiente() && !preserve && !confirm("Hay cambios pendientes. Descartar los cambios para preparar otro curso?")) return;
+ if (currentCourseId && borradorPendiente() && !preserve && !await window.adminConfirm("Hay cambios pendientes. ¿Descartarlos para preparar otro curso?", "Descartar borrador", "Descartar")) return;
  if (uncertainCourses.has(courseId)) {
   const revision = ++selectionRevision; requestedCourseId = courseId; habilitarCurso(false);
   status.textContent = "Consultando el resultado anterior...";
@@ -273,7 +356,7 @@ async function registrarCurso() {
  document.getElementById("curso-seleccionado-label").textContent = "Registro nuevo (borrador): " + courseId;
  document.getElementById("btn-guardar-json").textContent = "Registrar curso";
  document.getElementById("server-version").hidden = true; reviewServerVersion = false;
- expandedCurriculum.clear(); habilitarCurso(true); document.getElementById("btn-probar-curso").disabled = true;
+ expandedCurriculum.clear(); selectedCurriculumId = null; lastCurriculumSearch = ""; document.getElementById("curriculum-search").value = ""; document.getElementById("course-reload-version").hidden = true; habilitarCurso(true); document.getElementById("btn-probar-curso").disabled = true;
  renderizarBorrador(); status.textContent = "Prepare y registre el borrador.";
 }
 
@@ -484,7 +567,7 @@ async function escribirCurso(path, body, json, courseId, revision) {
    const definite = result.type === "http" && (result.status === 400 || (result.status === 404 && result.data?.code === "COURSE_NOT_FOUND") || conflict);
    if (!definite) uncertainCourses.add(courseId);
    const message = result.status === 409 && result.data?.code === "COURSE_CONFLICT" ? "El curso cambió desde su consulta. Se conserva el borrador; vuelva a consultar y revise la versión actual." : conflict ? "El curso ya existe. Se conserva el borrador." : definite ? "El servicio rechazó la operación (HTTP " + result.status + ")." : "No pudo confirmarse la escritura. Vuelva a consultar el curso antes de operar.";
-   alert(message);
+   if (!definite) document.getElementById("course-reload-version").hidden = false;
    if (revision === selectionRevision) { document.getElementById("courses-status").textContent = message; if (definite) { habilitarCurso(true); if (courseMode === "create") document.getElementById("btn-probar-curso").disabled = true; } }
    else if (!definite && requestedCourseId === courseId) { ++selectionRevision; habilitarCurso(false); document.getElementById("courses-status").textContent = message; }
    return;
@@ -501,25 +584,32 @@ async function escribirCurso(path, body, json, courseId, revision) {
    uncertainCourses.add(courseId); ++selectionRevision; habilitarCurso(false);
    document.getElementById("courses-status").textContent = "El curso puede haber cambiado. Vuelva a consultarlo.";
   }
-  alert("Escritura confirmada."); cargarCursos(); return;
+  cargarCursos(); return;
  }
- mostrarResultadosValidacion(validarEstructuraCurso(json)); alert("La estructura del JSON es inválida.");
+ mostrarResultadosValidacion(validarEstructuraCurso(json)); courseNotice("La estructura del JSON es inválida.");
+}
+function idsCurriculo(data) {
+ const ids = new Set(), stack = [...(data?.estructura || [])];
+ while (stack.length) { const node = stack.pop(); ids.add(node.id); if (Array.isArray(node.items)) stack.push(...node.items); }
+ return ids;
 }
 async function guardarCambiosJson() {
  if (!currentCourseId || !courseReady || writingCourse) return;
- let parsed; try { parsed = JSON.parse(document.getElementById("json-editor").value); } catch (e) { alert("El JSON no es válido: " + e.message); return; }
- if (courseMode === "create" && ![parsed?.titulo, parsed?.title, parsed?.curso?.titulo, parsed?.curso?.title].some(value => typeof value === "string" && value.trim())) { alert("El JSON debe incluir el nombre del curso."); return; }
+ let parsed; try { parsed = JSON.parse(document.getElementById("json-editor").value); } catch (e) { courseNotice("El JSON no es válido: " + e.message); return; }
+ if (courseMode === "create" && ![parsed?.titulo, parsed?.title, parsed?.curso?.titulo, parsed?.curso?.title].some(value => typeof value === "string" && value.trim())) { courseNotice("El JSON debe incluir el nombre del curso."); return; }
  const validation = validarEstructuraCurso(parsed); mostrarResultadosValidacion(validation);
- if (validation.errors.length) { alert("La estructura del JSON es inválida."); return; }
+ if (validation.errors.length) { courseNotice("La estructura del JSON es inválida."); return; }
  const courseId = currentCourseId, revision = selectionRevision;
  const action = courseMode === "create" ? "create" : "save";
- if (reviewServerVersion && !confirm("El curso cambió o el guardado anterior fue incierto. ¿Guardar este borrador sobre la versión consultada?")) return;
- if (!confirm((action === "create" ? "¿Registrar" : "¿Guardar cambios en") + " el curso " + courseId + "?")) return;
+ const currentIds = idsCurriculo(parsed), removed = [...idsCurriculo(currentJsonOriginal)].filter(id => !currentIds.has(id));
+ if (removed.length && !await window.adminConfirm("El borrador ya no contiene estos identificadores: " + removed.join(", ") + ". Eliminarlos o cambiarlos puede desvincular el progreso histórico. El historial se conserva.", "Cambios en identificadores", "Continuar")) return;
+ if (reviewServerVersion && !await window.adminConfirm("El curso cambió o el guardado anterior fue incierto. ¿Guardar este borrador sobre la versión consultada?", "Revisar conflicto", "Continuar")) return;
+ if (!await window.adminConfirm((action === "create" ? "¿Registrar" : "¿Guardar cambios en") + " el curso " + courseId + "?", "Confirmar guardado", "Guardar")) return;
  await escribirCurso(COURSES_ENDPOINT, {action, course_id:courseId, json_data:parsed, expected_updated_at:currentCourseVersion}, parsed, courseId, revision);
 }
 
-function revertirCambiosJson() {
-    if (!currentJsonOriginal || !confirm("¿Descartar los cambios pendientes?")) return;
+async function revertirCambiosJson() {
+    if (!currentJsonOriginal || !courseReady || writingCourse || !await window.adminConfirm("¿Descartar los cambios pendientes?", "Descartar borrador", "Descartar")) return;
     const editor = document.getElementById("json-editor");
     editor.value = JSON.stringify(currentJsonOriginal, null, 2);
     reviewServerVersion = false; document.getElementById("server-version").hidden = true;
@@ -541,11 +631,12 @@ function probarCurso() {
 async function handleFileUpload(evt) {
  const file = evt.target.files[0]; if (!file || !courseReady || writingCourse) return;
  const courseId = currentCourseId, revision = selectionRevision; let json;
- try { json = JSON.parse(await file.text()); } catch (_) { alert("El archivo JSON no es válido."); return; }
+ try { json = JSON.parse(await file.text()); } catch (_) { courseNotice("El archivo JSON no es válido."); evt.target.value = ""; return; }
  if (revision !== selectionRevision || !courseReady || writingCourse) return;
  const validation = validarEstructuraCurso(json); mostrarResultadosValidacion(validation);
- if (validation.errors.length) { alert("La estructura del JSON es inválida."); return; }
- if (borradorPendiente() && !confirm("¿Reemplazar el borrador pendiente con el archivo JSON?")) { evt.target.value = ""; return; }
+ if (validation.errors.length) { courseNotice("La estructura del JSON es inválida."); evt.target.value = ""; return; }
+ if (!await window.adminConfirm("El archivo reemplazará el borrador completo, incluidas propiedades y recursos que no estén en él. Los cambios de identificadores pueden desvincular progreso histórico.", "Importar JSON", "Reemplazar borrador")) { evt.target.value = ""; return; }
+ if (revision !== selectionRevision || !courseReady || writingCourse) { evt.target.value = ""; return; }
  document.getElementById("json-editor").value = JSON.stringify(json, null, 2);
  renderizarBorrador();
  evt.target.value = "";

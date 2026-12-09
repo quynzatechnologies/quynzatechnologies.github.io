@@ -202,6 +202,8 @@ async function operarMensaje(id, accion) {
 async function marcarLeido(id) { return operarMensaje(id, "mark-read"); }
 async function eliminarMensaje(id) {
     if (consultaPendiente || operacionPendiente || mensajesPendientes.has(id) || mensajesInciertos.has(id)) return;
-    if (!confirm("¿Seguro que quieres eliminar este mensaje?")) return;
+    const contexto = QuynzaAuthGuard.identity ? QuynzaAuthGuard.identity() : contextoMensajes;
+    if (!await window.adminConfirm("Esta acción eliminará el mensaje.", "Eliminar mensaje", "Eliminar")) return;
+    if (!contextoVigente(contexto) || !mensajesOriginales.some(m => m.id === id)) return;
     return operarMensaje(id, "delete");
 }

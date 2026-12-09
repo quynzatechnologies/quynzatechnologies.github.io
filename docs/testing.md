@@ -1,5 +1,11 @@
 # Pruebas y validaciones
 
+## GEN-04.D.R2: editor curricular
+
+Se preparó `tests/gen-04d-r2-curriculum-editor.cjs` con interacciones simuladas del controlador para navegación, búsqueda, selección, edición, incorporación y orden entre hermanos, disponibilidad heredada, propiedades adicionales, JSON, guardado con versión, descarte, conflicto y diálogos. No se ejecutaron suites ni navegador; solo se realizaron comprobaciones sintácticas y `git diff --check`. El doble de DOM no acredita presentación, accesibilidad integrada ni comportamiento del servicio real. Las incompatibilidades históricas registradas en este documento, incluidas las expectativas de DOM, diálogos y editor anteriores, permanecen pendientes de revisión y homologación en GEN-04.J; no se han eliminado ni adaptado indiscriminadamente.
+
+Cuando se autorice, ejecutar la prueba focalizada y las regresiones de GEN-04.C/D, Mensajes y administración, y revisar en `admin-local` tanto escritorio como móvil: buscar y expandir, navegar con teclado, editar y aplicar, deshabilitar y rehabilitar padres e hijos, reordenar y eliminar, importar JSON válido e inválido, descartar, guardar, provocar conflicto y revisar la versión consultada. Verificar cancelación, Escape, foco, Tab, pulsaciones repetidas, sesión y salida con cambios pendientes. El simulador no sustituye la comprobación integrada con backend aislado.
+
 ## GEN-04.G.R1: estudiantes y diálogos del simulador
 
 Se prepararon pruebas de interacción del controlador con DOM simulado y fixtures: cancelación, confirmación de ambos cambios, envíos duplicados, recarga autoritativa, conflicto, error, respuesta incierta, sesión retirada y conservación del avance y los derechos. No se ejecutaron suites ni navegador; quedan pendientes su ejecución y la revisión manual en admin-local, incluidos Escape, Tab, foco, pérdida de sesión, filtros, nombres, estados, indicadores y presentación móvil. Las regresiones históricas siguen aplazadas hasta el próximo punto de control.

@@ -119,6 +119,8 @@ El escenario `disponibilidad-curricular` modifica exclusivamente estructuras fic
 
 `admin-curriculo` ofrece ese árbol en el editor; `admin-curriculo-error-lectura`, `admin-curriculo-error-guardado` y `curriculo-error-lectura` simulan fallos aislados de las operaciones indicadas.
 
+GEN-04.D.R2 reutiliza esas estructuras y versiones en memoria sin cambiar el contrato del simulador. En `admin-local`, abrir un curso, probar búsqueda y expansión, editar y aplicar un nodo, agregar y ordenar hermanos, y comprobar que deshabilitar un padre conserva el estado propio de sus hijos. Revisar importación, descarte y guardado explícito; un conflicto puede reproducirse guardando una versión anterior en otra sesión simulada. Los cambios no persisten al reiniciar el lanzador.
+
 ### Analítica GEN-04.F
 
 Con la preparación local ya instalada, iniciar `bash scripts/run_local.sh --scenario admin-local`, ingresar con las credenciales ficticias indicadas y abrir Analítica. Los agregados comparten las cuentas, derechos y progreso ficticios del listado de Estudiantes. Cambiar curso y periodo, actualizar, buscar y ordenar lecciones y alternar módulos; las cifras no proceden de datos productivos.

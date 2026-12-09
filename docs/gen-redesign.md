@@ -185,4 +185,8 @@ La administración de cursos separa listado y editor, con estados, búsqueda, na
 
 ### Siguiente intervención: GEN-04.I
 
-Transformar la pantalla Resumen en un dashboard general con indicadores de estudiantes, cursos, códigos, mensajes y actividad académica, reutilizando los contratos existentes cuando resulte apropiado. GEN-04.D.R2 sigue pendiente como mejora visual del editor curricular.
+Esta sección describe la planificación previa a GEN-04.I. El resumen y GEN-04.D.R2 ya están implementados; la validación integrada queda para GEN-04.J.
+
+## GEN-04.D.R2: refinamiento curricular
+
+El catálogo y el editor individual conservan su separación. El editor reúne explorador jerárquico, búsqueda, selección, edición contextual, disponibilidad, JSON avanzado y guardado explícito; en móvil los paneles se apilan. Los diálogos integrados también sustituyen la confirmación de eliminación de Mensajes. El modelo, las API y el cálculo de progreso no cambian. La revisión visual, de teclado y las regresiones integradas permanecen pendientes de GEN-04.J.

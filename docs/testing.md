@@ -472,3 +472,7 @@ Compatibilidad histórica pendiente: `tests/int-03.5a-admin-auth.cjs`, caso P23,
 ## GEN-04.J.1
 
 La revisión de estabilización y sus verificaciones pendientes se recogen en [el informe consolidado](gen-04j1-estabilizacion.md). La solución preparada no ha sido validada mediante SQL ni pruebas; las notas anteriores describen el estado previo.
+
+### GEN-04.K.R1 — identificador cero en códigos
+
+Se prepararon casos para listar y editar fechas del código con ID `"0"`, conservando los identificadores decimales canónicos como texto. No se ejecutaron suites, SQL ni navegador; la migración del backend debe aplicarse y validarse por separado.

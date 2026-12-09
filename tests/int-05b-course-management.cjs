@@ -2,14 +2,14 @@
 const read = p => fs.readFileSync(require('path').join(__dirname, '..', p.startsWith('tests/') ? p : 'src/frontend/' + p), 'utf8');
 const course = title => ({titulo:title, estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]});
 class Element {
- constructor(){this.handlers={};this.children=[];this.style={};this.value='';this._textContent='';this.disabled=false;this.dataset={};this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x)};}
+ constructor(){this.handlers={};this.children=[];this.style={};this.value='';this._textContent='';this.disabled=false;this.dataset={};this.classes=new Set();this.classList={add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),toggle:(x,on)=>on?this.classes.add(x):this.classes.delete(x)};}
  get textContent(){return this._textContent} set textContent(value){this._textContent=value;this.children=[]}
  appendChild(x){this.children.push(x);return x} append(...xs){xs.forEach(x=>this.appendChild(x))} replaceChildren(...x){this.children=x} addEventListener(n,f){this.handlers[n]=f} setAttribute(){} focus(){} querySelectorAll(s){return this.children.flatMap(x=>[...(s==='input'&&x.type==='checkbox'?[x]:[]),...(x.querySelectorAll?x.querySelectorAll(s):[])])}
 }
 function env(handler) {
  const nodes={},calls=[],alerts=[], opened=[],files=[]; const get=id=>nodes[id] ||= new Element();
  const guard={isAuthorized:()=>true,request:async(p,o={})=>{calls.push([p,o]);return handler(p,o)}};
- const window={location:{hash:''},open:u=>opened.push(u),QuynzaAuthGuard:guard};
+ const window={location:{hash:''},open:u=>opened.push(u),QuynzaAuthGuard:guard,adminConfirm:async()=>true};
  const document={getElementById:get,querySelector:get,createElement:()=>new Element(),createTextNode:t=>({textContent:t}),addEventListener(){}};
  const c={window,document,QuynzaAuthGuard:guard,confirm:()=>true,alert:x=>alerts.push(x),fetch:async u=>{files.push(u);return {ok:true}},console,Set};
  vm.createContext(c);vm.runInContext(read('js/course_data.js'),c);c.QuynzaCourseData=window.QuynzaCourseData;vm.runInContext(read('admin/js/courses_admin.js'),c);

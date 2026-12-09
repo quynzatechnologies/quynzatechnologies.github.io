@@ -138,7 +138,7 @@ test('escenarios anteriores y aislamiento de red conservados', () => {
     }
     assert.equal(session(api).status, config.expired || config.signedOut ? 401 : 200);
     assert.equal(login(api, credentials.username, credentials.password).status, 200);
-    assert.deepEqual(session(api).data.courseIds, config.courseIds);
+    assert.deepEqual(session(api).data.courseIds, config.admin ? ['logica', 'iot'] : config.courseIds);
     logout(api);
     assert.equal(session(api).status, 401);
     assert.equal(call(api, '/api/register?other=1&action=unexpected', 'POST', {}).status, 400);

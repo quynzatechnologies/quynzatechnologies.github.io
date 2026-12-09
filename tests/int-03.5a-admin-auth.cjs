@@ -144,13 +144,13 @@ async function main() {
     // DOM simplificado basado en INT-02.3, con sesión y guard reales.
     function page(script, request, store = {}) {
         const e=integrated(request,store);
-        function element() { return {children:[],dataset:{},style:{},classList:{add(){},remove(){}},value:'',textContent:'',hidden:false,disabled:false,
+        function element() { return {children:[],dataset:{},style:{},classList:{add(){},remove(){},toggle(){}},value:'',textContent:'',hidden:false,disabled:false,
             addEventListener(n,f){this[n]=f},append(...xs){xs.forEach(x=>this.appendChild(x))},querySelectorAll(s){return this.children.flatMap(x=>[...(s==='input'&&x.type==='checkbox'?[x]:[]),...(x.querySelectorAll?x.querySelectorAll(s):[])])},appendChild(x){this.children.push(x);return x},replaceChildren(...x){this.children=x},setAttribute(){},contains(){return false},focus(){}}; }
         e.document.getElementById=id=>e.nodes[id] ||= element();
         e.document.querySelector=id=>e.nodes[id] ||= element();
         e.document.createElement=()=>element(); e.document.createTextNode=t=>({textContent:t});
         Object.assign(e.ctx,{confirm:()=>true,alert:()=>{},fetch:async()=>({ok:true}),console});
-        e.window.location.hash=''; e.window.open=()=>{};
+        e.window.location.hash=''; e.window.open=()=>{}; e.window.adminConfirm=async()=>true;
         vm.runInContext(read('js/course_data.js'),e.ctx); e.ctx.QuynzaCourseData=e.window.QuynzaCourseData; vm.runInContext(read(script),e.ctx); return e;
     }
     const reply = p => p.includes('action=session') ? validSession('admin') :

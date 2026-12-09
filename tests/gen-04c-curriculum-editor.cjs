@@ -96,19 +96,19 @@ test('controles explícitos y las tres aulas usan el currículo disponible', () 
 // DOM reducido para ejecutar el controlador administrativo real y sus eventos.
 function adminEditor(responder) {
  class Element {
-  constructor() { this.children=[]; this.dataset={}; this.style={}; this.value=''; this.textContent=''; this.handlers={}; this.classList={add(){},remove(){}}; }
+  constructor(tag='div') { this.tagName=tag.toUpperCase(); this.children=[]; this.dataset={}; this.style={}; this.value=''; this.textContent=''; this.handlers={}; this.classList={add(){},remove(){},toggle(){}}; }
   appendChild(child) { this.children.push(child); return child; }
   append(...children) { children.forEach(child => this.appendChild(child)); }
   replaceChildren(...children) { this.children=children; this.textContent=''; }
   addEventListener(name, handler) { this.handlers[name]=handler; }
-  setAttribute() {} focus() {}
-  querySelectorAll(selector) { return this.children.flatMap(child => [...(selector==='input' && child.type==='checkbox' ? [child] : []), ...(child.querySelectorAll ? child.querySelectorAll(selector) : [])]); }
+  setAttribute() {} focus() {} closest() { return null; }
+  querySelectorAll(selector) { const tags=selector.split(',').map(tag=>tag.trim().toUpperCase()); return this.children.flatMap(child => [...(tags.includes(child.tagName) ? [child] : []), ...(child.querySelectorAll ? child.querySelectorAll(selector) : [])]); }
  }
  const elements={}, calls=[], alerts=[], handlers={}; let allow=true;
  const get=id => elements[id] ||= new Element();
  const guard={isAuthorized:()=>true,ready:async()=>({user:{username:'admin'}}),request:async(path,options={})=>{calls.push({path,options});return responder(path,options);}};
- const window={location:{hash:''},QuynzaAuthGuard:guard,addEventListener:(name,fn)=>{handlers[name]=fn;},open(){}};
- const document={getElementById:get,querySelector:get,createElement:()=>new Element(),createTextNode:text=>({textContent:text}),addEventListener:(name,fn)=>{handlers[name]=fn;}};
+ const window={location:{hash:''},QuynzaAuthGuard:guard,adminConfirm:async()=>allow,addEventListener:(name,fn)=>{handlers[name]=fn;},open(){}};
+ const document={getElementById:get,querySelector:get,createElement:tag=>new Element(tag),createTextNode:text=>({textContent:text}),addEventListener:(name,fn)=>{handlers[name]=fn;}};
  const context={window,document,QuynzaAuthGuard:guard,confirm:()=>allow,alert:message=>alerts.push(message),fetch:async()=>({ok:true}),console};
  vm.createContext(context);
  vm.runInContext(source('js/course_data.js'),context); context.QuynzaCourseData=window.QuynzaCourseData;
@@ -118,25 +118,31 @@ function adminEditor(responder) {
 const version1='2026-01-01T00:00:00Z', version2='2026-01-02T00:00:00Z';
 const courseRow=(data=tree(),version=version1)=>({course_id:'iot',json_data:data,updated_at:version});
 const adminResponse=data=>({ok:true,status:200,data:{data}});
+function selectNode(e,id) { e.get('curriculum-tree').querySelectorAll('button').find(button=>button.dataset.nodeId===id).handlers.click(); }
+function setEnabled(e,id,value) {
+ selectNode(e,id);
+ const form=e.get('curriculum-detail').querySelectorAll('form')[0];
+ const checkbox=form.querySelectorAll('input').find(input=>input.type==='checkbox');
+ const previous=checkbox.checked; checkbox.checked=value; form.handlers.submit({preventDefault(){}}); return previous;
+}
 
 test('JSON, editor visual, archivo y descarte comparten un borrador sin escritura implícita', async () => {
  const e=adminEditor((path,options)=>options.method==='POST' ? adminResponse([courseRow(JSON.parse(options.body).json_data,version2)]) : adminResponse(path.includes('list')?[]:courseRow()));
  await e.handlers.DOMContentLoaded();
  await e.context.seleccionarCurso('iot');
- const checkbox=e.get('curriculum-tree').querySelectorAll('input').find(input=>input.dataset.nodeId==='modulo');
- assert.equal(checkbox.checked,false); checkbox.checked=true; checkbox.handlers.change();
+ assert.equal(setEnabled(e,'modulo',true),false);
  assert.equal(JSON.parse(e.get('json-editor').value).estructura[1].enabled,true);
- assert.match(e.get('availability-summary').textContent,/4 lecciones · 3 habilitadas · 1 deshabilitadas/);
+ assert.match(e.get('availability-summary').textContent,/4 elementos · 3 disponibles · 1 no disponibles/);
  const manual=JSON.parse(e.get('json-editor').value); manual.estructura[1].items[0].enabled=false;
  e.get('json-editor').value=JSON.stringify(manual); e.context.renderizarBorrador();
- assert.equal(e.get('curriculum-tree').querySelectorAll('input').find(input=>input.dataset.nodeId==='hijo').checked,false);
- assert.match(e.get('availability-summary').textContent,/4 lecciones · 2 habilitadas · 2 deshabilitadas/);
+ selectNode(e,'hijo'); assert.equal(e.get('curriculum-detail').querySelectorAll('input').find(input=>input.type==='checkbox').checked,false);
+ assert.match(e.get('availability-summary').textContent,/4 elementos · 2 disponibles · 2 no disponibles/);
  const leaving={prevented:false,preventDefault(){this.prevented=true;}}; e.handlers.beforeunload(leaving);
  assert.equal(leaving.prevented,true);
  assert.equal(e.calls.filter(call=>call.options.method==='POST').length,0);
  e.allow(false); await e.context.seleccionarCurso('logica'); assert.equal(e.run('currentCourseId'),'iot');
  assert.equal(JSON.parse(e.get('json-editor').value).estructura[1].enabled,true);
- e.allow(true); e.context.revertirCambiosJson();
+ e.allow(true); await e.context.revertirCambiosJson();
  assert.equal(JSON.parse(e.get('json-editor').value).estructura[1].enabled,false);
  const imported=tree(); imported.metadata.preservada='archivo';
  await e.context.handleFileUpload({target:{files:[{text:async()=>JSON.stringify(imported)}],value:'archivo'}});
@@ -153,11 +159,10 @@ test('volver al listado protege el borrador y conserva la disponibilidad individ
  const e=adminEditor(path=>adminResponse(path.includes('list')?[]:courseRow()));
  await e.handlers.DOMContentLoaded(); await e.context.seleccionarCurso('iot');
  assert.equal(e.get('courses-list-view').hidden,true); assert.equal(e.get('course-editor-view').hidden,false);
- const parent=e.get('curriculum-tree').querySelectorAll('input').find(input=>input.dataset.nodeId==='modulo');
- parent.checked=true; parent.handlers.change();
+ setEnabled(e,'modulo',true);
  const draft=JSON.parse(e.get('json-editor').value); assert.equal(draft.estructura[1].items[0].enabled,true); assert.equal(draft.estructura[1].items[1].enabled,false);
- e.allow(false); e.get('course-back').handlers.click(); assert.equal(e.get('course-editor-view').hidden,false);
- e.allow(true); e.get('course-back').handlers.click(); assert.equal(e.get('courses-list-view').hidden,false); assert.equal(e.get('course-editor-view').hidden,true);
+ e.allow(false); await e.get('course-back').handlers.click(); assert.equal(e.get('course-editor-view').hidden,false);
+ e.allow(true); await e.get('course-back').handlers.click(); assert.equal(e.get('courses-list-view').hidden,false); assert.equal(e.get('course-editor-view').hidden,true);
  assert.equal(e.calls.filter(call=>call.options.method==='POST').length,0);
 });
 

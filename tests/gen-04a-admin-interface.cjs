@@ -27,8 +27,8 @@ test('estructura protegida y controles compartidos', () => {
   assert.match(shell, /aria-current/);
   assert.match(shell, /Saltar al contenido/);
   assert.match(shell, /Navegación administrativa/);
-  assert.match(shell, /\["students", "Estudiantes", null\]/);
-  assert.match(shell, /\["codes", "Códigos", null\]/);
+  assert.match(shell, /\["students", "Estudiantes", "\/admin\/students_admin\.html"\]/);
+  assert.match(shell, /\["codes", "Códigos", "\/admin\/codes_admin\.html"\]/);
   assert.doesNotMatch(shell, /user\.username|localStorage|QuynzaAPI\.request/);
 });
 

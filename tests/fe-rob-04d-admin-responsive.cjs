@@ -54,7 +54,7 @@ test('identificadores, guardas, recursos y acciones se conservan', () => {
   assert.doesNotMatch(stats, /chart\.js|chartjs-chart-matrix/);
   assert.ok(read('admin/login_admin.html').includes('id="login-admin-form"'));
   assert.match(read('admin/js/messages_admin.js'), /elemento\.textContent\s*=\s*valor/);
-  assert.match(read('admin/js/messages_admin.js'), /confirm\(/);
+  assert.match(read('admin/js/messages_admin.js'), /window\.adminConfirm\(/);
 });
 test('sin ocultación horizontal global en las hojas propias', () => {
   for (const file of ['css/style.default.clean.css', 'css/style.sections.css', 'css/style.navbar.css']) {

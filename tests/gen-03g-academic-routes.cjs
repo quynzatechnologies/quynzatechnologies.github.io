@@ -46,22 +46,16 @@ test('guardas, controladores y contenido ajeno a los enlaces permanecen íntegro
   assert.deepEqual(changed, allowed);
   // El alcance administrativo de G se conserva entre sus referencias originales.
   assert.equal(execFileSync('git', ['diff', '--name-only', '4443844', '4fa789b342c2b50597c171c3bbaebb817c6654d1', '--', 'src/frontend/admin'], {cwd:repo,encoding:'utf8'}).trim(), '');
-  // La referencia fija incorpora GEN-04.A/B; el registro fijo aplica los cambios
-  // autorizados posteriores y conserva la comparación integral del directorio.
-  const baseline = '86d66f4f6b4d97a28a2f8773190f04e5f7bfa162';
+  // Referencia fija con las secciones y componentes administrativos posteriores.
+  const baseline = '7f0d159';
   const dir = 'src/frontend/admin';
   const tracked = execFileSync('git', ['ls-tree','-r','-z','--name-only',baseline,'--',dir], {cwd:repo,encoding:'utf8'}).split('\0').filter(Boolean).sort();
   const current = execFileSync('git', ['ls-files','--cached','--others','--exclude-standard','-z','--',dir], {cwd:repo,encoding:'utf8'}).split('\0').filter(Boolean).sort();
-  const authorized = require('./helpers/gen-04-admin-authorized.json');
-  const added = Object.keys(authorized.added).sort();
-  assert.deepEqual(added, ['src/frontend/admin/analytics.css', 'src/frontend/admin/courses.css']);
-  assert.deepEqual(current, [...tracked, ...added].sort());
-  const withGen04 = require('./helpers/gen-04-admin-historical.cjs');
+  assert.deepEqual(current, tracked);
   for (const file of tracked) {
     const previous = execFileSync('git',['show',baseline+':'+file],{cwd:repo,encoding:'utf8'}).replace(/\r\n/g,'\n');
-    assert.equal(read(file.slice('src/frontend/'.length)), withGen04(file, previous), file);
+    assert.equal(read(file.slice('src/frontend/'.length)), previous, file);
   }
-  for (const file of added) assert.equal(read(file.slice('src/frontend/'.length)), authorized.added[file], file);
   for (const c of courses) {
     const js = read(`js/loader_${c}.js`);
     for (const token of ['updatePrevNext', 'loadInitialLesson', 'onpopstate']) assert.ok(js.includes(token), c + ': ' + token);

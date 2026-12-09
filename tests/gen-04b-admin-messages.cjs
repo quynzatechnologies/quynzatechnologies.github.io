@@ -26,7 +26,7 @@ function env(handler, initiallyAuthorized = true) {
   const guard = { isAuthorized: () => allowed, identity: () => allowed ? identity : null, ready: async () => identity,
     request: async (p, o) => { calls.push([p, o]); return handler(p, o || {}); } };
   const document = { activeElement: null, getElementById: get, createElement: tag => new Element(tag), addEventListener: (n, f) => { documentHandlers[n] = f; } };
-  const window = { addEventListener: (n, f) => { windowHandlers[n] = f; } };
+  const window = { adminConfirm: async () => approve, addEventListener: (n, f) => { windowHandlers[n] = f; } };
   const context = { document, window, QuynzaAuthGuard: guard, confirm: () => approve, console };
   vm.createContext(context); vm.runInContext(source, context);
   return { context, guard, get, calls, documentHandlers, windowHandlers, setAllowed: v => { allowed = v; }, changeIdentity: () => { identity = { user: { username: 'other' } }; }, approve: v => { approve = v; }, run: code => vm.runInContext(code, context) };

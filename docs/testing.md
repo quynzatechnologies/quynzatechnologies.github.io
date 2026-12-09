@@ -1,5 +1,13 @@
 # Pruebas y validaciones
 
+## GEN-04.G.R1: estudiantes y diálogos del simulador
+
+Se prepararon pruebas de interacción del controlador con DOM simulado y fixtures: cancelación, confirmación de ambos cambios, envíos duplicados, recarga autoritativa, conflicto, error, respuesta incierta, sesión retirada y conservación del avance y los derechos. No se ejecutaron suites ni navegador; quedan pendientes su ejecución y la revisión manual en admin-local, incluidos Escape, Tab, foco, pérdida de sesión, filtros, nombres, estados, indicadores y presentación móvil. Las regresiones históricas siguen aplazadas hasta el próximo punto de control.
+
+El lanzador Playwright no instala manejador de diálogos nativos y las confirmaciones se descartan. Fuera de estudiantes quedan pendientes los usos de confirm en `src/frontend/admin/js/messages_admin.js` (eliminar mensaje) y `src/frontend/admin/js/courses_admin.js` (descarte y reemplazo de borrador, cambios de curso, transiciones y guardado). Deben revisarse en una intervención posterior; no se ha configurado aceptación automática. El simulador no valida las transacciones ni los permisos del backend real.
+
+# Pruebas y validaciones
+
 GEN-04.G prepara `tests/gen-04g-students.cjs` para el contrato de presentación, respuestas tardías, filtros y simulación de revocación y conservación. No se ejecutó la suite. Las pruebas históricas que esperan Estudiantes como sección futura y las que fijan el conjunto o agregados antiguos de `admin-local` requieren revisión en el siguiente punto de control; no se han adaptado aquí. Las pruebas SQL y de seguridad del backend son independientes y tampoco se ejecutaron.
 
 Las secciones de etapas anteriores conservan su contexto histórico. Desde GEN-03.I.4.R2 los formularios individuales están retirados definitivamente; para las comprobaciones operativas actuales véase la sección GEN-03.I.4.R2 al final y la guía del simulador.

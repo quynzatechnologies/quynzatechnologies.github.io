@@ -1,0 +1,50 @@
+.courses-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; }
+.courses-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.8rem; margin-bottom:1rem; }
+.courses-summary > div,.courses-panel,.courses-table { background:#fff; border:1px solid #d9e4e5; border-radius:.7rem; padding:1rem; }
+.courses-summary span,.courses-summary strong { display:block; color:#173f47; }
+.courses-summary span { font-weight:700; font-size:.85rem; }
+.courses-summary strong { font-size:1.8rem; }
+.courses-panel { margin:1rem 0; padding:1.3rem; }
+.courses-filters { display:flex; flex-wrap:wrap; align-items:end; gap:.8rem; padding:1rem; margin:1rem 0; background:#eaf2f2; border-radius:.65rem; }
+.courses-filters label { display:grid; gap:.35rem; flex:1; min-width:12rem; color:#173f47; }
+.courses-filters .form-control { min-height:2.8rem; height:auto; border:1px solid #71888b; font-size:1rem; }
+.courses-table { overflow-x:auto; padding:0; }
+.courses-table table { width:100%; border-collapse:collapse; }
+.courses-table caption { padding:1rem; color:#405c61; text-align:left; }
+.courses-table th,.courses-table td { padding:.8rem; border-bottom:1px solid #d9e4e5; text-align:left; vertical-align:top; }
+.courses-table th { color:#173f47; }
+.courses-table td:last-child { min-width:13rem; }
+.courses-table button { margin:0 .35rem .35rem 0; font-size:.85rem; }
+.course-badge { display:inline-block; border-radius:1rem; padding:.2rem .55rem; font-size:.8rem; font-weight:700; color:#334d52; background:#e4eded; }
+.course-badge--active { color:#14533e; background:#ddf3e6; }
+.course-badge--draft { color:#70441e; background:#fff0d5; }
+.course-badge--archived { color:#5c465d; background:#f1e5f0; }
+.course-action--archive { color:#8a332b; border-color:#b86c6c; }
+.course-action--publish,.course-action--restore { color:#14533e; border-color:#598d79; }
+.course-actions { display:flex; flex-wrap:wrap; gap:.6rem; margin:1.2rem 0; }
+#draft-status { font-weight:700; color:#70441e; }
+.course-editor-header { margin:1rem 0; padding:1rem; background:#eaf2f2; border-radius:.6rem; overflow-wrap:anywhere; }
+.curriculum-workspace { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem; align-items:start; }
+.curriculum-explorer,.curriculum-detail,.course-save { min-width:0; padding:1rem; border:1px solid #d9e4e5; border-radius:.6rem; }
+.curriculum-explorer h3,.curriculum-detail h3,.course-save h3 { margin-top:0; }
+.curriculum-tools { display:flex; flex-wrap:wrap; gap:.4rem; margin:.7rem 0; }
+#curriculum-tree { margin:1rem 0; overflow-wrap:anywhere; overflow-x:auto; }
+.curriculum-node { min-width:0; margin:.3rem 0; }
+.curriculum-row { display:flex; gap:.25rem; align-items:start; }
+.curriculum-toggle { flex:none; min-width:2rem; min-height:2.6rem; border:1px solid #71888b; background:#fff; border-radius:.35rem; }
+.curriculum-select { flex:1; min-width:0; padding:.6rem; text-align:left; border:1px solid #d9e4e5; background:#f9fbfb; border-radius:.35rem; overflow-wrap:anywhere; }
+.curriculum-select[aria-pressed="true"] { border-color:#176a70; background:#dcefed; box-shadow:inset 3px 0 #176a70; }
+.curriculum-children { padding-left:.65rem; margin-left:.4rem; border-left:2px solid #9cbec0; }
+.curriculum-form { display:grid; gap:.7rem; }
+.curriculum-form label { display:block; overflow-wrap:anywhere; }
+.curriculum-form input:not([type="checkbox"]) { width:100%; }
+.curriculum-form button { justify-self:start; }
+.course-save { margin-top:1.2rem; background:#f5f9f8; }
+#draft-status.draft-pending { padding:.65rem; border-left:4px solid #a85e12; background:#fff0d5; }
+#server-version pre { max-width:100%; overflow:auto; }
+.course-json { margin-top:1.2rem; }
+.course-json summary { cursor:pointer; font-weight:700; color:#173f47; }
+.course-json label { display:block; margin:.8rem 0 .3rem; }
+#json-editor { display:block; width:100%; padding:.7rem; border:1px solid #71888b; border-radius:.4rem; font-family:monospace; resize:vertical; }
+#validation-results { padding:1rem; background:#f1f7f7; border-radius:.4rem; }
+@media(max-width:767px) { .courses-summary { gap:.4rem; } .courses-summary > div { padding:.6rem; } .courses-summary strong { font-size:1.4rem; } .courses-filters { display:grid; } .curriculum-workspace { grid-template-columns:minmax(0,1fr); } .courses-panel { padding:.8rem; } }

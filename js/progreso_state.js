@@ -16,7 +16,7 @@
   function date(value) { const t = typeof value === "string" ? Date.parse(value) : NaN; return Number.isFinite(t) ? t : -Infinity; }
   function lessons(tree) {
     const ids = [];
-    function visit(node) { if (!node || typeof node !== "object") return; if (node.archivo && typeof node.id === "string") ids.push(node.id); if (Array.isArray(node.items)) node.items.forEach(visit); }
+    function visit(node) { if (!node || typeof node !== "object" || node.enabled === false) return; if (node.archivo && typeof node.id === "string") ids.push(node.id); if (Array.isArray(node.items)) node.items.forEach(visit); }
     if (Array.isArray(tree)) tree.forEach(visit);
     return ids;
   }

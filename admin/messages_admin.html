@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Cabeceras y scripts -->
-    <script src="/js/load_html_created.js" defer></script>
+    <script src="/admin/js/admin_shell.js" defer></script>
 
     <!-- Librerías -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
@@ -14,23 +14,11 @@
 
     <title>Mensajes de Contacto - Panel Admin</title>
 
-    <style>
-        body.protegido { display: none; }
-        table td { vertical-align: middle !important; }
-        .message-body {
-            max-width: 350px;
-            white-space: pre-wrap;
-            overflow-wrap: break-word;
-        }
-        .unread-row {
-            background: #fff8e1 !important;
-            font-weight: bold;
-        }
-    </style>
     <script src="/js/api_client.js" defer></script>
     <script src="/js/auth_session.js" defer></script>
     <script src="/js/auth_guard.js" defer></script>
     <script src="/admin/js/logout_admin.js" defer></script>
+    <script src="/admin/js/admin_confirm.js" defer></script>
     <script src="/admin/js/messages_admin.js" defer></script>
     <style>#all[hidden], #auth-guard-status[hidden] { display: none !important; }</style>
     <link href='//fonts.googleapis.com/css?family=Roboto:400,100,100italic,300,300italic,500,700,800' rel='stylesheet' type='text/css'>
@@ -70,6 +58,9 @@
     <meta name="author" content="" />
     <meta name="description" content="Página web de Quynza Technologies">
     <meta name="generator" content="Hugo 0.134.1">
+    <link rel="stylesheet" href="/css/core/tokens.css">
+    <link rel="stylesheet" href="/admin/admin.css">
+    <link rel="stylesheet" href="/admin/students.css">
 </head>
 
 <body>
@@ -79,72 +70,47 @@
     <a href="/admin/login_admin.html">Regresar al login</a>
 </section>
     <div id="all" hidden>
+    <div id="admin-shell" data-section="messages"></div>
+    <div class="admin-layout">
+    <div id="admin-navigation"></div>
 
-        <header id="header-comm-container"></header>
-        <header id="header-nav-main-container"></header>
-
-        <main>
+        <main id="admin-main" class="admin-main" tabindex="-1">
             <div class="main">
                 <div class="div-content">
 
                     <div id="content-curso">
 
-                        <div id="heading-breadcrumbs">
-                            <div id="usuario-admin" class="user-label"></div>
-                            <div class="row">
-                                <h1>Mensajes de Contacto</h1>
-                                <button class="btn btn-neutral float-right" onclick="cerrarSesionAdmin()">Cerrar sesión</button>
-                            </div>
-                        </div>
-
-                        <div role="navigation" aria-label="Page navigation">
-                            <ul class="wy-breadcrumbs" id="breadcrumbs">
-                                <li class="wy-li"><a href="/admin/dashboard_admin.html">Dashboard</a></li>
-                                <li class="wy-li not-active">Mensajes</li>
-                            </ul>
-                            <hr>
-                        </div>
+                        <div class="admin-page-heading"><p class="admin-eyebrow">Administración / Mensajes</p><h1>Mensajes</h1></div>
 
                         <div id="content" style="padding-bottom: 40px">
 
-                            <!-- FILTROS -->
-                            <div class="row" style="margin-bottom: 20px;">
-
-                                <div class="col-md-3">
-                                    <label for="search-input"><strong>Buscar:</strong></label>
-                                    <input id="search-input" type="text" class="form-control"
-                                           placeholder="Buscar por nombre, correo o mensaje...">
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label for="filter-subject"><strong>Motivo:</strong></label>
-                                    <select id="filter-subject" class="form-control">
-                                        <option value="">Todos</option>
-                                        <option value="soporte">Soporte</option>
-                                        <option value="información">Información</option>
-                                        <option value="cotización">Cotización</option>
-                                        <option value="otro">Otro</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label for="filter-date-from"><strong>Fecha desde:</strong></label>
-                                    <input id="filter-date-from" type="date" class="form-control">
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label for="filter-date-to"><strong>Fecha hasta:</strong></label>
-                                    <input id="filter-date-to" type="date" class="form-control">
-                                </div>
-
+                            <p class="messages-intro">Consulta y administra los mensajes recibidos desde los formularios de contacto.</p>
+                            <section class="messages-summary" aria-label="Resumen de mensajes recibidos en la consulta">
+                                <div><span>Disponibles</span><strong id="messages-total">—</strong></div>
+                                <div><span>Sin leer</span><strong id="messages-unread">—</strong></div>
+                                <div><span>Leídos</span><strong id="messages-read">—</strong></div>
+                            </section>
+                            <p class="messages-scope">Indicadores de los mensajes devueltos por la consulta; la respuesta podría ser parcial.</p>
+                            <section class="messages-filters" aria-label="Buscar y filtrar mensajes">
+                                <div><label for="search-input">Buscar</label><input id="search-input" type="search" class="form-control" placeholder="Nombre, correo, motivo o contenido"></div>
+                                <div><label for="filter-subject">Motivo</label><select id="filter-subject" class="form-control"><option value="">Todos</option><option value="soporte">Soporte</option><option value="información">Información</option><option value="cotización">Cotización</option><option value="otro">Otro</option></select></div>
+                                <div><label for="filter-read">Lectura</label><select id="filter-read" class="form-control"><option value="">Todos</option><option value="unread">Sin leer</option><option value="read">Leídos</option></select></div>
+                                <div><label for="filter-date-from">Fecha desde</label><input id="filter-date-from" type="date" class="form-control"></div>
+                                <div><label for="filter-date-to">Fecha hasta</label><input id="filter-date-to" type="date" class="form-control"></div>
+                            </section>
+                            <div class="messages-toolbar"><p id="messages-status" role="status" aria-live="polite">Esperando la sesión…</p><button id="refresh-messages" type="button" class="admin-button" onclick="cargarMensajes()">Actualizar mensajes</button></div>
+                            <div id="messages-workspace" class="messages-workspace">
+                                <section class="messages-list-panel" aria-labelledby="messages-list-title">
+                                    <h2 id="messages-list-title" tabindex="-1">Mensajes</h2>
+                                    <p id="messages-results" class="messages-results"></p>
+                                    <div id="messages-container"></div>
+                                </section>
+                                <section id="message-detail" class="message-detail" aria-labelledby="message-detail-title">
+                                    <button id="message-back" type="button" class="admin-button message-back">← Volver al listado</button>
+                                    <h2 id="message-detail-title" tabindex="-1">Detalle del mensaje</h2>
+                                    <div id="message-detail-content"><p>Selecciona un mensaje para leerlo.</p></div>
+                                </section>
                             </div>
-
-                            <p id="messages-status" role="status"></p>
-                            <button id="refresh-messages" type="button" onclick="cargarMensajes()">Actualizar mensajes</button>
-                            <div id="messages-container">
-                                <p>Cargando mensajes...</p>
-                            </div>
-
                         </div>
 
                     </div>
@@ -152,11 +118,10 @@
                 </div>
             </div>
         </main>
-
-        <footer class="footer" id="footer-main-container"></footer>
-        <div class="copyright" id="footer-copyright-container"></div>
+    </div> <!-- admin-layout -->
 
     </div>
+<dialog id="admin-confirm" class="student-dialog" aria-labelledby="admin-confirm-title" aria-describedby="admin-confirm-description"><h2 id="admin-confirm-title"></h2><p id="admin-confirm-description"></p><div class="student-dialog-actions"><button type="button" class="admin-button" id="admin-confirm-cancel">Cancelar</button><button type="button" class="admin-button admin-button--primary" id="admin-confirm-submit">Eliminar</button></div></dialog>
 </body>
 
 </html>

@@ -9,7 +9,8 @@
     const ids = new Set(), stack = [...data.estructura];
     while (stack.length) {
       const n = stack.pop();
-      if (!object(n) || !text(n.id) || !text(n.titulo) || !path(n.archivo) || ids.has(n.id)) return false;
+      if (!object(n) || !text(n.id) || !text(n.titulo) || !path(n.archivo) || ids.has(n.id) ||
+          (Object.prototype.hasOwnProperty.call(n, "enabled") && typeof n.enabled !== "boolean")) return false;
       ids.add(n.id);
       if (n.items !== undefined) { if (!Array.isArray(n.items)) return false; stack.push(...n.items); }
     }
@@ -21,9 +22,8 @@
     const current = () => !!identity && identity.role === "student" &&
       typeof identity.user?.id === "string" && !!identity.user.id &&
       guard.hasCourseAccess(courseId) && guard.identity() === identity;
-    const denied = () => ({ ok: false, source: null, data: null });
+    const denied = () => ({ ok: false, source: null, data: null, availability: "unknown" });
     if (!current()) return denied();
-    const key = "course_json_" + courseId;
     let remote;
     try {
       remote = await guard.request(
@@ -33,36 +33,21 @@
     if (!current()) return denied();
     const row = remote?.ok && remote.status === 200 && remote.data?.data;
     if (row && row.course_id === courseId && valid(row.json_data)) {
-      try { sessionStorage.setItem(key, JSON.stringify(row.json_data)); } catch (_) { /* opcional */ }
-      return current() ? { ok: true, source: "backend", data: row.json_data } : denied();
+      return current() ? { ok: true, source: "backend", data: row.json_data, availability: "verified" } : denied();
     }
-    // Solo los fallos temporales permiten utilizar fuentes locales.
-    const temporary = remote && !remote.ok &&
-      ![401, 403, 404].includes(remote.status) && remote.data?.code !== "COURSE_ACCESS_UNAVAILABLE" &&
-      (["network", "timeout"].includes(remote.type) || (remote.type === "http" && remote.status === 503));
-    if (!temporary || !current()) return denied();
-    try {
-      const cached = JSON.parse(sessionStorage.getItem(key));
-      if (valid(cached)) return current() ? { ok: true, source: "cache", data: cached } : denied();
-    } catch (_) { /* La caché es opcional. */ }
-    if (!current()) return denied();
-    const controller = new AbortController();
-    let timer;
-    try {
-      const deadline = new Promise((_, reject) => {
-        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeout);
-      });
-      const operation = (async () => {
-        const response = await fetch(localUrl, { signal: controller.signal });
-        if (!response.ok) throw new Error("http");
-        return response.json();
-      })();
-      const local = await Promise.race([operation, deadline]);
-      // El fallback no se guarda: la próxima recarga vuelve a consultar el backend.
-      if (valid(local) && current()) return { ok: true, source: "static", data: local };
-    } catch (_) { /* Ninguna fuente disponible. */ }
-    finally { clearTimeout(timer); }
-    return { ok: false, source: null, data: null };
+    // La disponibilidad de una copia anterior no puede verificarse sin el backend.
+    return denied();
   }
-  window.QuynzaCourseData = { load, valid };
+  // Copia destinada a la presentación académica; el original conserva todos sus nodos.
+  function available(data) {
+    function nodes(list) {
+      return list.filter(node => node.enabled !== false).map(node => {
+        const copy = { ...node };
+        if (Array.isArray(node.items)) copy.items = nodes(node.items);
+        return copy;
+      });
+    }
+    return { ...data, estructura: nodes(data.estructura) };
+  }
+  window.QuynzaCourseData = { load, valid, available };
 })(window);

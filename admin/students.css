@@ -1,0 +1,19 @@
+/* Presentación de la gestión de estudiantes. */
+.student-state { display:inline-block; border-radius:1rem; padding:.2rem .65rem; font-weight:700; white-space:nowrap; }
+.student-state--enabled { color:#155638; background:#d9f1e3; }
+.student-state--disabled { color:#81352c; background:#fae2dd; }
+.student-progress { display:grid; gap:.3rem; min-width:7rem; }
+.student-progress .analytics-bar { width:100%; }
+.student-progress--unavailable { color:#66516a; font-style:italic; }
+#student-info { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:1rem; }
+#student-info div { min-width:0; }
+#student-info dt { margin:0 0 .3rem; font-weight:700; }
+#student-info dd { margin:0; overflow-wrap:anywhere; }
+.student-account { border-left:4px solid #267a8b; background:#f7fbfb; }
+#students-list .admin-button:disabled { opacity:.48; cursor:not-allowed; filter:grayscale(1); }
+.student-dialog { width:min(32rem,calc(100% - 2rem)); border:1px solid #a7babb; border-radius:.7rem; padding:1.5rem; color:#243b40; box-shadow:0 1rem 3rem #102c3550; }
+.student-dialog::backdrop { background:#102c35a8; }
+.student-dialog h2 { margin-top:0; }
+.student-dialog-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.7rem; margin-top:1.5rem; }
+.student-action--disable { background:#9b3429; color:#fff; border-color:#9b3429; }
+.student-action--enable { background:#176a48; color:#fff; border-color:#176a48; }

@@ -51,15 +51,20 @@ document.addEventListener("DOMContentLoaded", async () => {
         document.getElementById("content").appendChild(message);
         return;
     }
-    const progreso = await ProgresoState.init("logica", result.data.estructura);
+    const availableCourse = QuynzaCourseData.available(result.data);
+    const progreso = await ProgresoState.init("logica", availableCourse.estructura);
     if (authorizedStudent() !== identity || !progreso) return;
-    COURSE_DATA = result.data;
+    COURSE_DATA = availableCourse;
     buildMappings();
     buildSidebar();
     highlightCompletedLessons("logica");
     const el = document.getElementById("usuario-curso");
     if (el) el.textContent = "👤 " + identity.user.username;
-    if (progreso.ultima_leccion && ID_TO_NODE[progreso.ultima_leccion]) {
+    if (!Object.keys(ID_TO_NODE).length) {
+        document.getElementById("content").textContent = "No hay lecciones disponibles en este curso.";
+        document.getElementById("btn-prev").style.visibility = "hidden";
+        document.getElementById("btn-next").style.visibility = "hidden";
+    } else if (progreso.ultima_leccion && ID_TO_NODE[progreso.ultima_leccion]) {
         loadLesson(progreso.ultima_leccion, false);
     } else {
         loadInitialLesson();
@@ -322,7 +327,7 @@ function updateBreadcrumbs(lessonId) {
     const rootLi = document.createElement("li");
     rootLi.classList.add("wy-li");
 
-    if (lessonId !== "inicio") {
+    if (lessonId !== "inicio" && ID_TO_NODE.inicio) {
         // Inicio es clicable si NO estamos en inicio
         const rootA = document.createElement("a");
         rootA.textContent = "Inicio";
@@ -383,44 +388,42 @@ function updatePrevNext(lessonId) {
     const idx = ORDER.indexOf(lessonId);
     const btnPrev = document.getElementById("btn-prev");
     const btnNext = document.getElementById("btn-next");
+    let prevId = null, nextId = null;
 
-    // Prev
-    if (idx > 0) {
-        const prevId = ORDER[idx - 1];
+    if (ID_TO_NODE[lessonId]) {
+        if (lessonId === "recopilacion_ejercicios" || lessonId === "glosario") {
+            // Estas páginas terminan la navegación; volver a inicio si está disponible.
+            prevId = ID_TO_NODE.inicio ? "inicio" :
+                (idx > 0 ? ORDER[idx - 1] : ORDER.find(id => id !== lessonId) ||
+                    Object.keys(ID_TO_NODE).find(id => id !== lessonId) || null);
+        } else {
+            prevId = idx > 0 ? ORDER[idx - 1] :
+                (idx < 0 && ID_TO_NODE.inicio && lessonId !== "inicio" ? "inicio" : null);
+            nextId = idx >= 0 && idx < ORDER.length - 1 ? ORDER[idx + 1] : null;
+        }
+    }
+
+    if (prevId) {
         btnPrev.style.visibility = "visible";
         btnPrev.textContent = "← Anterior";
         btnPrev.dataset.lesson = prevId;
         btnPrev.onclick = () => loadLesson(prevId);
     } else {
         btnPrev.style.visibility = "hidden";
+        btnPrev.textContent = "";
+        delete btnPrev.dataset.lesson;
+        btnPrev.onclick = null;
     }
-
-    // Ocultar botón siguiente SOLO en la página de ejercicios
-    if (lessonId === "recopilacion_ejercicios" || lessonId === "glosario") {
-
-        // Mostrar Anterior que lleve a Inicio
-        btnPrev.style.visibility = "visible";
-        btnPrev.textContent = "← Anterior";
-        btnPrev.dataset.lesson = "inicio";
-        btnPrev.onclick = () => loadLesson("inicio");
-
-        // Ocultar Next
-        btnNext.style.visibility = "hidden";
-        btnNext.onclick = null;
-        btnNext.textContent = "";
-
-        return; // salir y no procesar el flujo normal
-    }
-
-    // Next
-    if (idx < ORDER.length - 1) {
-        const nextId = ORDER[idx + 1];
+    if (nextId) {
         btnNext.style.visibility = "visible";
         btnNext.textContent = "Siguiente →";
         btnNext.dataset.lesson = nextId;
         btnNext.onclick = () => loadLesson(nextId);
     } else {
         btnNext.style.visibility = "hidden";
+        btnNext.textContent = "";
+        delete btnNext.dataset.lesson;
+        btnNext.onclick = null;
     }
 }
 
@@ -429,18 +432,10 @@ function updatePrevNext(lessonId) {
    8. Cargar lección inicial (inicio) o por parámetro ?lesson=
    ============================================================ */
 function loadInitialLesson() {
-    const params = new URLSearchParams(window.location.search);
-    const lessonId = params.get("lesson");
-
-    if (lessonId && ID_TO_NODE[lessonId]) {
-        loadLesson(lessonId, false);
-    } else {
-        // Cargar "inicio" automáticamente
-        const inicioNode = COURSE_DATA.estructura.find(n => n.id === "inicio");
-        if (inicioNode) {
-            loadLesson("inicio", false);
-        }
-    }
+    const lessonId = new URLSearchParams(window.location.search).get("lesson");
+    const fallback = ID_TO_NODE.inicio ? "inicio" : (ORDER[0] || Object.keys(ID_TO_NODE)[0]);
+    if (lessonId && ID_TO_NODE[lessonId]) loadLesson(lessonId, false);
+    else if (fallback) loadLesson(fallback, false);
 }
 
 

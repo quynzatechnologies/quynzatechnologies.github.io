@@ -5,7 +5,7 @@
   function lessonIds(nodes) {
     const ids = new Set();
     function visit(node) {
-      if (!node || typeof node !== "object") return;
+      if (!node || typeof node !== "object" || node.enabled === false) return;
       if (node.archivo && typeof node.id === "string" && node.id) ids.add(node.id);
       if (Array.isArray(node.items)) node.items.forEach(visit);
     }

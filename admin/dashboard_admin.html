@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Cargar cabeceras comunes -->
-    <script src="/js/load_html_created.js" defer></script>
+    <script src="/admin/js/admin_shell.js" defer></script>
 
     <!-- Script de logout específico para admin (si usas uno aparte) -->
 
@@ -64,114 +64,26 @@
     <meta name="author" content="" />
     <meta name="description" content="Página web de Quynza Technologies">
     <meta name="generator" content="Hugo 0.134.1">
+    <link rel="stylesheet" href="/css/core/tokens.css">
+    <link rel="stylesheet" href="/admin/admin.css">
 </head>
 
 <body>
-<section id="auth-guard-status" role="status" style="padding: 2em">
-    <p id="auth-guard-message">Comprobando la sesión...</p>
-    <button id="auth-guard-retry" type="button" hidden>Volver a comprobar</button>
-    <a href="/admin/login_admin.html">Regresar al login</a>
-</section>
-    <div id="all" hidden>
-
-        <!-- Headers -->
-        <header id="header-comm-container"></header>
-        <header id="header-nav-main-container"></header>
-
-        <main>
-            <div class="main">
-                <div class="div-content">
-
-                    <!-- No hay menú lateral en el panel admin -->
-                    <div id="content-curso">
-
-                        <!-- Encabezado -->
-                        <div id="heading-breadcrumbs">
-                            <div id="usuario-admin" class="user-label"></div>
-                            <div class="row">
-                                <h1>Panel de Administración</h1>
-
-                                <button id="cerrar-sesion"
-                                        class="btn btn-neutral float-right"
-                                        onclick="cerrarSesionAdmin()">
-                                    Cerrar sesión
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Breadcrumbs -->
-                        <div role="navigation" aria-label="Page navigation">
-                            <ul class="wy-breadcrumbs" id="breadcrumbs">
-                                <li class="wy-li not-active">Inicio</li>
-                            </ul>
-                            <hr>
-                        </div>
-
-                        <!-- CONTENIDO PRINCIPAL DEL PANEL -->
-                        <div id="content" style="padding-bottom: 40px;">
-
-                            <h2>Bienvenido, <span id="admin-name"></span></h2>
-                            <p style="margin-bottom: 30px;">
-                                Este es el panel de administración global. Desde aquí puedes gestionar los cursos,
-                                ver mensajes de contacto y acceder a estadísticas generales.
-                            </p>
-
-                            <div class="row">
-
-                                <!-- Tarjeta: Mensajes de contacto -->
-                                <div class="col-md-4">
-                                    <div class="panel panel-default">
-                                        <div class="panel-heading"><h3 class="panel-title" style="text-align: center;">Mensajes de contacto</h3></div>
-                                        <div class="panel-body">
-                                            <p>Ver todos los mensajes enviados por estudiantes o visitantes.</p>
-                                            <a class="btn btn-neutral btn-block" href="/admin/messages_admin.html">
-                                                Gestionar mensajes
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Tarjeta: Estadísticas globales -->
-                                <div class="col-md-4">
-                                    <div class="panel panel-default">
-                                        <div class="panel-heading"><h3 class="panel-title" style="text-align: center;">Estadísticas globales</h3></div>
-                                        <div class="panel-body">
-                                            <p>Información resumida de actividad y uso de los cursos.</p>
-                                            <a class="btn btn-neutral btn-block" href="/admin/stats_admin.html">
-                                                Ver estadísticas
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- Tarjeta: Administración de cursos -->
-                                <div class="col-md-4">
-                                    <div class="panel panel-default">
-                                        <div class="panel-heading"><h3 class="panel-title" style="text-align: center;">Cursos</h3></div>
-                                        <div class="panel-body">
-                                            <p>Acceso general al panel de administración de cursos disponibles.</p>
-                                            <a class="btn btn-neutral btn-block" href="/admin/courses_admin.html">
-                                                Administrar cursos
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-
-                        </div> <!-- /content -->
-
-                    </div> <!-- /content-curso -->
-
-                </div>
-            </div>
-        </main>
-
-        <!-- Footer -->
-        <footer class="footer" id="footer-main-container"></footer>
-        <div class="copyright" id="footer-copyright-container"></div>
-
-    </div>
-
+<section id="auth-guard-status" role="status" style="padding: 2em"><p id="auth-guard-message">Comprobando la sesión...</p><button id="auth-guard-retry" type="button" hidden>Volver a comprobar</button> <a href="/admin/login_admin.html">Regresar al login</a></section>
+<div id="all" hidden>
+    <div id="admin-shell" data-section="dashboard"></div>
+    <div class="admin-layout"><div id="admin-navigation"></div>
+    <main id="admin-main" class="admin-main" tabindex="-1">
+        <div class="admin-page-heading"><p class="admin-eyebrow">Administración / Resumen</p><h1>Resumen</h1><p>Bienvenido, <span id="admin-name"></span>. Gestiona la plataforma desde un solo lugar.</p></div>
+        <div class="overview-toolbar"><p id="overview-updated">Sin actualización.</p><button id="overview-refresh" class="admin-button admin-button--primary" type="button">Actualizar</button></div>
+        <p id="overview-status" role="status" aria-live="polite"></p>
+        <div id="overview-content" hidden>
+          <section aria-labelledby="overview-general-title"><h2 id="overview-general-title">Estado general</h2><div id="overview-cards" class="overview-grid"></div></section>
+          <section class="overview-panel" aria-labelledby="overview-academic-title"><h2 id="overview-academic-title">Resumen académico</h2><p>Actividad de los últimos 30 días; avance y finalización sobre matrículas evaluables.</p><div id="overview-academic" class="overview-metrics"></div><a href="/admin/stats_admin.html">Profundizar en analítica →</a></section>
+          <section class="overview-panel" aria-labelledby="overview-products-title"><h2 id="overview-products-title">Utilización de códigos por producto</h2><p>La utilización representa códigos canjeados, no ventas, estudiantes ni matrículas.</p><div id="overview-products"></div></section>
+        </div>
+        <section class="overview-panel" aria-labelledby="overview-actions-title"><h2 id="overview-actions-title">Acciones rápidas</h2><div class="overview-actions"><a class="admin-button" href="/admin/codes_admin.html#nuevo">Registrar un código</a><a class="admin-button" href="/admin/students_admin.html">Gestionar estudiantes</a><a class="admin-button" href="/admin/courses_admin.html">Gestionar cursos</a><a class="admin-button" href="/admin/messages_admin.html">Consultar mensajes</a><a class="admin-button" href="/admin/stats_admin.html">Consultar analítica</a></div></section>
+    </main></div>
+</div>
 </body>
 </html>

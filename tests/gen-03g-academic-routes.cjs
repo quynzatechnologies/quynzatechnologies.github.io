@@ -41,9 +41,23 @@ test('presentaciones, registro anterior y aulas conservan sus rutas y contratos'
 
 test('guardas, controladores y contenido ajeno a los enlaces permanecen íntegros', () => {
   for (const p of ['js/auth_guard.js', 'js/auth_session.js', 'js/logout_student.js', 'js/api_client.js', 'js/course_data.js', 'js/progreso_api.js', 'js/progreso_state.js', ...courses.map(c => `js/loader_${c}.js`)]) assert.equal(read(p), withAuthorizedChanges(p, before(p)), p);
-  const changed = execFileSync('git', ['diff', '--name-only', '4443844', '--', 'src/frontend/admin', ...courses.map(c => `src/frontend/products/curso_${c}/contenido`)], { cwd: repo, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
+  const changed = execFileSync('git', ['diff', '--name-only', '4443844', '--', ...courses.map(c => `src/frontend/products/curso_${c}/contenido`)], { cwd: repo, encoding: 'utf8' }).trim().split('\n').filter(Boolean).sort();
   const allowed = [...courses.map(c => `src/frontend/products/curso_${c}/contenido/index.html`), 'src/frontend/products/curso_micropython/contenido/ejercicios.html'].sort();
   assert.deepEqual(changed, allowed);
+  // El alcance administrativo de G se conserva entre sus referencias originales.
+  assert.equal(execFileSync('git', ['diff', '--name-only', '4443844', '4fa789b342c2b50597c171c3bbaebb817c6654d1', '--', 'src/frontend/admin'], {cwd:repo,encoding:'utf8'}).trim(), '');
+  // GEN-04.A/B cambió administración posteriormente. La referencia fija incorpora
+  // esas intervenciones; GEN-04.C se aplica mediante bloques exactos y revisables.
+  const baseline = '86d66f4f6b4d97a28a2f8773190f04e5f7bfa162';
+  const dir = 'src/frontend/admin';
+  const tracked = execFileSync('git', ['ls-tree','-r','-z','--name-only',baseline,'--',dir], {cwd:repo,encoding:'utf8'}).split('\0').filter(Boolean).sort();
+  const current = execFileSync('git', ['ls-files','--cached','--others','--exclude-standard','-z','--',dir], {cwd:repo,encoding:'utf8'}).split('\0').filter(Boolean).sort();
+  assert.deepEqual(current, tracked);
+  const withGen04c = require('./helpers/gen-04c-historical.cjs');
+  for (const file of tracked) {
+    const previous = execFileSync('git',['show',baseline+':'+file],{cwd:repo,encoding:'utf8'}).replace(/\r\n/g,'\n');
+    assert.equal(read(file.slice('src/frontend/'.length)), withGen04c(file.slice('src/frontend/'.length), previous), file);
+  }
   for (const c of courses) {
     const js = read(`js/loader_${c}.js`);
     for (const token of ['updatePrevNext', 'loadInitialLesson', 'onpopstate']) assert.ok(js.includes(token), c + ': ' + token);

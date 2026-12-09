@@ -48,7 +48,7 @@ function withAuthorizedChanges(path, source) {
                         retryAfter = Number(value);`;
     return replaceOnce(source, oldBlock, newBlock, path + ': Retry-After');
   }
-  return source;
+  return require('./gen-04c-historical.cjs')(path, source);
 }
 
 module.exports = { withAuthorizedChanges };

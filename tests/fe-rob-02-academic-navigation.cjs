@@ -94,6 +94,19 @@ for (const course of courses) {
     const badge=e.doc.createElement('span'); link.appendChild(badge); badge.click();
     assert.equal(e.context.selectedLesson,'lesson');
   });
+  test(course+' navegación especial conserva anterior y oculta siguiente',()=>{
+    for (const special of course==='logica' ? ['recopilacion_ejercicios','glosario'] : ['recopilacion_ejercicios']) {
+      const e=environment(course), buttons={'btn-prev':{style:{},dataset:{}},'btn-next':{style:{},dataset:{}}};
+      const original=e.doc.getElementById; e.doc.getElementById=id=>buttons[id] || original(id);
+      e.context.special=special;
+      vm.runInContext("COURSE_DATA={estructura:[{id:'inicio',titulo:'Inicio',archivo:'inicio.html'},{id:special,titulo:'Especial',archivo:'especial.html',excluirOrden:true}]}; buildMappings(); loadLesson=id=>{window.selectedLesson=id}; updatePrevNext(special)",e.context);
+      assert.equal(buttons['btn-prev'].style.visibility,'visible');
+      assert.equal(buttons['btn-prev'].dataset.lesson,'inicio'); buttons['btn-prev'].onclick();
+      assert.equal(e.context.selectedLesson,'inicio');
+      assert.equal(buttons['btn-next'].style.visibility,'hidden');
+      assert.equal(buttons['btn-next'].onclick,null);
+    }
+  });
   test(course+' T11',()=>{
     const e=environment(course); e.container.querySelectorAll('button.submenu-toggle')[0].focus(); e.toggle.click();
     assert.equal(e.doc.activeElement,e.toggle); assert.equal(e.container.inert,true);

@@ -62,6 +62,22 @@ test('currículo vacío, parcial y completo, con duplicados, historial y encabez
   assert.deepEqual(result([tree[0]], ['a', 'old']), { completed: 1, total: 2, percent: 50 });
 });
 
+test('una lección deshabilitada conserva su historial sin permitir escrituras', async () => {
+  const e = setup({records:[row('a', true)]});
+  const curriculum = [{id:'module',titulo:'Módulo',archivo:'module.html',enabled:false,items:[{id:'a',titulo:'A',archivo:'a.html',enabled:true}]}];
+  let state = await e.state.init('iot', curriculum);
+  assert.equal(state.completadas.has('a'), true);
+  assert.equal(state.registros.a.completado, true);
+  assert.equal(state.allLessons.includes('a'), false);
+  await e.state.onLessonChange('iot', 'a');
+  await e.state.toggleCompletado('iot', 'a');
+  assert.equal(e.writes.length, 0);
+  curriculum[0].enabled = true;
+  state = await e.state.init('iot', curriculum);
+  assert.equal(state.allLessons.includes('a'), true);
+  assert.equal(state.completadas.has('a'), true);
+});
+
 test('currículo vacío oculta la barra y evita representar un porcentaje', async () => {
   const e = setup();
   await e.state.init('iot', []);

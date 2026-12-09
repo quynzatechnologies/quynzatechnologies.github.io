@@ -15,7 +15,7 @@
         !data.registros.every(row => validRow(row, userId)) ||
         !(data.ultima_leccion === null || typeof data.ultima_leccion === "string")) return null;
     const lessons = new Map();
-    function visit(node) { if (node.archivo && typeof node.id === "string") lessons.set(node.id, node.titulo); if (Array.isArray(node.items)) node.items.forEach(visit); }
+    function visit(node) { if (node.enabled === false) return; if (node.archivo && typeof node.id === "string") lessons.set(node.id, node.titulo); if (Array.isArray(node.items)) node.items.forEach(visit); }
     structure.estructura.forEach(visit);
     // Al reconciliar registros, prevalece la última fila de cada identificador.
     const rows = new Map();
@@ -30,7 +30,7 @@
     }
     if (!last && lessons.has(data.ultima_leccion)) last = data.ultima_leccion;
     const total = lessons.size;
-    return { completed, total, percent: Math.round(completed * 100 / total), last: last ? lessons.get(last) : null, started: started || !!last };
+    return { completed, total, percent: total ? Math.round(completed * 100 / total) : null, last: last ? lessons.get(last) : null, started: started || !!last };
   }
   function current(session, courseId) {
     const api = window.QuynzaSession, generation = api.generation(role), identity = api.identity(role);
@@ -70,7 +70,7 @@
       document.getElementById("dashboard-incomplete").hidden = !incomplete;
       const count = predicate => values.filter(value => value && predicate(value)).length;
       document.getElementById("dashboard-in-progress").textContent = (incomplete ? "≥ " : "") + count(v => v.started && v.completed < v.total);
-      document.getElementById("dashboard-completed").textContent = (incomplete ? "≥ " : "") + count(v => v.completed === v.total);
+      document.getElementById("dashboard-completed").textContent = (incomplete ? "≥ " : "") + count(v => v.total > 0 && v.completed === v.total);
     }
     async function load(card) {
       const id = card.dataset.course;
@@ -85,6 +85,7 @@
       const summary = remote?.ok && remote.status === 200 ? summarize(row.json_data, remote.data, session.user.id) : null;
       if (!summary) { progress.textContent = "Progreso no disponible."; totals(); return; }
       states.set(id, summary);
+      if (!summary.total) { progress.textContent = "No hay lecciones disponibles."; totals(); return; }
       const label = summary.completed === summary.total ? "Completado" : (summary.started ? "En progreso" : "Sin iniciar");
       progress.textContent = label + " · " + summary.percent + "% · " + summary.completed + " de " + summary.total + " lecciones completadas";
       bar.value = summary.percent; bar.hidden = false;

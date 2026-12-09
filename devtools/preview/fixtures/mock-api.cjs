@@ -3,6 +3,7 @@ const path = require('node:path');
 const { user } = require('./mock-scenarios.cjs');
 const { createMockSession } = require('./mock-session.cjs');
 const { createMockAdmin } = require('./mock-admin.cjs');
+const curriculum = require('./mock-curriculum.cjs');
 
 const backendOrigin = 'https://api.quynza.co';
 const courseIds = ['logica', 'micropython', 'iot'];
@@ -11,14 +12,20 @@ function createMockApi(scenario, frontendRoot) {
   const session = createMockSession(scenario);
   const structures = Object.fromEntries(courseIds.map(id => [id, JSON.parse(fs.readFileSync(
     path.join(frontendRoot, 'products', `curso_${id}`, 'contenido', `curso_${id}.json`), 'utf8'))]));
-  const admin = scenario.admin ? createMockAdmin(structures) : null;
+  if (scenario.availability) {
+    const nodes = structures.logica.estructura;
+    const module = nodes.find(node => Array.isArray(node.items) && node.items.length);
+    if (module) { module.enabled = false; module.items[0].enabled = true; }
+    nodes.find(node => node.id === 'inicio').enabled = false;
+  }
+  const admin = scenario.admin ? createMockAdmin(structures, scenario) : null;
   const rowsByUser = new Map();
   const rowsFor = userId => {
     if (!rowsByUser.has(userId)) rowsByUser.set(userId, Object.fromEntries(courseIds.map(id => [id, new Map()])));
     return rowsByUser.get(userId);
   };
   const demoRows = rowsFor(user.id);
-  if (scenario.partial) {
+  if (scenario.partial || scenario.availability) {
     for (const id of ['logica', 'micropython']) {
       // "inicio" existe en las tres estructuras locales y es una lección real.
       demoRows[id].set('inicio', { user_id: user.id, leccion_id: 'inicio', completado: true,
@@ -72,7 +79,7 @@ function createMockApi(scenario, frontendRoot) {
     const rows = rowsFor(identity.user.id);
     const id = method === 'POST' ? body?.course_id : url.searchParams.get('course_id');
     if (!courseIds.includes(id) || !identity.courseIds.includes(id)) return response(403, { error: 'Acceso denegado' });
-    if (url.pathname === '/api/admin/courses') return response(200, { data: { course_id: id, json_data: structures[id] } });
+    if (url.pathname === '/api/admin/courses') return scenario.courseReadError ? response(503, { error: 'Lectura simulada no disponible' }) : response(200, { data: { course_id: id, json_data: structures[id] } });
     if (method === 'GET') {
       if (url.searchParams.get('user_id') !== identity.user.id) return response(403, { error: 'Acceso denegado' });
       const registros = [...rows[id].values()];
@@ -85,6 +92,9 @@ function createMockApi(scenario, frontendRoot) {
       typeof body.ultima_visita !== 'string' || !Number.isFinite(Date.parse(body.ultima_visita)) ||
       typeof body.tiempo_lectura_seg !== 'number' || !Number.isFinite(body.tiempo_lectura_seg) || body.tiempo_lectura_seg < 0)
       return response(400, { error: 'Datos inválidos' });
+    const available = curriculum.availability(structures[id], body.leccion_id);
+    if (available === 'missing') return response(400, { code: 'LESSON_NOT_IN_COURSE' });
+    if (available === 'disabled') return response(409, { code: 'LESSON_DISABLED' });
     const previous = rows[id].get(body.leccion_id);
     const completed = body.modo === 'visita' ? (previous?.completado || false) : body.completado;
     const row = { user_id: identity.user.id, leccion_id: body.leccion_id, completado: completed,

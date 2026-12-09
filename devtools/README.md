@@ -113,3 +113,8 @@ El backend actual envía `Retry-After` pero no lo expone explícitamente en CORS
 ### Mensajes GEN-04.B
 
 `admin-local` ofrece mensajes ficticios leídos y sin leer, contenido corto y largo, líneas múltiples, caracteres especiales y cadenas con apariencia de HTML. La consulta, el marcado y la eliminación se simulan únicamente en memoria; al cerrar el lanzador se descartan todos los cambios. El escenario no demuestra que la respuesta del backend real sea completa ni sustituye su validación.
+# GEN-04.C
+
+El escenario `disponibilidad-curricular` modifica exclusivamente estructuras ficticias en memoria: deshabilita `inicio` y un módulo, conserva un hijo individualmente habilitado y conserva progreso histórico. Los cambios se pierden al reiniciar. El escenario administrativo usa versiones simuladas y valida el currículo antes de guardarlo.
+
+`admin-curriculo` ofrece ese árbol en el editor; `admin-curriculo-error-lectura`, `admin-curriculo-error-guardado` y `curriculo-error-lectura` simulan fallos aislados de las operaciones indicadas.

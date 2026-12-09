@@ -1,9 +1,11 @@
 // Sesión y datos administrativos ficticios, aislados y efímeros.
-function createMockAdmin(structures) {
+const curriculum = require('./mock-curriculum.cjs');
+function createMockAdmin(structures, scenario = {}) {
   let signedIn = false;
   let expiresAt = '';
   const user = { id: 'preview-admin-001', username: 'admin-demo' };
-  const courses = new Map(Object.entries(structures).map(([course_id, json_data]) => [course_id, { course_id, json_data }]));
+  const courses = new Map(Object.entries(structures).map(([course_id, json_data]) => [course_id, { course_id, json_data, updated_at: null }]));
+  let revision = 0;
   let messages = [
     { id: 'demo-1', name: 'Visitante ficticio', email: 'demo@example.test', subject: 'información', message: 'Mensaje de ejemplo para la revisión local.', created_at: '2026-01-01T12:00:00Z', read: false },
     { id: 'demo-2', name: 'Ángela & Tomás', email: 'ejemplo@example.test', subject: 'soporte', message: 'Primera línea con caracteres especiales: ñ, &, < y >.\nSegunda línea de una consulta ficticia.\n\n' + 'Texto largo de ejemplo para revisar el ajuste. '.repeat(35), created_at: '2026-02-03T14:30:00Z', read: true },
@@ -42,16 +44,20 @@ function createMockAdmin(structures) {
       return reply(200, { success: true });
     }
     if (method === 'GET') {
+      if (scenario.courseReadError) return reply(503, { error: 'Lectura simulada no disponible' });
       if (url.searchParams.get('action') === 'list') return reply(200, { data: [...courses.values()] });
       const row = courses.get(url.searchParams.get('course_id'));
       return row ? reply(200, { data: row }) : reply(404, { code: 'COURSE_NOT_FOUND' });
     }
     const id = body?.course_id, data = body?.json_data;
-    if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(id) || !data || typeof data !== 'object' || Array.isArray(data)) return reply(400, { error: 'Datos inválidos' });
+    if (scenario.courseWriteError) return reply(503, { error: 'Guardado simulado no confirmado' });
+    if (typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(id) || !curriculum.valid(data)) return reply(400, { error: 'Datos inválidos' });
     const create = body.action === 'create';
     if (create && courses.has(id)) return reply(409, { code: 'COURSE_ALREADY_EXISTS' });
     if (!create && !courses.has(id)) return reply(404, { code: 'COURSE_NOT_FOUND' });
-    const row = { course_id: id, json_data: data }; courses.set(id, row);
+    if (!create && Object.hasOwn(body, 'expected_updated_at') && body.expected_updated_at !== courses.get(id).updated_at) return reply(409, { code: 'COURSE_CONFLICT' });
+    const row = { course_id: id, json_data: JSON.parse(JSON.stringify(data)), updated_at: new Date(Date.UTC(2026, 0, 1) + ++revision * 1000).toISOString() }; courses.set(id, row);
+    structures[id] = row.json_data;
     return reply(create ? 201 : 200, { data: [row] });
   }
   return { endpoint, handle };

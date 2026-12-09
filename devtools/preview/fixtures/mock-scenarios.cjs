@@ -8,10 +8,15 @@ const products = Object.freeze({
 const activationCodes = Object.freeze({ QZDEMA2345: 'QLT-010', QZDEMB2345: 'QMT-020', QZDEMC2345: 'QMT-020' });
 const scenarios = Object.freeze({
   'admin-local': { courseIds: [], signedOut: true, admin: true },
+  'admin-curriculo': { courseIds: [], signedOut: true, admin: true, availability: true },
+  'admin-curriculo-error-lectura': { courseIds: [], signedOut: true, admin: true, courseReadError: true },
+  'admin-curriculo-error-guardado': { courseIds: [], signedOut: true, admin: true, courseWriteError: true },
   'micropython-iot': { courseIds: ['micropython', 'iot'] },
   'logica': { courseIds: ['logica'] },
   'tres-cursos': { courseIds: ['logica', 'micropython', 'iot'] },
   'progreso-parcial': { courseIds: ['logica', 'micropython', 'iot'], partial: true },
+  'disponibilidad-curricular': { courseIds: ['logica', 'micropython', 'iot'], availability: true },
+  'curriculo-error-lectura': { courseIds: ['logica'], courseReadError: true },
   'sin-sesion': { courseIds: ['micropython', 'iot'], signedOut: true },
   'sin-cursos': { courseIds: [] },
   'activacion-limite': { courseIds: ['logica'], activation: 'rate-limit' },

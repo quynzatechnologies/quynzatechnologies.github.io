@@ -144,8 +144,8 @@ async function main() {
     // DOM simplificado basado en INT-02.3, con sesión y guard reales.
     function page(script, request, store = {}) {
         const e=integrated(request,store);
-        function element() { return {children:[],style:{},classList:{add(){},remove(){}},value:'',textContent:'',hidden:false,disabled:false,
-            addEventListener(n,f){this[n]=f},appendChild(x){this.children.push(x);return x},replaceChildren(...x){this.children=x},setAttribute(){},contains(){return false},focus(){}}; }
+        function element() { return {children:[],dataset:{},style:{},classList:{add(){},remove(){}},value:'',textContent:'',hidden:false,disabled:false,
+            addEventListener(n,f){this[n]=f},append(...xs){xs.forEach(x=>this.appendChild(x))},querySelectorAll(s){return this.children.flatMap(x=>[...(s==='input'&&x.type==='checkbox'?[x]:[]),...(x.querySelectorAll?x.querySelectorAll(s):[])])},appendChild(x){this.children.push(x);return x},replaceChildren(...x){this.children=x},setAttribute(){},contains(){return false},focus(){}}; }
         e.document.getElementById=id=>e.nodes[id] ||= element();
         e.document.querySelector=id=>e.nodes[id] ||= element();
         e.document.createElement=()=>element(); e.document.createTextNode=t=>({textContent:t});
@@ -154,7 +154,7 @@ async function main() {
         vm.runInContext(read('js/course_data.js'),e.ctx); e.ctx.QuynzaCourseData=e.window.QuynzaCourseData; vm.runInContext(read(script),e.ctx); return e;
     }
     const reply = p => p.includes('action=session') ? validSession('admin') :
-        p.includes('action=get') ? {ok:true,status:200,data:{data:{course_id:'iot',json_data:{titulo:'IoT',estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]}}}} :
+        p.includes('action=get') ? {ok:true,status:200,data:{data:{course_id:'iot',updated_at:'2026-01-01T00:00:00Z',json_data:{titulo:'IoT',estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]}}}} :
         p.includes('courses') ? {ok:true,data:{data:[],message:'ok'}} :
         p.includes('messages/list') ? {ok:true,data:[]} :
         p.includes('messages/') ? {ok:true,data:{success:true}} : {ok:true,data:{data:[]}};
@@ -172,9 +172,9 @@ async function main() {
     await test('P27',async()=>{const e=await pendingPage('admin/js/courses_admin.js'); assert.ok(e.calls.some(x=>x[0].includes('action=list')))});
     await test('P28',async()=>{const e=await pendingPage('admin/js/courses_admin.js','#iot'); assert.ok(e.calls.some(x=>x[0].includes('action=get&course_id=iot')))});
     await test('P29',async()=>{const e=await authorized('admin/js/courses_admin.js'); await e.ctx.seleccionarCurso('iot'); for(const action of ['list','get']) {const c=e.calls.find(x=>x[0].includes('action='+action)); assert.ok(c); assert.equal(c[1].credentials,'include')}});
-    async function writes() {const e=await authorized('admin/js/courses_admin.js',(p,o)=>p.includes('action=session')||p.includes('action=get')?reply(p):o?.method==='POST'?{ok:true,status:200,data:{data:[{course_id:'iot',json_data:JSON.parse(o.body).json_data}]}}:reply(p)); await e.ctx.seleccionarCurso('iot'); await e.ctx.guardarCambiosJson(); await e.ctx.handleFileUpload({target:{files:[{text:async()=>JSON.stringify({estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]})}],value:'x'}}); return e.calls.filter(x=>x[1].method==='POST'&&x[0].includes('courses'));}
-    await test('P30',async()=>{const c=await writes(); assert.deepEqual(c.map(x=>x[0]),['/admin/courses','/admin/courses_upload']); for(const x of c) assert.equal(x[1].credentials,'include')});
-    await test('P31',async()=>{const c=await writes(); assert.equal(c.length,2); for(const x of c) assert.equal(Object.hasOwn(JSON.parse(x[1].body),'updated_by'),false)});
+    async function writes() {const e=await authorized('admin/js/courses_admin.js',(p,o)=>p.includes('action=session')||p.includes('action=get')?reply(p):o?.method==='POST'?{ok:true,status:200,data:{data:[{course_id:'iot',updated_at:'2026-01-02T00:00:00Z',json_data:JSON.parse(o.body).json_data}]}}:reply(p)); await e.ctx.seleccionarCurso('iot'); await e.ctx.guardarCambiosJson(); await e.ctx.handleFileUpload({target:{files:[{text:async()=>JSON.stringify({estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]})}],value:'x'}}); await e.ctx.guardarCambiosJson(); return e.calls.filter(x=>x[1].method==='POST'&&x[0].includes('courses'));}
+    await test('P30',async()=>{const c=await writes(); assert.deepEqual(c.map(x=>x[0]),['/admin/courses','/admin/courses']); for(const x of c) assert.equal(x[1].credentials,'include')});
+    await test('P31',async()=>{const c=await writes(); assert.equal(c.length,2); for(const x of c) {assert.equal(Object.hasOwn(JSON.parse(x[1].body),'updated_by'),false);assert.ok(Object.hasOwn(JSON.parse(x[1].body),'expected_updated_at'))}});
     await test('P32',async()=>{const e=await pendingPage('admin/js/stats_admin.js'); assert.equal(e.calls.filter(x=>x[0].startsWith('/admin/stats')).length,9)});
     await test('P33',async()=>{const e=await authorized('admin/js/stats_admin.js'); const c=e.calls.filter(x=>x[0].startsWith('/admin/stats?view=')); assert.equal(c.length,9); assert.equal(new Set(c.map(x=>x[0])).size,9); for(const x of c) assert.equal(x[1].credentials,'include')});
     await test('P36',async()=>{const e=await authorized('admin/js/messages_admin.js',p=>p.includes('session')?validSession('admin'):{ok:false,type:'http',status:503}); assert.match(e.nodes['messages-status'].textContent,/HTTP/); assert.equal(e.guard.isAuthorized(),true); assert.equal(e.redirects.length,0); assert.equal(e.nodes.all.hidden,false)});

@@ -32,7 +32,7 @@ function once(source, oldValue, newValue) {
 }
 function unchanged(file) {
   if (/\.(?:html|js|cjs|css|json|md|txt)$/i.test(file) || file.endsWith('/.gitignore')) {
-    assert.equal(read(file), before(file), file);
+    assert.equal(read(file), require('./helpers/gen-04c-historical.cjs')(file.slice('src/frontend/'.length), before(file)), file);
   } else {
     const expected = execFileSync('git', ['show', `9795d83:${file}`], { cwd: repo, maxBuffer: 100 * 1024 * 1024 });
     assert.deepEqual(fs.readFileSync(path.join(repo, file)), expected, file);

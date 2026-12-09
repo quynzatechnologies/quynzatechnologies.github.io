@@ -65,3 +65,6 @@ Skulpt mantiene configuración global, por lo que ejecuciones simultáneas puede
 Al sustituir una lección vigente, si el foco estaba dentro del contenido reemplazado se traslada al encabezado; una respuesta obsoleta no lo hace. Los errores de carga se exponen como alertas sin anunciar toda la lección. La navegación lateral conserva sus controles nativos, estados y recuperación de foco existentes. Con movimiento reducido, los desplazamientos son instantáneos y las transiciones propias de la navegación lateral se reducen; el registro se abre y cierra sin duración de animación.
 
 Pendiente comprobar con teclado, navegador y lector de pantalla el foco, los anuncios, las rutas anterior/siguiente, los módulos y el editor MicroPython, tanto con movimiento habitual como reducido.
+# GEN-04.C
+
+Las reglas de disponibilidad, progreso y la política sin conexión se describen en [GEN-04.C](gen-04c-availability.md).

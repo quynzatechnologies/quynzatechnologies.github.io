@@ -38,3 +38,6 @@ La consulta protegida `/admin/messages/list` devuelve un arreglo que la interfaz
 El listado ordena primero las fechas válidas más recientes; las fechas ausentes o inválidas quedan al final. Permite buscar por nombre, correo, motivo y contenido, filtrar por motivo, lectura y fechas locales, y seleccionar un mensaje para ver sus campos y contenido completo. El detalle conserva saltos de línea y muestra el contenido como texto. Seleccionar no cambia la lectura: marcar como leído sigue siendo una acción explícita. La eliminación requiere confirmación. Una escritura incierta bloquea nuevas operaciones sobre ese mensaje hasta actualizar la consulta; se evitan solicitudes simultáneas y se descartan respuestas de una sesión o contexto anterior.
 
 Se conservan `QuynzaSession`, `QuynzaAuthGuard` y el cliente API centralizado. La revisión visual, de teclado y lector de pantalla en escritorio y móvil sigue pendiente; el simulador usa únicamente datos ficticios en memoria y no valida el servicio real.
+# GEN-04.C
+
+Véanse las reglas del borrador, conflictos y disponibilidad en [GEN-04.C](gen-04c-availability.md).

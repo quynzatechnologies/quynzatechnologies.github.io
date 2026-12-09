@@ -29,6 +29,10 @@
         .courses-list th, .courses-list td {
             padding: 6px;
         }
+        #curriculum-tree { margin: 1rem 0; }
+        #curriculum-tree details, #curriculum-tree div { margin: .5rem 0; }
+        #curriculum-tree label { margin: 0 .5rem; font-weight: normal; }
+        .curriculum-children { padding-left: 1.25rem; border-left: 1px solid #aaa; }
         #json-editor {
             width: 100%;
             font-family: monospace;
@@ -134,10 +138,8 @@
                                 <h3>Cursos disponibles</h3>
                                 <p style="font-size: 13px;">Selecciona un curso para ver y validar su JSON maestro.</p>
 
-                                <label for="course-id-register">Identificador del curso</label>
-                                <input id="course-id-register" type="text" autocomplete="off" placeholder="ej. nuevo_curso">
-                                <button id="btn-registrar-curso" type="button" class="btn btn-default btn-sm">Registrar curso</button>
-                                <p>Registrar el JSON no publica ni habilita un curso completo; sus recursos web deben publicarse por separado.</p>
+                                <label for="course-selector">Seleccionar curso</label>
+                                <select id="course-selector" class="form-control"><option value="">Selecciona un curso</option></select>
                                 <p id="courses-status" role="status"></p>
                                 <table class="table table-striped" id="tablaCursos">
                                     <thead>
@@ -168,8 +170,15 @@
                                     <!-- Resumen del análisis (se rellena por JS) -->
                                 </ul>
 
-                                <label for="json-editor"><strong>JSON maestro del curso</strong></label>
-                                <textarea id="json-editor" rows="20" placeholder="Selecciona un curso para ver su JSON" disabled></textarea>
+                                <p id="draft-status" role="status">Sin cambios pendientes.</p>
+                                <p id="availability-summary" aria-live="polite"></p>
+                                <details id="server-version" hidden><summary>Versión consultada en el servidor</summary><pre id="server-version-json"></pre></details>
+                                <div id="curriculum-tree" aria-label="Currículo del curso"></div>
+                                <details>
+                                    <summary>Editor JSON avanzado</summary>
+                                    <label for="json-editor"><strong>JSON maestro del curso</strong></label>
+                                    <textarea id="json-editor" rows="20" placeholder="Selecciona un curso para ver su JSON" disabled></textarea>
+                                </details>
 
                                 <div style="margin-top: 10px;">
                                     <button id="btn-validar-json" class="btn btn-primary btn-sm" disabled>Validar JSON</button>

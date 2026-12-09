@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!-- Cabeceras y componentes comunes -->
-    <script src="/js/load_html_created.js" defer></script>
+    <script src="/admin/js/admin_shell.js" defer></script>
 
     <!-- Librerías base -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
@@ -100,6 +100,8 @@
     <meta name="author" content="" />
     <meta name="description" content="Página web de Quynza Technologies">
     <meta name="generator" content="Hugo 0.134.1">
+    <link rel="stylesheet" href="/css/core/tokens.css">
+    <link rel="stylesheet" href="/admin/admin.css">
 </head>
 
 <body>
@@ -109,33 +111,18 @@
     <a href="/admin/login_admin.html">Regresar al login</a>
 </section>
 <div id="all" hidden>
+    <div id="admin-shell" data-section="courses"></div>
+    <div class="admin-layout">
+    <div id="admin-navigation"></div>
 
-    <!-- Headers comunes -->
-    <header id="header-comm-container"></header>
-    <header id="header-nav-main-container"></header>
-
-    <main>
+    <main id="admin-main" class="admin-main" tabindex="-1">
         <div class="main">
             <div class="div-content">
 
                 <div id="content-curso">
 
                     <!-- Breadcrumb y título -->
-                    <div id="heading-breadcrumbs">
-                        <div id="usuario-admin" class="user-label"></div>
-                        <div class="row">
-                            <h1>Administrador de Cursos</h1>
-                            <button class="btn btn-neutral float-right" onclick="cerrarSesionAdmin()">Cerrar sesión</button>
-                        </div>
-                    </div>
-
-                    <div role="navigation" aria-label="Page navigation">
-                        <ul class="wy-breadcrumbs" id="breadcrumbs">
-                            <li class="wy-li"><a href="/admin/dashboard_admin.html">Dashboard</a></li>
-                            <li class="wy-li not-active">Cursos</li>
-                        </ul>
-                        <hr>
-                    </div>
+                    <div class="admin-page-heading"><p class="admin-eyebrow">Administración / Cursos</p><h1>Cursos</h1></div>
 
                     <!-- CONTENIDO PRINCIPAL -->
                     <div id="content" style="padding-bottom: 40px">
@@ -212,9 +199,7 @@
             </div>
         </div>
     </main>
-
-    <footer class="footer" id="footer-main-container"></footer>
-    <div class="copyright" id="footer-copyright-container"></div>
+    </div> <!-- admin-layout -->
 
 </div>
 

@@ -38,8 +38,9 @@ test('rejillas de estadísticas pueden contraerse', () => {
 test('identificadores, guardas, recursos y acciones se conservan', () => {
   for (const name of ['dashboard', 'courses', 'messages', 'stats']) {
     const html = read(`admin/${name}_admin.html`);
-    for (const token of ['id="all" hidden', 'id="auth-guard-status"', '/js/auth_guard.js', '/admin/js/logout_admin.js', `/admin/js/${name}_admin.js`, 'cerrarSesionAdmin()']) assert.ok(html.includes(token), `${name}: ${token}`);
+    for (const token of ['id="all" hidden', 'id="auth-guard-status"', '/js/auth_guard.js', '/admin/js/logout_admin.js', `/admin/js/${name}_admin.js`, '/admin/js/admin_shell.js']) assert.ok(html.includes(token), `${name}: ${token}`);
   }
+  assert.match(read('admin/js/admin_shell.js'), /cerrarSesionAdmin\(\)/);
   const courses = read('admin/courses_admin.html');
   for (const id of ['tablaCursos', 'course-id-register', 'json-editor', 'btn-validar-json', 'btn-guardar-json', 'btn-revertir-json', 'btn-probar-curso', 'btn-upload-json', 'input-json-file']) assert.ok(courses.includes(`id="${id}"`), id);
   assert.match(courses, /id="json-editor"[^>]*disabled/);

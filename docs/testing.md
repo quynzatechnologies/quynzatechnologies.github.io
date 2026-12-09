@@ -388,3 +388,8 @@ Por instrucción no se ejecutaron suites ni navegador. Cuando se autorice, ejecu
 ### GEN-03.I.4.R2.1: inventario de archivos protegidos
 
 El inventario de R2 usa Git para incluir archivos registrados y nuevos no ignorados, sin contar dependencias ni cachés ignoradas. Los archivos históricos siguen comparándose íntegramente con `9795d83`: su ausencia o modificación falla, incluso si un patrón de exclusión los afecta, y el inventario detecta archivos adicionales no ignorados. La revisión de la suite no identificó otro inventario comparable. En R2.1 solo se realizaron comprobaciones estáticas y sintácticas y `git diff --check`; no se ejecutaron suites ni navegador.
+# GEN-04.A: interfaz administrativa
+
+`node tests/gen-04a-admin-interface.cjs` comprueba estructura y rutas, controles, contratos de sesión, accesibilidad básica, reglas responsive y aislamiento de las fixtures administrativas. Es una prueba automatizada local, no acredita el aspecto, el teclado, el lector de pantalla ni el backend real. En esta intervención no se ejecutaron suites por restricción de ejecución; las comprobaciones realizadas se limitan a sintaxis, inspección estática y `git diff --check`.
+
+Para la revisión manual posterior, usar el escenario `admin-local` descrito en [devtools](../devtools/README.md). Comprobar ingreso erróneo y correcto, navegación y sección activa, cierre e ingreso posterior, cursos y mensajes ficticios, estados de estadísticas, foco con teclado y anchos de escritorio y móvil. Los recursos CDN bloqueados pueden limitar la presentación y los gráficos.

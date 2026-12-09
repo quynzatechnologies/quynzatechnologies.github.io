@@ -7,6 +7,7 @@ const products = Object.freeze({
 });
 const activationCodes = Object.freeze({ QZDEMA2345: 'QLT-010', QZDEMB2345: 'QMT-020', QZDEMC2345: 'QMT-020' });
 const scenarios = Object.freeze({
+  'admin-local': { courseIds: [], signedOut: true, admin: true },
   'micropython-iot': { courseIds: ['micropython', 'iot'] },
   'logica': { courseIds: ['logica'] },
   'tres-cursos': { courseIds: ['logica', 'micropython', 'iot'] },

@@ -53,7 +53,19 @@ El lanzador intercepta las solicitudes del contexto antes de la red. Permite los
 
 Las fixtures representan registro, sesión, ingreso y cierre, lectura del currículo y lectura y escritura de progreso por identidad. La sesión simulada ya está activa salvo en `sin-sesion` y sesión expirada; backend indisponible simula fallos de red en todas las rutas de backend reconocidas. La expiración inicial se representa con HTTP 401; tras el ingreso comienza una sesión ficticia válida durante ocho horas. En progreso parcial hay lecciones iniciales completadas en Lógica y MicroPython, e IoT sin comenzar. El progreso remoto simulado se mantiene en memoria y se pierde al cerrar el lanzador; el almacenamiento local del navegador también se descarta con su perfil temporal. Los currículos proceden de los JSON locales de los tres cursos.
 
-Las respuestas simuladas y datos ficticios están en `preview/fixtures/`. Para ampliar escenarios, añadir configuraciones y contratos allí, manteniendo el rechazo por defecto; los escenarios administrativos aún no están implementados. Fuera de las seis URL exactas, las fuentes, bibliotecas CDN, enlaces y demás recursos externos se bloquean, por lo que pueden faltar tipografías, estilos, mapas o funcionalidades de los cursos y el aspecto puede diferir de producción. Contacto y administración no están simulados. Esta herramienta no valida el backend real, cookies, CORS, autenticación real, integración, seguridad ni fidelidad visual; tampoco reemplaza las pruebas automatizadas o la revisión en varios navegadores. No introducir datos ni credenciales reales.
+Las respuestas simuladas y datos ficticios están en `preview/fixtures/`. Para ampliar escenarios, añadir configuraciones y contratos allí, manteniendo el rechazo por defecto. Fuera de las seis URL exactas, las fuentes, bibliotecas CDN, enlaces y demás recursos externos se bloquean, por lo que pueden faltar tipografías, estilos, mapas o funcionalidades de los cursos y el aspecto puede diferir de producción. Contacto no está simulado. Esta herramienta no valida el backend real, cookies, CORS, autenticación real, integración, seguridad ni fidelidad visual; tampoco reemplaza las pruebas automatizadas o la revisión en varios navegadores. No introducir datos ni credenciales reales.
+
+## Administración local ficticia
+
+Con las dependencias y la caché ya preparadas según las instrucciones anteriores, ejecutar desde la raíz:
+
+```bash
+bash scripts/run_local.sh --scenario admin-local
+```
+
+El lanzador abre el ingreso administrativo sin sesión. Usar **`admin-demo` / `admin-local`**, credenciales exclusivamente ficticias. El escenario conserva por separado la sesión de estudiante, inicialmente ausente. Permite probar el ingreso, cierre, listado y edición local de estructuras de cursos, lectura y eliminación de un mensaje ficticio y la página de estadísticas con respuestas vacías. Todo cambio vive en memoria y se descarta al cerrar el lanzador. Los cursos parten de los JSON locales; abrir un curso sigue requiriendo una sesión de estudiante.
+
+El escenario no representa datos reales ni implementa Estudiantes o Códigos. Las estadísticas vacías corresponden solo a la fixture: el controlador existente puede mostrar ceros para el conjunto vacío. Chart.js, Bootstrap y otras bibliotecas externas fuera de la caché verificada se bloquean, por lo que la revisión de gráficas y estilos dependientes de CDN es limitada. El bloqueo por defecto, el proxy de rechazo y la interceptación siguen activos; no abrir la URL en otro navegador ni usar el modo `--static` para esta revisión.
 
 ## Credenciales y códigos de activación ficticios
 

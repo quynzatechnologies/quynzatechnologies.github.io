@@ -98,7 +98,11 @@ test('sesión autoritativa, Web Locks, derechos, progreso y activación permanec
 });
 
 test('administración, aulas, dependencias compartidas y simulador conservados', () => {
-  const protectedPaths = ['src/frontend/admin', ...courses.map(c => `src/frontend/products/curso_${c}/contenido`), 'devtools/preview'];
+  // GEN-04.A modificó estas rutas después de GEN-03.I.4.R2; conservar
+  // la comprobación histórica entre las dos revisiones anteriores al rediseño.
+  const historicalAdmin = execFileSync('git', ['diff', '--name-only', '9795d83', '4fa789b342c2b50597c171c3bbaebb817c6654d1', '--', 'src/frontend/admin', 'devtools/preview'], { cwd: repo, encoding: 'utf8' }).trim();
+  assert.equal(historicalAdmin, '');
+  const protectedPaths = courses.map(c => `src/frontend/products/curso_${c}/contenido`);
   for (const dir of protectedPaths) {
     const tracked = execFileSync('git', ['ls-tree', '-r', '-z', '--name-only', '9795d83', '--', dir], { cwd: repo, encoding: 'utf8' }).split('\0').filter(Boolean);
     assert.ok(tracked.length, dir);
@@ -108,7 +112,7 @@ test('administración, aulas, dependencias compartidas y simulador conservados',
   }
   const resources = read('devtools/preview/resources.cjs');
   for (const dependency of ['jquery-3.7.1.min.js', 'ace.js', 'skulpt.min.js', 'skulpt-stdlib.js', 'mode-python.js', 'theme-chrome.js']) assert.ok(resources.includes(dependency));
-  assert.match(read('src/frontend/admin/login_admin.html'), /jquery-3\.7\.1/);
+  assert.match(read('src/frontend/admin/login_admin.html'), /\/admin\/js\/login_admin\.js/);
   assert.match(read('src/frontend/products/curso_micropython/contenido/index.html'), /jquery-3\.7\.1/);
   assert.match(read('devtools/preview/fixtures/mock-api.cjs'), /\/api\/register/);
   const docs = read('devtools/README.md');

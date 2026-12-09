@@ -154,8 +154,9 @@ async function main() {
     const page = await context.newPage();
     checkStopping();
     console.log(`Escenario: ${name}. Solo datos simulados. Cierra el navegador o usa Ctrl+C para terminar.`);
-    console.log('Página local: ' + origin + '/portal-academico/');
-    await page.goto(origin + '/portal-academico/');
+    const initialPath = scenarios[name].admin ? '/admin/login_admin.html' : '/portal-academico/';
+    console.log('Local: ' + origin + initialPath);
+    await page.goto(origin + initialPath);
     await Promise.race([disconnected, stopped]);
   } finally {
     try { await closeBrowser(); }

@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { user } = require('./mock-scenarios.cjs');
 const { createMockSession } = require('./mock-session.cjs');
+const { createMockAdmin } = require('./mock-admin.cjs');
 
 const backendOrigin = 'https://api.quynza.co';
 const courseIds = ['logica', 'micropython', 'iot'];
@@ -10,6 +11,7 @@ function createMockApi(scenario, frontendRoot) {
   const session = createMockSession(scenario);
   const structures = Object.fromEntries(courseIds.map(id => [id, JSON.parse(fs.readFileSync(
     path.join(frontendRoot, 'products', `curso_${id}`, 'contenido', `curso_${id}.json`), 'utf8'))]));
+  const admin = scenario.admin ? createMockAdmin(structures) : null;
   const rowsByUser = new Map();
   const rowsFor = userId => {
     if (!rowsByUser.has(userId)) rowsByUser.set(userId, Object.fromEntries(courseIds.map(id => [id, new Map()])));
@@ -26,6 +28,7 @@ function createMockApi(scenario, frontendRoot) {
   const response = (status, data) => ({ status, data });
   function endpoint(url, method) {
     const action = url.searchParams.get('action');
+    if (admin && admin.endpoint(url, method)) return true;
     return (url.pathname === '/api/register' && ['POST', 'GET'].includes(method)) ||
       (url.pathname === '/api/login' && ((method === 'GET' && action === 'session') ||
       (method === 'POST' && (action === null || action === 'logout')))) ||
@@ -35,6 +38,7 @@ function createMockApi(scenario, frontendRoot) {
   function handle(url, method, body, headers = { 'content-type': 'application/json' }) {
     if (!endpoint(url, method)) return null;
     if (scenario.unavailable) return { unavailable: true };
+    if (admin && admin.endpoint(url, method)) return admin.handle(url, method, body);
     if (url.pathname === '/api/register') {
       const actions = url.searchParams.getAll('action');
       if (actions.length && (actions.length !== 1 || actions[0] !== 'activate' ||

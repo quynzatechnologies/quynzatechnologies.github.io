@@ -1,5 +1,13 @@
 # Administración
 
+## Interfaz administrativa GEN-04.A
+
+El ingreso y las cuatro páginas existentes utilizan una identidad visual administrativa común. `admin/js/admin_shell.js` construye la cabecera y la navegación una sola vez; las páginas indican la sección activa mediante `data-section`. Estudiantes y Códigos son rótulos de funcionalidades próximas, sin acciones ni rutas. El resumen enlaza a Cursos, Mensajes y Analítica y deja espacio para indicadores futuros sin solicitar estadísticas nuevas.
+
+La estructura protegida permanece dentro de `#all`, oculta hasta que `QuynzaAuthGuard` confirme la sesión administrativa con el servidor. La identidad mostrada procede de esa sesión y se asigna como texto. El ingreso, cierre, coordinación y expiración siguen utilizando `QuynzaSession`, el cliente API y los controladores existentes. Los formularios, tablas, gráficos y editor de las secciones conservan sus operaciones anteriores.
+
+La revisión visual, con teclado y en pantallas pequeñas queda pendiente. La previsualización aislada y sus credenciales ficticias se describen en [devtools](../devtools/README.md); no verifica el backend ni las credenciales reales.
+
 El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/README.md) es la autoridad de contratos HTTP, autenticación del servidor y persistencia.
 
 ## Consistencia administrativa

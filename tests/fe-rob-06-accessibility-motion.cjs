@@ -71,7 +71,7 @@ test('desplazamiento consulta preferencia y protege continuaciones', () => {
 });
 test('tabla administrativa conserva foco solo al reemplazarlo', () => {
   const source = read('admin/js/messages_admin.js');
-  assert.match(source, /container\.contains\(document\.activeElement\)[\s\S]*?getElementById\("refresh-messages"\)\.focus\(\)/);
+  assert.match(source, /container\.contains\(document\.activeElement\)[\s\S]*?nodoMensaje\("refresh-messages"\)\.focus\(\)/);
   assert.match(read('admin/messages_admin.html'), /<button id="refresh-messages" type="button"/);
   const sidebar = read('js/sidebar_nav.js');
   assert.match(sidebar, /submenu\.contains\(document\.activeElement\).*button\.focus\(\)/);

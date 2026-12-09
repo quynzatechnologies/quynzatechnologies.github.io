@@ -393,3 +393,9 @@ El inventario de R2 usa Git para incluir archivos registrados y nuevos no ignora
 `node tests/gen-04a-admin-interface.cjs` comprueba estructura y rutas, controles, contratos de sesión, accesibilidad básica, reglas responsive y aislamiento de las fixtures administrativas. Es una prueba automatizada local, no acredita el aspecto, el teclado, el lector de pantalla ni el backend real. En esta intervención no se ejecutaron suites por restricción de ejecución; las comprobaciones realizadas se limitan a sintaxis, inspección estática y `git diff --check`.
 
 Para la revisión manual posterior, usar el escenario `admin-local` descrito en [devtools](../devtools/README.md). Comprobar ingreso erróneo y correcto, navegación y sección activa, cierre e ingreso posterior, cursos y mensajes ficticios, estados de estadísticas, foco con teclado y anchos de escritorio y móvil. Los recursos CDN bloqueados pueden limitar la presentación y los gráficos.
+
+## GEN-04.B: mensajes administrativos
+
+Se preparó `node tests/gen-04b-admin-messages.cjs` para comprobar estructura, indicadores, orden, búsqueda, filtros, detalle como texto, lectura, eliminación, confirmación, consulta vacía, errores, respuestas inesperadas, operaciones inciertas, concurrencia, cambios de contexto y fixtures. Se adaptaron pruebas históricas que dependían de la tabla o de una única fixture. Estas pruebas son simuladas y no acreditan el comportamiento del servicio real.
+
+Por restricción de esta intervención no se ejecutaron suites ni se abrió un navegador. Quedan pendientes GEN-04.B y las regresiones GEN-04.A, FE-ROB-04.D/06 e INT-02.3/03.5A/08B. En `admin-local`, revisar además filtros y fechas, estados vacío y de error, selección sin marcar como leído, lectura y eliminación, HTML aparente, textos largos, foco y navegación con teclado y lector de pantalla, móvil, movimiento reducido y cambios de sesión entre pestañas. La inspección estática y la sintaxis no sustituyen esa validación.

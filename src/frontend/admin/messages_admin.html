@@ -14,19 +14,6 @@
 
     <title>Mensajes de Contacto - Panel Admin</title>
 
-    <style>
-        body.protegido { display: none; }
-        table td { vertical-align: middle !important; }
-        .message-body {
-            max-width: 350px;
-            white-space: pre-wrap;
-            overflow-wrap: break-word;
-        }
-        .unread-row {
-            background: #fff8e1 !important;
-            font-weight: bold;
-        }
-    </style>
     <script src="/js/api_client.js" defer></script>
     <script src="/js/auth_session.js" defer></script>
     <script src="/js/auth_guard.js" defer></script>
@@ -95,44 +82,33 @@
 
                         <div id="content" style="padding-bottom: 40px">
 
-                            <!-- FILTROS -->
-                            <div class="row" style="margin-bottom: 20px;">
-
-                                <div class="col-md-3">
-                                    <label for="search-input"><strong>Buscar:</strong></label>
-                                    <input id="search-input" type="text" class="form-control"
-                                           placeholder="Buscar por nombre, correo o mensaje...">
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label for="filter-subject"><strong>Motivo:</strong></label>
-                                    <select id="filter-subject" class="form-control">
-                                        <option value="">Todos</option>
-                                        <option value="soporte">Soporte</option>
-                                        <option value="información">Información</option>
-                                        <option value="cotización">Cotización</option>
-                                        <option value="otro">Otro</option>
-                                    </select>
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label for="filter-date-from"><strong>Fecha desde:</strong></label>
-                                    <input id="filter-date-from" type="date" class="form-control">
-                                </div>
-
-                                <div class="col-md-3">
-                                    <label for="filter-date-to"><strong>Fecha hasta:</strong></label>
-                                    <input id="filter-date-to" type="date" class="form-control">
-                                </div>
-
+                            <p class="messages-intro">Consulta y administra los mensajes recibidos desde los formularios de contacto.</p>
+                            <section class="messages-summary" aria-label="Resumen de mensajes recibidos en la consulta">
+                                <div><span>Disponibles</span><strong id="messages-total">—</strong></div>
+                                <div><span>Sin leer</span><strong id="messages-unread">—</strong></div>
+                                <div><span>Leídos</span><strong id="messages-read">—</strong></div>
+                            </section>
+                            <p class="messages-scope">Indicadores de los mensajes devueltos por la consulta; la respuesta podría ser parcial.</p>
+                            <section class="messages-filters" aria-label="Buscar y filtrar mensajes">
+                                <div><label for="search-input">Buscar</label><input id="search-input" type="search" class="form-control" placeholder="Nombre, correo, motivo o contenido"></div>
+                                <div><label for="filter-subject">Motivo</label><select id="filter-subject" class="form-control"><option value="">Todos</option><option value="soporte">Soporte</option><option value="información">Información</option><option value="cotización">Cotización</option><option value="otro">Otro</option></select></div>
+                                <div><label for="filter-read">Lectura</label><select id="filter-read" class="form-control"><option value="">Todos</option><option value="unread">Sin leer</option><option value="read">Leídos</option></select></div>
+                                <div><label for="filter-date-from">Fecha desde</label><input id="filter-date-from" type="date" class="form-control"></div>
+                                <div><label for="filter-date-to">Fecha hasta</label><input id="filter-date-to" type="date" class="form-control"></div>
+                            </section>
+                            <div class="messages-toolbar"><p id="messages-status" role="status" aria-live="polite">Esperando la sesión…</p><button id="refresh-messages" type="button" class="admin-button" onclick="cargarMensajes()">Actualizar mensajes</button></div>
+                            <div id="messages-workspace" class="messages-workspace">
+                                <section class="messages-list-panel" aria-labelledby="messages-list-title">
+                                    <h2 id="messages-list-title" tabindex="-1">Mensajes</h2>
+                                    <p id="messages-results" class="messages-results"></p>
+                                    <div id="messages-container"></div>
+                                </section>
+                                <section id="message-detail" class="message-detail" aria-labelledby="message-detail-title">
+                                    <button id="message-back" type="button" class="admin-button message-back">← Volver al listado</button>
+                                    <h2 id="message-detail-title" tabindex="-1">Detalle del mensaje</h2>
+                                    <div id="message-detail-content"><p>Selecciona un mensaje para leerlo.</p></div>
+                                </section>
                             </div>
-
-                            <p id="messages-status" role="status"></p>
-                            <button id="refresh-messages" type="button" onclick="cargarMensajes()">Actualizar mensajes</button>
-                            <div id="messages-container">
-                                <p>Cargando mensajes...</p>
-                            </div>
-
                         </div>
 
                     </div>

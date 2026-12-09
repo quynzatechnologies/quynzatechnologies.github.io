@@ -45,7 +45,7 @@ test('ingreso, controles funcionales y sesión existentes', () => {
   for (const id of ['tablaCursos', 'json-editor', 'btn-guardar-json', 'btn-validar-json', 'input-json-file']) assert.ok(html('courses').includes(`id="${id}"`));
   for (const id of ['search-input', 'filter-subject', 'filter-date-from', 'filter-date-to', 'refresh-messages', 'messages-container']) assert.ok(html('messages').includes(`id="${id}"`));
   for (const id of ['stats-status', 'chartCompletado', 'tablaRanking']) assert.ok(html('stats').includes(`id="${id}"`));
-  assert.match(read('src/frontend/admin/js/messages_admin.js'), /celda\.textContent\s*=\s*valor/);
+  assert.match(read('src/frontend/admin/js/messages_admin.js'), /elemento\.textContent\s*=\s*valor/);
   assert.doesNotMatch(html('dashboard'), /kpi_|chart|\/admin\/stats\?/);
 });
 
@@ -68,9 +68,9 @@ test('simulador: roles separados, mutaciones locales y rechazo por defecto', () 
   assert.equal(call('/api/admin/login?action=session').data.role, 'admin');
   assert.equal(call('/api/login?action=session').status, 401);
   assert.ok(call('/api/admin/courses?action=list').data.data.length);
-  assert.equal(call('/api/admin/messages/list').data.length, 1);
+  assert.ok(call('/api/admin/messages/list').data.length >= 3);
   assert.equal(call('/api/admin/messages/mark-read', 'POST', { id: 'demo-1' }).data.success, true);
-  assert.equal(call('/api/admin/messages/list').data[0].read, true);
+  assert.equal(call('/api/admin/messages/list').data.find(x => x.id === 'demo-1').read, true);
   assert.equal(call('/api/admin/stats?view=global').status, 200);
   assert.equal(api.endpoint(new URL(backendOrigin + '/api/admin/unknown'), 'GET'), false);
   call('/api/admin/login?action=logout', 'POST');

@@ -169,3 +169,7 @@ El backend actual establece `Retry-After`, pero no lo expone explícitamente med
 # GEN-04.A: estructura administrativa
 
 El ingreso administrativo, el resumen y las páginas existentes de cursos, mensajes y estadísticas comparten la nueva presentación administrativa. La navegación se genera desde un componente común y señala Estudiantes y Códigos como próximos, sin rutas ni acciones. El resumen no incorpora consultas ni indicadores nuevos. Se mantienen las guardas y los controladores existentes. El escenario local `admin-local` permite revisar el flujo con datos ficticios en memoria; sus límites y comandos figuran en [devtools](../devtools/README.md). La validación visual y funcional manual queda pendiente.
+
+# GEN-04.B: mensajes de contacto
+
+La gestión de mensajes conserva la estructura administrativa compartida y presenta indicadores limitados a la respuesta recibida, filtros, listado y detalle adaptable. Leer el detalle no modifica el estado; marcar como leído y eliminar usan los contratos existentes. El texto se muestra sin interpretar HTML y las respuestas obsoletas se descartan. No se introdujeron funciones de correo ni cambios de backend. Los límites de consulta y sesión se describen en [administración](administration.md#gen-04b-gestión-de-mensajes).

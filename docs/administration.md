@@ -30,3 +30,11 @@ El responsable comprobó satisfactoriamente el panel y las estadísticas y repor
 El ingreso administrativo y los filtros de mensajes cuentan con etiquetas asociadas. El mensaje de ingreso se expone como alerta. Cuando se reconstruye la tabla de mensajes con foco dentro de ella, este vuelve al botón de actualización; no se mueve el foco de otros controles. Los estados existentes de mensajes y cursos se conservan.
 
 Queda pendiente comprobar con teclado y lector de pantalla las operaciones, sus errores, filtros y editor JSON, incluyendo actualizaciones asíncronas y foco.
+
+## GEN-04.B: gestión de mensajes
+
+La consulta protegida `/admin/messages/list` devuelve un arreglo que la interfaz usa para el listado, el detalle y los indicadores de disponibles, sin leer y leídos. Los indicadores se refieren exclusivamente a esa respuesta, que podría ser parcial; no se supone un total global. En caso de error se retiran los datos y los indicadores quedan sin valor. No se añadió paginación remota ni se afirma que el arreglo sea una colección completa.
+
+El listado ordena primero las fechas válidas más recientes; las fechas ausentes o inválidas quedan al final. Permite buscar por nombre, correo, motivo y contenido, filtrar por motivo, lectura y fechas locales, y seleccionar un mensaje para ver sus campos y contenido completo. El detalle conserva saltos de línea y muestra el contenido como texto. Seleccionar no cambia la lectura: marcar como leído sigue siendo una acción explícita. La eliminación requiere confirmación. Una escritura incierta bloquea nuevas operaciones sobre ese mensaje hasta actualizar la consulta; se evitan solicitudes simultáneas y se descartan respuestas de una sesión o contexto anterior.
+
+Se conservan `QuynzaSession`, `QuynzaAuthGuard` y el cliente API centralizado. La revisión visual, de teclado y lector de pantalla en escritorio y móvil sigue pendiente; el simulador usa únicamente datos ficticios en memoria y no valida el servicio real.

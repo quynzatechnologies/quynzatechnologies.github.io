@@ -1,10 +1,14 @@
-﻿// Sesión y datos administrativos ficticios, aislados y efímeros.
+// Sesión y datos administrativos ficticios, aislados y efímeros.
 function createMockAdmin(structures) {
   let signedIn = false;
   let expiresAt = '';
   const user = { id: 'preview-admin-001', username: 'admin-demo' };
   const courses = new Map(Object.entries(structures).map(([course_id, json_data]) => [course_id, { course_id, json_data }]));
-  let messages = [{ id: 'demo-1', name: 'Visitante ficticio', email: 'demo@example.test', subject: 'información', message: 'Mensaje de ejemplo para la revisión local.', created_at: '2026-01-01T12:00:00Z', read: false }];
+  let messages = [
+    { id: 'demo-1', name: 'Visitante ficticio', email: 'demo@example.test', subject: 'información', message: 'Mensaje de ejemplo para la revisión local.', created_at: '2026-01-01T12:00:00Z', read: false },
+    { id: 'demo-2', name: 'Ángela & Tomás', email: 'ejemplo@example.test', subject: 'soporte', message: 'Primera línea con caracteres especiales: ñ, &, < y >.\nSegunda línea de una consulta ficticia.\n\n' + 'Texto largo de ejemplo para revisar el ajuste. '.repeat(35), created_at: '2026-02-03T14:30:00Z', read: true },
+    { id: 'demo-3', name: '<img src=x onerror=alert(1)>', email: 'seguridad@example.test', subject: 'otro', message: '<script>alert("solo texto")</script>\n<img src=x onerror=alert(1)>', created_at: '2026-03-10T09:00:00Z', read: false }
+  ];
   const views = new Set(['global', 'usuarios', 'lecciones-populares', 'lecciones-abandonadas', 'actividad-hora', 'actividad-dia', 'tiempo-lectura', 'ranking', 'ultima']);
   const reply = (status, data) => ({ status, data });
   function endpoint(url, method) {

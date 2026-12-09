@@ -63,7 +63,7 @@ Con las dependencias y la caché ya preparadas según las instrucciones anterior
 bash scripts/run_local.sh --scenario admin-local
 ```
 
-El lanzador abre el ingreso administrativo sin sesión. Usar **`admin-demo` / `admin-local`**, credenciales exclusivamente ficticias. El escenario conserva por separado la sesión de estudiante, inicialmente ausente. Permite probar el ingreso, cierre, listado y edición local de estructuras de cursos, lectura y eliminación de un mensaje ficticio y la página de estadísticas con respuestas vacías. Todo cambio vive en memoria y se descarta al cerrar el lanzador. Los cursos parten de los JSON locales; abrir un curso sigue requiriendo una sesión de estudiante.
+El lanzador abre el ingreso administrativo sin sesión. Usar **`admin-demo` / `admin-local`**, credenciales exclusivamente ficticias. El escenario conserva por separado la sesión de estudiante, inicialmente ausente. Permite probar el ingreso, cierre, listado y edición local de estructuras de cursos, lectura y eliminación de mensajes ficticios y la página de estadísticas con respuestas vacías. Todo cambio vive en memoria y se descarta al cerrar el lanzador. Los cursos parten de los JSON locales; abrir un curso sigue requiriendo una sesión de estudiante.
 
 El escenario no representa datos reales ni implementa Estudiantes o Códigos. Las estadísticas vacías corresponden solo a la fixture: el controlador existente puede mostrar ceros para el conjunto vacío. Chart.js, Bootstrap y otras bibliotecas externas fuera de la caché verificada se bloquean, por lo que la revisión de gráficas y estilos dependientes de CDN es limitada. El bloqueo por defecto, el proxy de rechazo y la interceptación siguen activos; no abrir la URL en otro navegador ni usar el modo `--static` para esta revisión.
 
@@ -109,3 +109,7 @@ Los tres escenarios de error solo alteran la activación; las consultas de sesi�
 En `activacion-limite`, comprobar el mensaje y la espera indicada por el simulador. En los dos escenarios inciertos comprobar respectivamente la actualización de derechos o la ausencia de cambios, sin afirmaciones sobre el consumo ni reintentos automáticos. Si falla la comprobación posterior de sesión, debe ocultarse el contenido protegido y ofrecerse una comprobación de solo lectura.
 
 El backend actual envía `Retry-After` pero no lo expone explícitamente en CORS; cuando el navegador no permita leerlo, el portal no inventa un intervalo. La simulación no acredita la correcta aplicación de la migración ni el funcionamiento del backend productivo. No introducir credenciales ni códigos reales en el simulador.
+
+### Mensajes GEN-04.B
+
+`admin-local` ofrece mensajes ficticios leídos y sin leer, contenido corto y largo, líneas múltiples, caracteres especiales y cadenas con apariencia de HTML. La consulta, el marcado y la eliminación se simulan únicamente en memoria; al cerrar el lanzador se descartan todos los cambios. El escenario no demuestra que la respuesta del backend real sea completa ni sustituye su validación.

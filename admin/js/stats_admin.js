@@ -28,7 +28,7 @@
   function cell(row, value, heading) { const el = document.createElement(heading ? 'th' : 'td'); if (heading) el.scope = 'row'; el.textContent = value; row.appendChild(el); }
   function option(select, value, label) { const el = document.createElement('option'); el.value = value; el.textContent = label; select.appendChild(el); }
   function create(guard) {
-    let revision = 0, data = null, catalog = new Map(), names = new Map(), expiryTimer;
+    let revision = 0, data = null, catalog = new Map(), names = new Map(), expiryTimer, curriculumPage = 1;
     const courseName = id => names.get(id) || id;
     const originalBlock = guard.block;
     guard.block = function (...args) { retire(); return originalBlock.apply(guard,args); };
@@ -65,14 +65,20 @@
       const term = $('curriculum-search').value.trim().toLocaleLowerCase('es'), sort = $('curriculum-sort').value;
       const rows = c ? c[modules ? 'modules' : 'lessons'].filter(l => l.title.toLocaleLowerCase('es').includes(term)) : [];
       rows.sort((a,b) => { if (sort === 'title' || !c.evaluable) return a.title.localeCompare(b.title,'es'); const key = sort === 'visitors' && modules ? 'visits' : sort; const x = a[key], y = b[key]; if (x === null) return y === null ? a.title.localeCompare(b.title,'es') : 1; if (y === null) return -1; return (sort === 'visitors' ? y-x : x-y) || a.title.localeCompare(b.title,'es'); });
+      const limit = Number($('curriculum-limit').value), pages = Math.max(1,Math.ceil(rows.length / limit));
+      curriculumPage = Math.min(curriculumPage,pages);
+      const start = (curriculumPage - 1) * limit, visible = rows.slice(start,start + limit);
+      $('curriculum-page').textContent = `Página ${curriculumPage} de ${pages} · ${rows.length ? start + 1 : 0}–${Math.min(start + limit,rows.length)} de ${rows.length} resultados`;
+      $('curriculum-prev').disabled = curriculumPage === 1;
+      $('curriculum-next').disabled = curriculumPage === pages;
       $('curriculum-comparison').replaceChildren();
-      for (const l of rows) {
+      for (const l of visible) {
         const panel = document.createElement('div'); panel.className = 'analytics-comparison-row';
         const title = document.createElement('strong'); title.textContent = l.title; panel.appendChild(title);
         const population = document.createElement('span'); population.textContent = modules ? 'Pares elegibles: ' + (l.lesson_enrollments ?? 'No evaluable') + ' · Visitas: ' + (l.visits ?? 'No evaluable') : 'Población elegible: ' + l.enrolled + ' · Visitantes: ' + (l.visitors ?? 'No evaluable'); panel.appendChild(population);
         metric(panel,'Alcance',c.evaluable ? l.reach_rate : null,'reach'); metric(panel,'Finalización entre visitantes',c.evaluable ? l.completion_among_visitors : null,'completion'); $('curriculum-comparison').appendChild(panel);
       }
-      for (const l of rows) { const tr = document.createElement('tr'); const values = modules ? [l.title,l.enabled_lessons,l.enrolled,l.lesson_enrollments,l.visits,l.completions,fmt(l.reach_rate),fmt(l.completion_among_visitors)] : [l.title,l.enrolled,l.visitors,l.completed,l.visited_not_completed,fmt(l.reach_rate),fmt(l.completion_among_visitors)]; values.forEach((v,i) => cell(tr,v === null ? 'No evaluable' : String(v),i === 0)); body.appendChild(tr); }
+      for (const l of visible) { const tr = document.createElement('tr'); const values = modules ? [l.title,l.enabled_lessons,l.enrolled,l.lesson_enrollments,l.visits,l.completions,fmt(l.reach_rate),fmt(l.completion_among_visitors)] : [l.title,l.enrolled,l.visitors,l.completed,l.visited_not_completed,fmt(l.reach_rate),fmt(l.completion_among_visitors)]; values.forEach((v,i) => cell(tr,v === null ? 'No evaluable' : String(v),i === 0)); body.appendChild(tr); }
       $('curriculum-empty').hidden = rows.length > 0;
     }
     function metric(parent, label, value, kind) {
@@ -113,6 +119,7 @@
     }
     async function load() {
       const id = guard.identity(); if (!id || !guard.isAuthorized()) { retire(); return; }
+      curriculumPage = 1;
       scheduleExpiry(id);
       const current = ++revision, course = $('filter-course').value, period = Number($('filter-period').value);
       clear(); $('stats-status').textContent = 'Cargando analítica…';
@@ -138,8 +145,11 @@
     $('analytics-export').addEventListener('click',exportCsv);
     $('analytics-filters').addEventListener('submit',e => { e.preventDefault(); load(); });
     for (const id of ['filter-course','filter-period']) $(id).addEventListener('change',load);
-    for (const id of ['curriculum-course','curriculum-view','curriculum-sort']) $(id).addEventListener('change',renderCurriculum);
-    $('curriculum-search').addEventListener('input',renderCurriculum);
+    const resetCurriculum = () => { curriculumPage = 1; renderCurriculum(); };
+    for (const id of ['curriculum-course','curriculum-view','curriculum-sort','curriculum-limit']) $(id).addEventListener('change',resetCurriculum);
+    $('curriculum-search').addEventListener('input',resetCurriculum);
+    $('curriculum-prev').addEventListener('click',() => { if (curriculumPage > 1) { curriculumPage--; renderCurriculum(); } });
+    $('curriculum-next').addEventListener('click',() => { if (!$('curriculum-next').disabled) { curriculumPage++; renderCurriculum(); } });
     window.addEventListener('storage',e => { if (e.key === 'quynza-session-generation-admin' || e.key === 'quynza-logout-blocked-admin') retire(); });
     window.addEventListener('pagehide',retire);
     return {load, retire};

@@ -1,10 +1,12 @@
 (function(window,document){
  'use strict';
  const $=id=>document.getElementById(id), names={iot:'IoT',micropython:'MicroPython',logica:'Lógica Digital'};
- const date=x=>x===null?'—':new Intl.DateTimeFormat('es-CO',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(x));
- const localDate=x=>x===null?'—':new Intl.DateTimeFormat('es-CO',{dateStyle:'medium',timeZone:'America/Bogota'}).format(new Date(x));
+ // PostgreSQL JSON timestamps can end in an hour-only UTC offset (+00).
+ const timestamp=x=>typeof x==='string'?x.replace(/([T ][^ ]*[+-]\d{2})$/,'$1:00'):x;
+ const date=x=>x===null?'—':new Intl.DateTimeFormat('es-CO',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(timestamp(x)));
+ const localDate=x=>x===null?'—':new Intl.DateTimeFormat('es-CO',{dateStyle:'medium',timeZone:'America/Bogota'}).format(new Date(timestamp(x)));
  const count=x=>Number.isSafeInteger(x)&&x>=0;
- const validList=d=>d && d.totals && ['registered','unused','used'].every(k=>count(d.totals[k])) && d.totals.registered===d.totals.unused+d.totals.used && count(d.total) && count(d.page) && d.limit===20 && Array.isArray(d.items) && d.items.length<=20 && d.items.every(x=>x && typeof x.id==='string' && /^[1-9]\d*$/.test(x.id) && typeof x.equipment==='string' && typeof x.product==='string' && x.masked_code==='••••••••' && typeof x.used==='boolean' && [x.created_at,x.sold_at,x.used_at].every(v=>v===null || (typeof v==='string' && Number.isFinite(Date.parse(v)))) && (x.corrected_used_at===null || (typeof x.corrected_used_at==='string' && /^\d{4}-\d{2}-\d{2}$/.test(x.corrected_used_at) && Number.isFinite(Date.parse(x.corrected_used_at)))) && typeof x.version==='string' && /^(0|[1-9]\d{0,18})$/.test(x.version));
+ const validList=d=>d && d.totals && ['registered','unused','used'].every(k=>count(d.totals[k])) && d.totals.registered===d.totals.unused+d.totals.used && count(d.total) && count(d.page) && d.limit===20 && Array.isArray(d.items) && d.items.length<=20 && d.items.every(x=>x && typeof x.id==='string' && /^[1-9]\d*$/.test(x.id) && typeof x.equipment==='string' && typeof x.product==='string' && x.masked_code==='••••••••' && typeof x.used==='boolean' && [x.created_at,x.sold_at,x.used_at].every(v=>v===null || (typeof v==='string' && Number.isFinite(Date.parse(timestamp(v))))) && (x.corrected_used_at===null || (typeof x.corrected_used_at==='string' && /^\d{4}-\d{2}-\d{2}$/.test(x.corrected_used_at) && Number.isFinite(Date.parse(x.corrected_used_at)))) && typeof x.version==='string' && /^(0|[1-9]\d{0,18})$/.test(x.version));
  const validProducts=d=>Array.isArray(d) && d.every(p=>p && ['QMT-020','QLT-010'].includes(p.id) && Array.isArray(p.courses) && p.courses.every(x=>Object.hasOwn(names,x)));
  function create(guard){
   let page=1,busy=false,retired=false,revision=0,products=[],timer;

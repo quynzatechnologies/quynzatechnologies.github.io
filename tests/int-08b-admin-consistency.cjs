@@ -43,10 +43,10 @@ class AnalyticsElement {
     set innerHTML(value) { throw Error('innerHTML inseguro: '+value); }
 }
 function analyticsEnv() {
-    const ids=['stats-content','stats-status','analytics-reference','analytics-activity','analytics-summary','analytics-states','analytics-stacked','analytics-courses','analytics-comparison','curriculum-comparison','analytics-export','curriculum-head','curriculum-body','curriculum-description','curriculum-caption','curriculum-empty','analytics-filters','filter-course','filter-period','curriculum-course','curriculum-view','curriculum-search','curriculum-sort'];
+    const ids=['stats-content','stats-status','analytics-reference','analytics-activity','analytics-summary','analytics-states','analytics-stacked','analytics-courses','analytics-comparison','curriculum-comparison','analytics-export','curriculum-head','curriculum-body','curriculum-description','curriculum-caption','curriculum-empty','analytics-filters','filter-course','filter-period','curriculum-course','curriculum-view','curriculum-search','curriculum-sort','curriculum-limit','curriculum-page','curriculum-prev','curriculum-next'];
     const selects=new Set(['filter-course','filter-period','curriculum-course','curriculum-view','curriculum-sort']);
     const nodes=Object.fromEntries(ids.map(id=>[id,new AnalyticsElement(selects.has(id)?'select':'div')]));
-    nodes['filter-period'].value='30'; nodes['curriculum-view'].value='lessons'; nodes['curriculum-sort'].value='title';
+    nodes['filter-period'].value='30'; nodes['curriculum-view'].value='lessons'; nodes['curriculum-sort'].value='title'; nodes['curriculum-limit'].value='10';
     const document={getElementById:id=>nodes[id],createElement:tag=>new AnalyticsElement(tag),addEventListener(){}};
     const pending=[], calls=[], listeners={}, identity={user:{id:'admin'},expiresAt:'2099-01-01T00:00:00Z'};
     let authorized=true;

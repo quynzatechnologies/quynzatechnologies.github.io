@@ -16,9 +16,9 @@ class Element {
   fire(type) { return this.events[type]({preventDefault(){}}); }
 }
 function setup() {
-  const ids=['stats-content','stats-status','analytics-reference','analytics-activity','analytics-summary','analytics-states','analytics-stacked','analytics-courses','analytics-comparison','curriculum-comparison','analytics-export','curriculum-head','curriculum-body','curriculum-description','curriculum-caption','curriculum-empty','analytics-filters','filter-course','filter-period','curriculum-course','curriculum-view','curriculum-search','curriculum-sort'];
+  const ids=['stats-content','stats-status','analytics-reference','analytics-activity','analytics-summary','analytics-states','analytics-stacked','analytics-courses','analytics-comparison','curriculum-comparison','analytics-export','curriculum-head','curriculum-body','curriculum-description','curriculum-caption','curriculum-empty','analytics-filters','filter-course','filter-period','curriculum-course','curriculum-view','curriculum-search','curriculum-sort','curriculum-limit','curriculum-page','curriculum-prev','curriculum-next'];
   const nodes=Object.fromEntries(ids.map(id=>[id,new Element(id.includes('course') && !id.includes('analytics-courses') || ['filter-period','curriculum-view','curriculum-sort'].includes(id) ? 'select':'div')]));
-  nodes['filter-period'].value='30'; nodes['curriculum-view'].value='lessons'; nodes['curriculum-sort'].value='title';
+  nodes['filter-period'].value='30'; nodes['curriculum-view'].value='lessons'; nodes['curriculum-sort'].value='title'; nodes['curriculum-limit'].value='10';
   const document={getElementById:id=>nodes[id],createElement:tag=>new Element(tag),addEventListener(){}};
   const listeners={}, identity={user:{id:'admin'},expiresAt:'2099-01-01T00:00:00Z'}, pending=[];
   let authorized=true, catalog=[], exported;
@@ -115,4 +115,21 @@ test('títulos de contenido y cursos se insertan como texto',async()=>{
   const lesson=x.nodes['curriculum-body'].children.find(row=>row.children[0].textContent===attack).children[0];
   assert.match(course.textContent,/<img/); assert.equal(course.children.length,0);
   assert.equal(lesson.textContent,attack); assert.equal(lesson.children.length,0);
+});
+
+test('paginación curricular sincroniza vistas y exporta todos los resultados filtrados',async()=>{
+  const x=setup(), data=academic(null,30), course=data.courses[0], template=course.lessons[0];
+  course.lessons=Array.from({length:25},(_,i)=>({...template,id:'l'+i,title:'Lección '+String(i+1).padStart(2,'0'),reach_rate:i}));
+  const p=x.controller.load(); x.resolve(0,data); await p; await new Promise(resolve=>setImmediate(resolve));
+  const titles=()=>x.nodes['curriculum-body'].children.map(row=>row.children[0].textContent);
+  const comparison=()=>x.nodes['curriculum-comparison'].children.map(row=>row.children[0].textContent);
+  assert.equal(titles().length,10); assert.deepEqual(comparison(),titles()); assert.match(x.nodes['curriculum-page'].textContent,/1–10 de 25/);
+  x.nodes['curriculum-next'].fire('click'); assert.equal(titles()[0],'Lección 11'); assert.deepEqual(comparison(),titles());
+  x.nodes['analytics-export'].fire('click'); const csv=await x.exported().text(); assert.match(csv,/Lección 01/); assert.match(csv,/Lección 25/);
+  x.nodes['curriculum-limit'].value='20'; x.nodes['curriculum-limit'].fire('change'); assert.equal(titles().length,20); assert.match(x.nodes['curriculum-page'].textContent,/1–20 de 25/);
+  x.nodes['curriculum-next'].fire('click'); assert.equal(titles().length,5);
+  x.nodes['curriculum-sort'].value='reach_rate'; x.nodes['curriculum-sort'].fire('change'); assert.match(x.nodes['curriculum-page'].textContent,/Página 1/);
+  x.nodes['curriculum-search'].value='25'; x.nodes['curriculum-search'].fire('input'); assert.deepEqual(titles(),['Lección 25']); assert.deepEqual(comparison(),titles());
+  x.nodes['curriculum-search'].value='ausente'; x.nodes['curriculum-search'].fire('input'); assert.match(x.nodes['curriculum-page'].textContent,/0–0 de 0/); assert.equal(x.nodes['curriculum-next'].disabled,true);
+  x.nodes['curriculum-view'].value='modules'; x.nodes['curriculum-view'].fire('change'); assert.match(x.nodes['curriculum-page'].textContent,/Página 1/);
 });

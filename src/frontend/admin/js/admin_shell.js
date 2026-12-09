@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     "use strict";
     const shell = document.getElementById("admin-shell");
     const navigation = document.getElementById("admin-navigation");
@@ -7,7 +7,7 @@
         ["dashboard", "Resumen", "/admin/dashboard_admin.html"],
         ["courses", "Cursos", "/admin/courses_admin.html"],
         ["students", "Estudiantes", "/admin/students_admin.html"],
-        ["codes", "Códigos", null],
+        ["codes", "Códigos", "/admin/codes_admin.html"],
         ["messages", "Mensajes", "/admin/messages_admin.html"],
         ["stats", "Analítica", "/admin/stats_admin.html"]
     ];

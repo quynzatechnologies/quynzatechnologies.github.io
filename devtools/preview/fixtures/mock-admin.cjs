@@ -2,6 +2,7 @@
 const curriculum = require('./mock-curriculum.cjs');
 const { academic } = require('./mock-analytics.cjs');
 const { createMockStudents } = require('./mock-students.cjs');
+const { createMockCodes } = require('./mock-codes.cjs');
 function createMockAdmin(structures, scenario = {}, session, rowsFor) {
   let signedIn = false;
   let expiresAt = '';
@@ -9,6 +10,7 @@ function createMockAdmin(structures, scenario = {}, session, rowsFor) {
   const courses = new Map(Object.entries(structures).map(([course_id, json_data]) => [course_id, { course_id, json_data, updated_at: null }]));
   const lifecycleKey = '_quynza_course_lifecycle';
   const statusOf = data => data[lifecycleKey]?.status || 'active';
+  const codes = session ? createMockCodes(session) : null;
   const students = session && rowsFor ? createMockStudents(structures, session, rowsFor) : null;
   const demo = id => ({id,titulo:id,estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]});
   for (const [id,status] of [['ejemplo-borrador','draft'],['ejemplo-archivado','archived']]) {
@@ -30,7 +32,7 @@ function createMockAdmin(structures, scenario = {}, session, rowsFor) {
       (url.pathname === '/api/admin/courses_upload' && method === 'POST') ||
       (url.pathname === '/api/admin/messages/list' && method === 'GET') ||
       (['/api/admin/messages/mark-read', '/api/admin/messages/delete'].includes(url.pathname) && method === 'POST') ||
-      (url.pathname === '/api/admin/stats' && ((method === 'GET' && views.has(url.searchParams.get('view'))) || (['GET','POST'].includes(method) && url.searchParams.get('view') === 'students-v1')));
+      (url.pathname === '/api/admin/stats' && ((method === 'GET' && views.has(url.searchParams.get('view'))) || (['GET','POST'].includes(method) && ['students-v1','codes-v1'].includes(url.searchParams.get('view')))));
   }
   function handle(url, method, body) {
     if (!endpoint(url, method)) return null;
@@ -45,6 +47,7 @@ function createMockAdmin(structures, scenario = {}, session, rowsFor) {
       return signedIn && Date.now() < Date.parse(expiresAt) ? reply(200, { role: 'admin', user, expiresAt }) : reply(401, { error: 'Sesión no disponible' });
     }
     if (!signedIn || Date.now() >= Date.parse(expiresAt)) return reply(401, { error: 'Sesión no disponible' });
+    if (url.pathname === '/api/admin/stats' && url.searchParams.get('view') === 'codes-v1') return codes ? codes.handle(url,method,body) : reply(503,{error:'Códigos no disponible'});
     if (url.pathname === '/api/admin/stats' && url.searchParams.get('view') === 'students-v1') return students ? students.handle(url,method,body) : reply(503,{error:'Estudiantes no disponible'});
     if (url.pathname === '/api/admin/stats') {
       if (url.searchParams.get('view') !== 'academic-v1') return reply(200, {data: []});

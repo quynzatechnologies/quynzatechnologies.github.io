@@ -70,3 +70,5 @@ Pendiente comprobar con teclado, navegador y lector de pantalla el foco, los anu
 # GEN-04.C
 
 Las reglas de disponibilidad, progreso y la política sin conexión se describen en [GEN-04.C](gen-04c-availability.md).
+
+GEN-04.H registra códigos comerciales en la tabla existente; el registro académico y la activación adicional siguen consumiendo los códigos y asignando derechos mediante sus operaciones atómicas. La fecha de venta es opcional y no condiciona el canje. GEN-04.G y GEN-04.H están pendientes de aplicación y validación productiva; GEN-03.I.1 ya fue aplicada y sus permisos efectivos verificados durante el cierre de GEN-03.

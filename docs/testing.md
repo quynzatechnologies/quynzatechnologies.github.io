@@ -455,3 +455,9 @@ GEN-04.H prepara `tests/gen-04h-codes.cjs` para protección, filtros, duplicados
 ### GEN-04.H.R1 — edición de fechas
 
 Se ampliaron las pruebas focalizadas de códigos para formato, campos prohibidos, identidad, conflictos, resultados inciertos, corrección y restauración de la fecha original, y simulación. No se ejecutaron suites, SQL ni navegador. Quedan pendientes la ejecución de las pruebas focalizadas, revisión de teclado y móvil, y en PostgreSQL aislado: permisos efectivos, auditoría y rollback, carrera con registro/activación, zona horaria, migración y compatibilidad PostgREST. Revisar además conservación de derechos y progreso y resultados inciertos tras fallos de red.
+
+## GEN-04.I · Pruebas preparadas
+
+`tests/gen-04i-admin-overview.cjs` cubre presentación de cero, no evaluable y error parcial, deduplicación, pérdida de sesión, validación del contrato y mutaciones en `admin-local`. La suite de backend `tests/gen-04i-admin-overview.test.js` cubre agregados, guardas, productos dinámicos, consistencia con GEN-04.E, vacíos y fallos parciales. No se ejecutaron durante esta intervención. En el cierre integrado ejecutar las pruebas focalizadas y revisar posibles expectativas históricas de la pantalla previa.
+
+Compatibilidad histórica pendiente: `tests/int-03.5a-admin-auth.cjs`, caso P23, construye un DOM mínimo para el antiguo saludo del dashboard y no incluye los controles ni el contenedor requeridos por el nuevo controlador. Deberá actualizarse su doble durante estabilización. La aserción GEN-04.A que prohibía indicadores en el HTML describe la etapa anterior y debe revisarse cuando se consoliden las expectativas; no se ejecutaron estas pruebas para confirmar otros efectos.

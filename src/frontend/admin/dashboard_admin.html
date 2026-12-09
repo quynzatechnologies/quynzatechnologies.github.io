@@ -75,12 +75,14 @@
     <div class="admin-layout"><div id="admin-navigation"></div>
     <main id="admin-main" class="admin-main" tabindex="-1">
         <div class="admin-page-heading"><p class="admin-eyebrow">Administración / Resumen</p><h1>Resumen</h1><p>Bienvenido, <span id="admin-name"></span>. Gestiona la plataforma desde un solo lugar.</p></div>
-        <section aria-labelledby="admin-access-title"><h2 id="admin-access-title">Espacios de trabajo</h2><div class="admin-cards">
-            <a class="admin-card" href="/admin/courses_admin.html"><span class="admin-card__number">01</span><h3>Cursos</h3><p>Consulta y administra las estructuras de los cursos.</p><span class="admin-card__link">Administrar cursos →</span></a>
-            <a class="admin-card" href="/admin/messages_admin.html"><span class="admin-card__number">02</span><h3>Mensajes</h3><p>Revisa los mensajes de contacto y su estado.</p><span class="admin-card__link">Gestionar mensajes →</span></a>
-            <a class="admin-card" href="/admin/stats_admin.html"><span class="admin-card__number">03</span><h3>Analítica</h3><p>Consulta las estadísticas disponibles de la plataforma.</p><span class="admin-card__link">Ver estadísticas →</span></a>
-        </div></section>
-        <section class="admin-overview-note" aria-labelledby="overview-title"><p class="admin-eyebrow">Vista general</p><h2 id="overview-title">Información de la plataforma</h2><p>Este espacio está preparado para incorporar indicadores de la plataforma en una próxima etapa.</p></section>
+        <div class="overview-toolbar"><p id="overview-updated">Sin actualización.</p><button id="overview-refresh" class="admin-button admin-button--primary" type="button">Actualizar</button></div>
+        <p id="overview-status" role="status" aria-live="polite"></p>
+        <div id="overview-content" hidden>
+          <section aria-labelledby="overview-general-title"><h2 id="overview-general-title">Estado general</h2><div id="overview-cards" class="overview-grid"></div></section>
+          <section class="overview-panel" aria-labelledby="overview-academic-title"><h2 id="overview-academic-title">Resumen académico</h2><p>Actividad de los últimos 30 días; avance y finalización sobre matrículas evaluables.</p><div id="overview-academic" class="overview-metrics"></div><a href="/admin/stats_admin.html">Profundizar en analítica →</a></section>
+          <section class="overview-panel" aria-labelledby="overview-products-title"><h2 id="overview-products-title">Utilización de códigos por producto</h2><p>La utilización representa códigos canjeados, no ventas, estudiantes ni matrículas.</p><div id="overview-products"></div></section>
+        </div>
+        <section class="overview-panel" aria-labelledby="overview-actions-title"><h2 id="overview-actions-title">Acciones rápidas</h2><div class="overview-actions"><a class="admin-button" href="/admin/codes_admin.html#nuevo">Registrar un código</a><a class="admin-button" href="/admin/students_admin.html">Gestionar estudiantes</a><a class="admin-button" href="/admin/courses_admin.html">Gestionar cursos</a><a class="admin-button" href="/admin/messages_admin.html">Consultar mensajes</a><a class="admin-button" href="/admin/stats_admin.html">Consultar analítica</a></div></section>
     </main></div>
 </div>
 </body>

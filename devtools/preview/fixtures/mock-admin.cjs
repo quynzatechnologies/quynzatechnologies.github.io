@@ -3,6 +3,7 @@ const curriculum = require('./mock-curriculum.cjs');
 const { academic } = require('./mock-analytics.cjs');
 const { createMockStudents } = require('./mock-students.cjs');
 const { createMockCodes } = require('./mock-codes.cjs');
+const { products: productCatalog } = require('./mock-scenarios.cjs');
 function createMockAdmin(structures, scenario = {}, session, rowsFor) {
   let signedIn = false;
   let expiresAt = '';
@@ -23,7 +24,7 @@ function createMockAdmin(structures, scenario = {}, session, rowsFor) {
     { id: 'demo-2', name: 'Ángela & Tomás', email: 'ejemplo@example.test', subject: 'soporte', message: 'Primera línea con caracteres especiales: ñ, &, < y >.\nSegunda línea de una consulta ficticia.\n\n' + 'Texto largo de ejemplo para revisar el ajuste. '.repeat(35), created_at: '2026-02-03T14:30:00Z', read: true },
     { id: 'demo-3', name: '<img src=x onerror=alert(1)>', email: 'seguridad@example.test', subject: 'otro', message: '<script>alert("solo texto")</script>\n<img src=x onerror=alert(1)>', created_at: '2026-03-10T09:00:00Z', read: false }
   ];
-  const views = new Set(['academic-v1', 'global', 'usuarios', 'lecciones-populares', 'lecciones-abandonadas', 'actividad-hora', 'actividad-dia', 'tiempo-lectura', 'ranking', 'ultima']);
+  const views = new Set(['overview-v1', 'academic-v1', 'global', 'usuarios', 'lecciones-populares', 'lecciones-abandonadas', 'actividad-hora', 'actividad-dia', 'tiempo-lectura', 'ranking', 'ultima']);
   const reply = (status, data) => ({ status, data });
   function endpoint(url, method) {
     const action = url.searchParams.get('action');
@@ -49,6 +50,18 @@ function createMockAdmin(structures, scenario = {}, session, rowsFor) {
     if (!signedIn || Date.now() >= Date.parse(expiresAt)) return reply(401, { error: 'Sesión no disponible' });
     if (url.pathname === '/api/admin/stats' && url.searchParams.get('view') === 'codes-v1') return codes ? codes.handle(url,method,body) : reply(503,{error:'Códigos no disponible'});
     if (url.pathname === '/api/admin/stats' && url.searchParams.get('view') === 'students-v1') return students ? students.handle(url,method,body) : reply(503,{error:'Estudiantes no disponible'});
+    if (url.pathname === '/api/admin/stats' && url.searchParams.get('view') === 'overview-v1') {
+      if ([...url.searchParams.keys()].some(k=>k!=='view' || url.searchParams.getAll(k).length!==1)) return reply(400,{error:'Filtro inválido'});
+      const studentData=students?.handle(new URL('http://local/api/admin/stats?view=students-v1&action=list'), 'GET').data?.data;
+      const academicData=students?.academic(null,30), summary=academicData?.summary;
+      const courseTotals={total:courses.size,active:0,draft:0,archived:0};for(const row of courses.values())courseTotals[statusOf(row.json_data)]++;
+      const allCodes=session?.allCodes() || [], products=new Map(Object.keys(productCatalog).map(id=>[id,{id,name:null,registered:0,unused:0,used:0}]));
+      for(const code of allCodes){if(!products.has(code.product))products.set(code.product,{id:code.product,name:null,registered:0,unused:0,used:0});const p=products.get(code.product);p.registered++;p[code.used?'used':'unused']++;}
+      const ratio=(a,b)=>b?a/b*100:null, list=[...products.values()].sort((a,b)=>a.id.localeCompare(b.id)).map(p=>({...p,utilization:ratio(p.used,p.registered)}));
+      const used=allCodes.filter(c=>c.used).length, read=messages.filter(m=>m.read).length;
+      const sections={students:studentData?.totals || null,courses:scenario.courseReadError?null:courseTotals,codes:{registered:allCodes.length,used,unused:allCodes.length-used,utilization:ratio(used,allCodes.length),products:list},messages:{total:messages.length,read,unread:messages.length-read},academic:scenario.analyticsError||!summary?null:{enrollments:summary.enrollments,recent_active_students:summary.recent_active_students,evaluable_enrollments:summary.evaluable_enrollments,average_progress:summary.average_progress,completed_enrollments:academicData.courses.reduce((n,c)=>n+c.states.completed,0),completion_rate:summary.completion_rate}};
+      return reply(200,{data:{version:'1',generated_at:new Date().toISOString(),consistency:'separate_reads_not_snapshot',sections}});
+    }
     if (url.pathname === '/api/admin/stats') {
       if (url.searchParams.get('view') !== 'academic-v1') return reply(200, {data: []});
       const course = url.searchParams.get('course'), period = url.searchParams.get('period') ?? '30';

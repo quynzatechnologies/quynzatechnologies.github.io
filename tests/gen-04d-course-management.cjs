@@ -39,6 +39,16 @@ test('simulador exige sesión administrativa antes de crear',()=>{
  const admin=createMockAdmin({});
  assert.equal(post(admin,{action:'create',course_id:'nuevo',json_data:course()}).status,401);
 });
+test('listado y ciclo de vida conservan currículo e historial configurado',()=>{
+ const admin=setup(), initial=admin.handle(url('courses?action=list'),'GET').data.data;
+ assert.ok(initial.some(row=>row.json_data._quynza_course_lifecycle?.status==='draft'));
+ assert.ok(initial.some(row=>row.json_data._quynza_course_lifecycle?.status==='archived'));
+ const original=admin.handle(url('courses?action=get&course_id=iot'),'GET').data.data;
+ const archived=post(admin,{action:'archive',course_id:'iot',expected_updated_at:original.updated_at}).data.data[0];
+ const restored=post(admin,{action:'restore',course_id:'iot',expected_updated_at:archived.updated_at}).data.data[0];
+ assert.deepEqual(restored.json_data.estructura,original.json_data.estructura);
+ assert.equal(restored.json_data._quynza_course_lifecycle.status,'draft');
+});
 test('dashboard conserva el derecho y oculta el enlace cuando el curso no está disponible',async()=>{
  const fs=require('node:fs'),vm=require('node:vm');
  const id={role:'student',user:{id:'42',username:'demo'},expiresAt:'2099-01-01T00:00:00Z',courseIds:['iot']};

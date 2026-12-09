@@ -14,52 +14,7 @@
 
     <title>Administrador de Cursos – Panel Admin</title>
 
-    <style>
-        body.protegido { display: none; }
-        .courses-layout {
-            margin-top: 20px;
-        }
-        .courses-list {
-            border-right: 1px solid #ddd;
-            padding-right: 15px;
-        }
-        .courses-list table {
-            width: 100%;
-        }
-        .courses-list th, .courses-list td {
-            padding: 6px;
-        }
-        #curriculum-tree { margin: 1rem 0; }
-        #curriculum-tree details, #curriculum-tree div { margin: .5rem 0; }
-        #curriculum-tree label { margin: 0 .5rem; font-weight: normal; }
-        .curriculum-children { padding-left: 1.25rem; border-left: 1px solid #aaa; }
-        #json-editor {
-            width: 100%;
-            font-family: monospace;
-            font-size: 12px;
-            padding: 8px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            resize: vertical;
-        }
-        #validation-results {
-            margin-top: 10px;
-            padding: 10px;
-            border-radius: 4px;
-            background: #f7f9fc;
-            border: 1px solid #e4e7eb;
-        }
-        #validation-results ul {
-            margin-bottom: 5px;
-        }
-        #course-summary {
-            margin-top: 10px;
-            font-size: 13px;
-        }
-        #course-summary li {
-            margin-bottom: 3px;
-        }
-    </style>
+    <link rel="stylesheet" href="/admin/courses.css">
     <script src="/js/api_client.js" defer></script>
     <script src="/js/auth_session.js" defer></script>
     <script src="/js/auth_guard.js" defer></script>
@@ -125,93 +80,22 @@
 
                 <div id="content-curso">
 
-                    <!-- Breadcrumb y título -->
-                    <div class="admin-page-heading"><p class="admin-eyebrow">Administración / Cursos</p><h1>Cursos</h1></div>
-
-                    <!-- CONTENIDO PRINCIPAL -->
-                    <div id="content" style="padding-bottom: 40px">
-
-                        <div class="row courses-layout">
-
-                            <!-- LISTA DE CURSOS -->
-                            <div class="col-md-4 courses-list">
-                                <h3>Cursos</h3>
-                                <button type="button" id="new-course" class="btn btn-primary btn-sm">Nuevo curso</button>
-                                <div id="new-course-form" hidden>
-                                    <label for="course-id-register">Identificador</label><input id="course-id-register" class="form-control" placeholder="ejemplo">
-                                    <label for="course-name-register">Nombre</label><input id="course-name-register" class="form-control">
-                                    <p>Prepare el curriculo visualmente o pegue o importe un JSON antes de registrar.</p>
-                                    <button type="button" id="prepare-course" class="btn btn-default btn-sm">Preparar curso</button>
-                                </div>
-                                <label for="course-search">Buscar</label><input id="course-search" class="form-control" type="search">
-                                <label for="course-filter">Estado</label><select id="course-filter" class="form-control"><option value="">Todos</option><option value="draft">Borrador</option><option value="active">Activo</option><option value="archived">Archivado</option></select>
-                                <p style="font-size: 13px;">Selecciona un curso para ver y validar su JSON maestro.</p>
-
-                                <label for="course-selector">Seleccionar curso</label>
-                                <select id="course-selector" class="form-control"><option value="">Selecciona un curso</option></select>
-                                <p id="courses-status" role="status"></p>
-                                <table class="table table-striped" id="tablaCursos">
-                                    <thead>
-                                        <tr>
-                                            <th>Curso / identificador</th>
-                                            <th>Estado / curriculo</th>
-                                            <th>Última actualización</th>
-                                            <th></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <!-- Se llena por JS -->
-                                    </tbody>
-                                </table>
-
-                                <button id="btn-recargar-cursos" class="btn btn-default btn-sm">
-                                    Recargar lista
-                                </button>
-                            </div>
-
-                            <!-- DETALLE / EDITOR -->
-                            <div class="col-md-8">
-                                <h3>Detalle del curso seleccionado</h3>
-                                <p id="curso-seleccionado-label" style="font-size: 13px; color: #555;">
-                                    Ningún curso seleccionado.
-                                </p>
-
-                                <ul id="course-summary">
-                                    <!-- Resumen del análisis (se rellena por JS) -->
-                                </ul>
-
-                                <p id="draft-status" role="status">Sin cambios pendientes.</p>
-                                <p id="availability-summary" aria-live="polite"></p>
-                                <details id="server-version" hidden><summary>Versión consultada en el servidor</summary><pre id="server-version-json"></pre></details>
-                                <div id="curriculum-tree" aria-label="Currículo del curso"></div>
-                                <details>
-                                    <summary>Editor JSON avanzado</summary>
-                                    <label for="json-editor"><strong>JSON maestro del curso</strong></label>
-                                    <textarea id="json-editor" rows="20" placeholder="Selecciona un curso para ver su JSON" disabled></textarea>
-                                </details>
-
-                                <div style="margin-top: 10px;">
-                                    <button id="btn-validar-json" class="btn btn-primary btn-sm" disabled>Validar JSON</button>
-                                    <button id="btn-guardar-json" class="btn btn-success btn-sm" disabled>Guardar cambios</button>
-                                    <button id="btn-revertir-json" class="btn btn-default btn-sm" disabled>Revertir cambios</button>
-                                    <button id="btn-probar-curso" class="btn btn-info btn-sm" disabled>Abrir curso</button>
-                                    <button id="btn-upload-json" class="btn btn-warning btn-sm" disabled>
-                                        Subir JSON (archivo)
-                                    </button>
-
-                                    <input type="file" id="input-json-file" accept=".json"
-                                        style="display:none;" />
-                                </div>
-
-                                <p>Abrir el curso requiere una sesión de estudiante.</p>
-                                <div id="validation-results" style="margin-top: 15px; display: none;">
-                                    <!-- Resultados de validación -->
-                                </div>
-                            </div>
-
-                        </div>
-
-                    </div> <!-- #content -->
+                    <div class="admin-page-heading courses-heading"><div><p class="admin-eyebrow">Administración / Cursos</p><h1>Cursos</h1><p>Administre el currículo y la disponibilidad de sus cursos.</p></div><button type="button" id="new-course" class="admin-button admin-button--primary">Nuevo curso</button></div>
+                    <p id="courses-status" role="status" aria-live="polite"></p>
+                    <section id="courses-list-view" aria-label="Listado de cursos">
+                        <div class="courses-summary" aria-label="Cursos por estado"><div><span>Activos</span><strong id="courses-active">0</strong></div><div><span>Borradores</span><strong id="courses-draft">0</strong></div><div><span>Archivados</span><strong id="courses-archived">0</strong></div></div>
+                        <div id="new-course-form" class="courses-panel" hidden><h2>Preparar curso</h2><div class="courses-filters"><label for="course-id-register">Identificador<input id="course-id-register" class="form-control" placeholder="ejemplo"></label><label for="course-name-register">Nombre<input id="course-name-register" class="form-control"></label></div><p>Prepare el currículo visualmente o importe un JSON antes de registrar.</p><button type="button" id="prepare-course" class="admin-button admin-button--primary">Preparar curso</button></div>
+                        <div class="courses-filters"><label for="course-search">Buscar<input id="course-search" class="form-control" type="search" placeholder="Nombre o identificador"></label><label for="course-filter">Estado<select id="course-filter" class="form-control"><option value="">Todos</option><option value="draft">Borrador</option><option value="active">Activo</option><option value="archived">Archivado</option></select></label><button type="button" id="btn-recargar-cursos" class="admin-button">Recargar lista</button></div>
+                        <div class="courses-table"><table id="tablaCursos"><caption>Catálogo de cursos</caption><thead><tr><th scope="col">Curso</th><th scope="col">Estado y currículo</th><th scope="col">Última actualización</th><th scope="col">Acciones</th></tr></thead><tbody></tbody></table></div>
+                    </section>
+                    <section id="course-editor-view" class="courses-panel" aria-labelledby="course-editor-heading" hidden>
+                        <button type="button" id="course-back" class="admin-button">← Volver al listado</button><h2 id="course-editor-heading">Administración del curso</h2><p id="curso-seleccionado-label">Ningún curso seleccionado.</p><ul id="course-summary"></ul>
+                        <p id="draft-status" role="status">Sin cambios pendientes.</p><p id="availability-summary" aria-live="polite"></p>
+                        <details id="server-version" hidden><summary>Versión consultada en el servidor</summary><pre id="server-version-json"></pre></details>
+                        <h3>Currículo y disponibilidad</h3><p>La disponibilidad efectiva depende también de los elementos superiores. Cambiar un padre conserva la configuración individual de sus descendientes.</p><div id="curriculum-tree" aria-label="Currículo del curso"></div>
+                        <details class="course-json"><summary>Editor JSON avanzado</summary><label for="json-editor">JSON maestro del curso</label><textarea id="json-editor" rows="20" placeholder="Selecciona un curso para ver su JSON" disabled></textarea><button id="btn-upload-json" class="admin-button" disabled>Importar JSON</button><input type="file" id="input-json-file" accept=".json" hidden></details>
+                        <div class="course-actions"><button id="btn-guardar-json" class="admin-button admin-button--primary" disabled>Guardar cambios</button><button id="btn-revertir-json" class="admin-button" disabled>Descartar cambios</button><button id="btn-validar-json" class="admin-button" disabled>Validar JSON</button><button id="btn-probar-curso" class="admin-button" disabled>Abrir curso</button></div><p>Abrir el curso requiere una sesión de estudiante.</p><div id="validation-results" style="display:none"></div>
+                    </section>
 
                 </div> <!-- #content-curso -->
 

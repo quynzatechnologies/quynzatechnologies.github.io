@@ -173,3 +173,12 @@ El ingreso administrativo, el resumen y las páginas existentes de cursos, mensa
 # GEN-04.B: mensajes de contacto
 
 La gestión de mensajes conserva la estructura administrativa compartida y presenta indicadores limitados a la respuesta recibida, filtros, listado y detalle adaptable. Leer el detalle no modifica el estado; marcar como leído y eliminar usan los contratos existentes. El texto se muestra sin interpretar HTML y las respuestas obsoletas se descartan. No se introdujeron funciones de correo ni cambios de backend. Los límites de consulta y sesión se describen en [administración](administration.md#gen-04b-gestión-de-mensajes).
+
+## GEN-04.F: analítica académica
+
+La vista consume el contrato consolidado `academic-v1`, con curso y periodo de 7, 30 o 90 días. Las cuentas registradas son globales; derechos, matrículas y actividad corresponden a la selección. El periodo afecta solo a la actividad reciente, no al avance acumulado. Se muestran estados de matrícula, comparación de cursos y detalle de lecciones y módulos con búsqueda y ordenación. Los valores nulos y cursos no evaluables se distinguen de cero; las barras HTML tienen cantidades y las secciones detalladas disponen de tablas. No se infieren sesiones, tiempo de estudio, abandono ni dificultad a partir de la última visita. La metodología y las definiciones completas de la interfaz figuran en [administración](administration.md).
+
+Las consultas paginadas del motor son lecturas separadas y **no constituyen una instantánea transaccional única**. La validación integrada y visual queda pendiente; el escenario local es exclusivamente ficticio.
+# GEN-04.F.R1
+
+La administración de cursos separa listado y editor, con estados, búsqueda, navegación y acciones explícitas. Se mantiene el JSON avanzado y la protección de versiones. El resumen administrativo evita el estiramiento vertical provocado por la regla global de `main` como cuadrícula. La analítica usa HTML accesible sin dependencias gráficas adicionales y conserva `academic-v1`.

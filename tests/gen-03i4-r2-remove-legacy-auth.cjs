@@ -32,7 +32,13 @@ function once(source, oldValue, newValue) {
 }
 function unchanged(file) {
   if (/\.(?:html|js|cjs|css|json|md|txt)$/i.test(file) || file.endsWith('/.gitignore')) {
-    assert.equal(read(file), require('./helpers/gen-04c-historical.cjs')(file.slice('src/frontend/'.length), before(file)), file);
+    let expected = require('./helpers/gen-04c-historical.cjs')(file.slice('src/frontend/'.length), before(file));
+    if (file === 'src/frontend/js/academico/dashboard.js') {
+      expected = once(expected, '      const structure = await request(id, "/admin/courses?action=academic-get&course_id=" + encodeURIComponent(id));\n', '      link.hidden = true;\n      const structure = await request(id, "/admin/courses?action=academic-get&course_id=" + encodeURIComponent(id));\n');
+      expected = once(expected, '      const row = structure?.ok && structure.status === 200 && structure.data?.data;\n', '      if (structure?.status === 409 && structure.data?.code === "COURSE_UNAVAILABLE") {\n        progress.textContent = "Curso temporalmente no disponible. Conservas tu derecho de acceso."; totals(); return;\n      }\n      const row = structure?.ok && structure.status === 200 && structure.data?.data;\n');
+      expected = once(expected, '      link.textContent = (summary.completed === summary.total', '      link.hidden = false;\n      link.textContent = (summary.completed === summary.total');
+    }
+    assert.equal(read(file), expected, file);
   } else {
     const expected = execFileSync('git', ['show', `9795d83:${file}`], { cwd: repo, maxBuffer: 100 * 1024 * 1024 });
     assert.deepEqual(fs.readFileSync(path.join(repo, file)), expected, file);
@@ -72,6 +78,7 @@ test('portal y cargador solo contienen las retiradas autorizadas', () => {
   html = once(html, 'Activa JavaScript para usar el acceso académico. También puedes utilizar los accesos anteriores.', 'Activa JavaScript para usar el acceso académico.');
   const legacy = html.match(/    <details id="portal-legacy"[\s\S]*?    <\/details>\n/);
   assert.ok(legacy); html = once(html, legacy[0], '');
+  for (const course of courses) html = once(html, `<a class="button button--primary" href="/products/curso_${course}/contenido/">`, `<a class="button button--primary" hidden href="/products/curso_${course}/contenido/">`);
   assert.equal(read('src/frontend/portal-academico/index.html'), html);
   let portal = before('src/frontend/js/academico/portal.js');
   for (const line of ['    const legacy = document.getElementById("portal-legacy");\n', '        legacy.hidden = false;\n', '        legacy.hidden = true;\n']) portal = once(portal, line, '');

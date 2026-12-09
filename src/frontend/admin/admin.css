@@ -28,6 +28,8 @@ a:hover { color: #0c3942; }
 .admin-nav__item--upcoming { color: #617478; font-weight: 400; }
 .admin-nav__badge { font-size: .63rem; font-weight: 700; }
 .admin-main { min-width: 0; padding: clamp(1.25rem, 3vw, 3rem); }
+/* La regla global `main { display:grid }` estira las filas del resumen. */
+.admin-main { display: block; }
 .admin-main .main, .admin-main .div-content, .admin-main #content-curso, .admin-main #content { width: auto; max-width: none; margin: 0; padding-left: 0; padding-right: 0; }
 .admin-main h1, .admin-main h2, .admin-main h3, .admin-login h1, .admin-login h2 { color: var(--petrol); font-family: var(--font-heading); }
 .admin-page-heading { margin-bottom: 2rem; }

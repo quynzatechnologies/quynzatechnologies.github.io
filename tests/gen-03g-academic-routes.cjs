@@ -46,18 +46,22 @@ test('guardas, controladores y contenido ajeno a los enlaces permanecen íntegro
   assert.deepEqual(changed, allowed);
   // El alcance administrativo de G se conserva entre sus referencias originales.
   assert.equal(execFileSync('git', ['diff', '--name-only', '4443844', '4fa789b342c2b50597c171c3bbaebb817c6654d1', '--', 'src/frontend/admin'], {cwd:repo,encoding:'utf8'}).trim(), '');
-  // GEN-04.A/B cambió administración posteriormente. La referencia fija incorpora
-  // esas intervenciones; GEN-04.C se aplica mediante bloques exactos y revisables.
+  // La referencia fija incorpora GEN-04.A/B; el registro fijo aplica los cambios
+  // autorizados posteriores y conserva la comparación integral del directorio.
   const baseline = '86d66f4f6b4d97a28a2f8773190f04e5f7bfa162';
   const dir = 'src/frontend/admin';
   const tracked = execFileSync('git', ['ls-tree','-r','-z','--name-only',baseline,'--',dir], {cwd:repo,encoding:'utf8'}).split('\0').filter(Boolean).sort();
   const current = execFileSync('git', ['ls-files','--cached','--others','--exclude-standard','-z','--',dir], {cwd:repo,encoding:'utf8'}).split('\0').filter(Boolean).sort();
-  assert.deepEqual(current, tracked);
-  const withGen04c = require('./helpers/gen-04c-historical.cjs');
+  const authorized = require('./helpers/gen-04-admin-authorized.json');
+  const added = Object.keys(authorized.added).sort();
+  assert.deepEqual(added, ['src/frontend/admin/analytics.css', 'src/frontend/admin/courses.css']);
+  assert.deepEqual(current, [...tracked, ...added].sort());
+  const withGen04 = require('./helpers/gen-04-admin-historical.cjs');
   for (const file of tracked) {
     const previous = execFileSync('git',['show',baseline+':'+file],{cwd:repo,encoding:'utf8'}).replace(/\r\n/g,'\n');
-    assert.equal(read(file.slice('src/frontend/'.length)), withGen04c(file.slice('src/frontend/'.length), previous), file);
+    assert.equal(read(file.slice('src/frontend/'.length)), withGen04(file, previous), file);
   }
+  for (const file of added) assert.equal(read(file.slice('src/frontend/'.length)), authorized.added[file], file);
   for (const c of courses) {
     const js = read(`js/loader_${c}.js`);
     for (const token of ['updatePrevNext', 'loadInitialLesson', 'onpopstate']) assert.ok(js.includes(token), c + ': ' + token);

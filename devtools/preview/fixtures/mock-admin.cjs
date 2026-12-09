@@ -1,5 +1,6 @@
 // Sesión y datos administrativos ficticios, aislados y efímeros.
 const curriculum = require('./mock-curriculum.cjs');
+const { academic } = require('./mock-analytics.cjs');
 function createMockAdmin(structures, scenario = {}) {
   let signedIn = false;
   let expiresAt = '';
@@ -17,7 +18,7 @@ function createMockAdmin(structures, scenario = {}) {
     { id: 'demo-2', name: 'Ángela & Tomás', email: 'ejemplo@example.test', subject: 'soporte', message: 'Primera línea con caracteres especiales: ñ, &, < y >.\nSegunda línea de una consulta ficticia.\n\n' + 'Texto largo de ejemplo para revisar el ajuste. '.repeat(35), created_at: '2026-02-03T14:30:00Z', read: true },
     { id: 'demo-3', name: '<img src=x onerror=alert(1)>', email: 'seguridad@example.test', subject: 'otro', message: '<script>alert("solo texto")</script>\n<img src=x onerror=alert(1)>', created_at: '2026-03-10T09:00:00Z', read: false }
   ];
-  const views = new Set(['global', 'usuarios', 'lecciones-populares', 'lecciones-abandonadas', 'actividad-hora', 'actividad-dia', 'tiempo-lectura', 'ranking', 'ultima']);
+  const views = new Set(['academic-v1', 'global', 'usuarios', 'lecciones-populares', 'lecciones-abandonadas', 'actividad-hora', 'actividad-dia', 'tiempo-lectura', 'ranking', 'ultima']);
   const reply = (status, data) => ({ status, data });
   function endpoint(url, method) {
     const action = url.searchParams.get('action');
@@ -41,7 +42,13 @@ function createMockAdmin(structures, scenario = {}) {
       return signedIn && Date.now() < Date.parse(expiresAt) ? reply(200, { role: 'admin', user, expiresAt }) : reply(401, { error: 'Sesión no disponible' });
     }
     if (!signedIn || Date.now() >= Date.parse(expiresAt)) return reply(401, { error: 'Sesión no disponible' });
-    if (url.pathname === '/api/admin/stats') return reply(200, { data: [] });
+    if (url.pathname === '/api/admin/stats') {
+      if (url.searchParams.get('view') !== 'academic-v1') return reply(200, {data: []});
+      const course = url.searchParams.get('course'), period = url.searchParams.get('period') ?? '30';
+      if ([...url.searchParams.keys()].some(k => !['view','course','period'].includes(k) || url.searchParams.getAll(k).length !== 1) || (course !== null && !['iot','logica','micropython'].includes(course)) || !['7','30','90'].includes(period)) return reply(400,{error:'Filtro inválido'});
+      if (scenario.analyticsError) return reply(503,{error:'Analítica no disponible',code:'ACADEMIC_ANALYTICS_UNAVAILABLE',availability:'unavailable'});
+      return reply(200,{data:academic(course,Number(period))});
+    }
     if (url.pathname === '/api/admin/messages/list') return reply(200, messages);
     if (url.pathname.startsWith('/api/admin/messages/')) {
       const message = messages.find(row => row.id === body?.id);

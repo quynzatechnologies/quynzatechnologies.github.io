@@ -88,7 +88,7 @@ test('simulador administrativo aísla sesión, validación, guardado y conflicto
 });
 test('controles explícitos y las tres aulas usan el currículo disponible', () => {
  const html = source('admin/courses_admin.html'), admin = source('admin/js/courses_admin.js');
- for (const id of ['course-selector','curriculum-tree','json-editor','btn-guardar-json','btn-revertir-json','draft-status']) assert.ok(html.includes(`id="${id}"`));
+ for (const id of ['course-back','curriculum-tree','json-editor','btn-guardar-json','btn-revertir-json','draft-status']) assert.ok(html.includes(`id="${id}"`));
  for (const expected of ['beforeunload','renderizarBorrador','expected_updated_at','uncertainCourses']) assert.ok(admin.includes(expected));
  for (const id of ['iot','logica','micropython']) assert.ok(source(`js/loader_${id}.js`).includes('QuynzaCourseData.available(result.data)'));
 });
@@ -147,6 +147,18 @@ test('JSON, editor visual, archivo y descarte comparten un borrador sin escritur
  const body=JSON.parse(e.calls.find(call=>call.options.method==='POST').options.body);
  assert.equal(body.expected_updated_at,version1); assert.equal(body.json_data.metadata.preservada,'archivo');
  assert.equal(e.run('currentCourseVersion'),version2); assert.equal(e.run('borradorPendiente()'),false);
+});
+
+test('volver al listado protege el borrador y conserva la disponibilidad individual', async () => {
+ const e=adminEditor(path=>adminResponse(path.includes('list')?[]:courseRow()));
+ await e.handlers.DOMContentLoaded(); await e.context.seleccionarCurso('iot');
+ assert.equal(e.get('courses-list-view').hidden,true); assert.equal(e.get('course-editor-view').hidden,false);
+ const parent=e.get('curriculum-tree').querySelectorAll('input').find(input=>input.dataset.nodeId==='modulo');
+ parent.checked=true; parent.handlers.change();
+ const draft=JSON.parse(e.get('json-editor').value); assert.equal(draft.estructura[1].items[0].enabled,true); assert.equal(draft.estructura[1].items[1].enabled,false);
+ e.allow(false); e.get('course-back').handlers.click(); assert.equal(e.get('course-editor-view').hidden,false);
+ e.allow(true); e.get('course-back').handlers.click(); assert.equal(e.get('courses-list-view').hidden,false); assert.equal(e.get('course-editor-view').hidden,true);
+ assert.equal(e.calls.filter(call=>call.options.method==='POST').length,0);
 });
 
 test('rechazo de guardado conserva el JSON y permite corregirlo', async () => {

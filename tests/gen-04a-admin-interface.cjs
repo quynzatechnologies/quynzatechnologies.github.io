@@ -14,8 +14,15 @@ test('estructura protegida y controles compartidos', () => {
     const page = html(name);
     for (const token of ['id="all" hidden', 'id="auth-guard-status"', 'id="auth-guard-retry"', '/js/api_client.js', '/js/auth_session.js', '/js/auth_guard.js', '/admin/js/logout_admin.js', `/admin/js/${name}_admin.js`, '/admin/js/admin_shell.js', 'id="admin-main"', 'id="admin-navigation"']) assert.ok(page.includes(token), name + ': ' + token);
     assert.match(page, new RegExp(`data-section="${name}"`));
-    assert.match(page, /#all\[hidden\][\s\S]*?display:\s*none\s*!important/);
+    assert.match(page, /<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']\/admin\/admin\.css["'][^>]*>/i);
+    assert.doesNotMatch(page, /data-auth-role=["'](?!admin["'])/);
   }
+  assert.match(read('src/frontend/admin/admin.css'), /(?:^|})\s*\[hidden\]\s*\{\s*display:\s*none\s*!important\s*;?\s*\}/m);
+  const guard = read('src/frontend/js/auth_guard.js');
+  assert.match(guard, /dataset\.authRole\s*\|\|\s*"admin"/);
+  assert.match(guard, /if \(content\) content\.hidden = true/);
+  assert.match(guard, /getSession\(role\)/);
+  assert.match(guard, /document\.getElementById\("all"\)\.hidden = false/);
   assert.match(shell, /cerrarSesionAdmin\(\)/);
   assert.match(shell, /aria-current/);
   assert.match(shell, /Saltar al contenido/);
@@ -41,10 +48,11 @@ test('ingreso, controles funcionales y sesión existentes', () => {
   assert.match(login, /id="admin-login-error" role="alert"/);
   assert.match(read('src/frontend/admin/js/login_admin.js'), /QuynzaSession\.login\("admin"/);
   assert.match(read('src/frontend/admin/js/logout_admin.js'), /QuynzaSession\.logout\("admin"/);
-  for (const name of ['courses', 'messages', 'stats']) assert.match(read(`src/frontend/admin/js/${name}_admin.js`), /QuynzaAuthGuard\.request/);
+  for (const name of ['courses', 'messages']) assert.match(read(`src/frontend/admin/js/${name}_admin.js`), /QuynzaAuthGuard\.request/);
+  assert.match(read('src/frontend/admin/js/stats_admin.js'), /guard\.request\(/);
   for (const id of ['tablaCursos', 'json-editor', 'btn-guardar-json', 'btn-validar-json', 'input-json-file']) assert.ok(html('courses').includes(`id="${id}"`));
   for (const id of ['search-input', 'filter-subject', 'filter-date-from', 'filter-date-to', 'refresh-messages', 'messages-container']) assert.ok(html('messages').includes(`id="${id}"`));
-  for (const id of ['stats-status', 'chartCompletado', 'tablaRanking']) assert.ok(html('stats').includes(`id="${id}"`));
+  for (const id of ['stats-status', 'analytics-states', 'analytics-courses', 'curriculum-body']) assert.ok(html('stats').includes(`id="${id}"`));
   assert.match(read('src/frontend/admin/js/messages_admin.js'), /elemento\.textContent\s*=\s*valor/);
   assert.doesNotMatch(html('dashboard'), /kpi_|chart|\/admin\/stats\?/);
 });

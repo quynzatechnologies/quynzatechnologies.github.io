@@ -12,7 +12,7 @@ El [backend](https://github.com/quynza-sys/backend_quynza_pages/blob/develop/REA
 
 ## Consistencia administrativa
 
-Los filtros de mensajes interpretan las fechas en la zona local del navegador, desde la medianoche inicial inclusiva hasta la medianoche del dia posterior exclusiva; las fechas de mensajes invalidas no coinciden cuando hay filtros temporales. Las estadisticas convierten los valores numericos validos antes de calcular y rechazan indices temporales incompatibles. Los identificadores se conservan sin conversion.
+Los filtros de mensajes interpretan las fechas en la zona local del navegador, desde la medianoche inicial inclusiva hasta la medianoche del dia posterior exclusiva; las fechas de mensajes invalidas no coinciden cuando hay filtros temporales. La analítica académica valida los tipos del contrato consolidado; los identificadores se conservan como texto.
 
 La zona usada depende de la configuracion del navegador y los cambios de zona horaria o reglas historicas del sistema pueden alterar la presentacion. Las pruebas son simuladas, sin servicios ni navegador real; no verifican los datos reales del backend, la disponibilidad de Chart.js ni el comportamiento visual.
 
@@ -22,7 +22,7 @@ El panel permite consultar y registrar explícitamente el JSON de un curso, vali
 
 ## Adaptación responsive administrativa (FE-ROB-04.D)
 
-El panel conserva las páginas y controles existentes. La cabecera permite que el título y el cierre de sesión se ajusten; el campo de registro, el editor JSON y sus acciones respetan el ancho disponible. La lista de cursos y las tablas estadísticas tienen desplazamiento horizontal local; el contenedor de mensajes desplaza su tabla generada dinámicamente y permite partir textos largos. Las rejillas de indicadores y gráficas pueden contraerse sin cambiar la configuración ni los datos de Chart.js. Los breakpoints específicos utilizados son 991 y 767 px, además de la rejilla Bootstrap existente. No se cambiaron las operaciones ni los scripts administrativos.
+El panel conserva las páginas y controles existentes. La cabecera permite que el título y el cierre de sesión se ajusten; el campo de registro, el editor JSON y sus acciones respetan el ancho disponible. La lista de cursos y las tablas estadísticas tienen desplazamiento horizontal local; el contenedor de mensajes desplaza su tabla generada dinámicamente y permite partir textos largos. Las rejillas de indicadores pueden contraerse y las tablas desplazan su contenido localmente. Los breakpoints específicos utilizados son 991 y 767 px, además de la rejilla Bootstrap existente. No se cambiaron las operaciones ni los scripts administrativos.
 
 El responsable comprobó satisfactoriamente el panel y las estadísticas y reportó validación visual y responsive satisfactoria. Véanse los límites de evidencia en [pruebas](testing.md).
 # FE-ROB-06: formularios y foco
@@ -43,3 +43,18 @@ Se conservan `QuynzaSession`, `QuynzaAuthGuard` y el cliente API centralizado. L
 Véanse las reglas del borrador, conflictos y disponibilidad en [GEN-04.C](gen-04c-availability.md).
 
 Para la gestión de cursos, el ciclo de vida, los derechos y la integración académica, véase [GEN-04.D](gen-04d-course-management.md).
+
+## GEN-04.F: analítica académica
+
+La página consulta exclusivamente `GET /api/admin/stats?view=academic-v1`, con `period=7|30|90` y `course` opcional. El periodo inicial es de 30 días y solo modifica estudiantes únicos con actividad reciente; el avance es acumulado. Los cursos se obtienen de la respuesta consolidada; el filtro del servidor admite IoT, Lógica y MicroPython, mientras que los demás cursos devueltos se muestran en el resumen general y el detalle curricular. La fecha de referencia se muestra en la zona de Bogotá. Actualizar o cambiar filtros descarta las respuestas anteriores; una respuesta inválida, un error de red o `503 ACADEMIC_ANALYTICS_UNAVAILABLE` se presenta sin inventar cifras. La guarda, identidad y coordinación de sesión existentes protegen la consulta y el contenido.
+
+Las cuentas registradas son globales; estudiantes con derechos y actividad reciente son personas únicas en la selección. Una matrícula representa un derecho vigente a un curso, incluidos cursos inactivos; las matrículas activas corresponden a cursos activos. La distribución suma matrículas sin iniciar, en progreso, completadas y no evaluables. El avance promedio y la tasa de finalización usan solo matrículas evaluables. Una matrícula no es evaluable si el curso no está activo o integrado, o no tiene lecciones habilitadas. Los indicadores nulos se muestran como no disponibles, no como cero. Las barras se acompañan de sus cantidades y las comparaciones y el currículo tienen tablas accesibles.
+
+En lecciones, alcance es visitantes con última visita registrada entre matriculados y finalización entre visitantes es la proporción de visitantes que completaron. Una finalización puede existir sin visita. En módulos se cuentan pares matrícula-lección y los módulos anidados se solapan. Las lecciones deshabilitadas o bajo ancestros deshabilitados no participan en el avance vigente, aunque sus visitas históricas pueden contribuir a actividad reciente. La actividad reciente usa la última visita registrada, incluidas lecciones históricas y cursos inactivos integrados con derecho vigente; no es un historial de eventos. No se deducen sesiones, tiempo acumulado, retención, abandono ni dificultad. La última actividad por curso corresponde a lecciones habilitadas y puede estar ausente.
+
+Las lecturas paginadas de GEN-04.E son operaciones separadas y **no constituyen una instantánea transaccional única**; cambios concurrentes pueden mezclar versiones. Los relojes de cliente de las visitas pueden ser incorrectos. El contrato y sus límites operativos completos se describen en `backend_quynza_pages/docs/gen-04e-academic-analytics.md`. El navegador no almacena persistentemente los agregados.
+# GEN-04.F.R1: cursos y analítica
+
+El catálogo muestra estados y filtros; «Administrar» abre una vista independiente del currículo. El regreso solicita descartar un borrador pendiente. Las casillas controlan la disponibilidad propia y la vista indica la disponibilidad efectiva heredada; deshabilitar un padre conserva los valores individuales de sus descendientes. Las transiciones de ciclo de vida siguen requiriendo confirmación y versión consultada.
+
+La analítica incorpora distribución por estado, comparaciones de cursos y barras de alcance y finalización por contenido. La tabla sigue disponible y los indicadores no evaluables no se representan como cero. El CSV se genera localmente a partir de los agregados y filtros visibles, protege frente a fórmulas y no incluye datos personales. Los nombres proceden del catálogo administrativo cuando está disponible; de lo contrario se muestra el identificador. Las comparaciones son exploratorias y no atribuyen abandono ni dificultad.

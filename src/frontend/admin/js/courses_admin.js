@@ -38,7 +38,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     }
 
-    document.getElementById("course-selector").addEventListener("change", event => seleccionarCurso(event.target.value));
+    document.getElementById("course-back").addEventListener("click", () => {
+        if (writingCourse) return;
+        if (borradorPendiente() && !confirm("Hay cambios pendientes. ¿Descartarlos y volver al listado?")) return;
+        ++selectionRevision; currentCourseId = null; currentJsonOriginal = null; courseReady = false;
+        document.getElementById("course-editor-view").hidden = true;
+        document.getElementById("courses-list-view").hidden = false;
+        document.getElementById("new-course").hidden = false;
+        document.getElementById("new-course").focus();
+    });
     document.getElementById("json-editor").addEventListener("input", renderizarBorrador);
     window.addEventListener("beforeunload", event => { if (borradorPendiente()) { event.preventDefault(); event.returnValue = ""; } });
 
@@ -107,11 +115,6 @@ async function cargarCursos() {
   status.textContent = courseError(result.ok ? {type:"unexpected"} : result) + " Se conserva la lista anterior, si existe."; return;
  }
  stateCourses = result.data.data;
- const selector = document.getElementById("course-selector");
- selector.replaceChildren();
- const placeholder = document.createElement("option"); placeholder.value = ""; placeholder.textContent = "Selecciona un curso"; selector.appendChild(placeholder);
- stateCourses.forEach(row => { const option = document.createElement("option"); option.value = row.course_id; option.textContent = inferCourseTitle(row.json_data, row.course_id); selector.appendChild(option); });
- selector.value = currentCourseId || "";
  renderizarCursos();
  status.textContent = "";
 }
@@ -119,18 +122,19 @@ async function cargarCursos() {
 function renderizarCursos() {
  const tbody = document.querySelector("#tablaCursos tbody"), term = document.getElementById("course-search").value.trim().toLocaleLowerCase(), filter = document.getElementById("course-filter").value;
  tbody.replaceChildren();
+ for (const status of ["active", "draft", "archived"]) document.getElementById("courses-" + status).textContent = String(stateCourses.filter(row => courseStatus(row.json_data) === status).length);
  const visible = stateCourses.filter(row => (!filter || courseStatus(row.json_data) === filter) && (row.course_id + " " + inferCourseTitle(row.json_data,row.course_id)).toLocaleLowerCase().includes(term));
  if (!visible.length) { const tr = document.createElement("tr"), td = document.createElement("td"); td.colSpan = 4; td.textContent = "No hay cursos para mostrar."; tr.append(td); tbody.append(tr); }
  visible.forEach(row => {
   const status = courseStatus(row.json_data), tr = document.createElement("tr"), name = document.createElement("td"), info = document.createElement("td"), date = document.createElement("td"), actions = document.createElement("td");
   name.textContent = inferCourseTitle(row.json_data,row.course_id) + " - " + row.course_id;
   const count = validarEstructuraCurso(row.json_data).summary.totalNodos;
-  info.textContent = (statusLabels[status] || "Estado desconocido") + " - " + count + " nodos";
+  const badge = document.createElement("span"); badge.className = "course-badge course-badge--" + (status || "unknown"); badge.textContent = statusLabels[status] || "Estado desconocido"; info.append(badge, document.createTextNode(" · " + count + " nodos curriculares"));
   if (status === "archived") { tr.className = "course-archived"; info.style.fontWeight = "bold"; }
   date.textContent = row.updated_at ? new Date(row.updated_at).toLocaleString("es-CO") : "-";
-  const edit = document.createElement("button"); edit.type="button"; edit.className="btn btn-xs btn-default"; edit.textContent="Editar"; edit.addEventListener("click",()=>seleccionarCurso(row.course_id)); actions.append(edit);
+  const edit = document.createElement("button"); edit.type="button"; edit.className="admin-button admin-button--primary"; edit.textContent="Administrar"; edit.addEventListener("click",()=>seleccionarCurso(row.course_id)); actions.append(edit);
   const options = status === "draft" ? [["publish","Publicar"],["archive","Archivar"]] : status === "active" ? [["archive","Archivar"]] : status === "archived" ? [["restore","Restaurar"]] : [];
-  options.forEach(([action,label]) => { const button = document.createElement("button"); button.type="button"; button.className="btn btn-xs btn-default"; button.textContent=label; button.addEventListener("click",()=>cambiarEstado(row,action)); actions.append(button); });
+  options.forEach(([action,label]) => { const button = document.createElement("button"); button.type="button"; button.className="admin-button course-action--" + action; button.textContent=label; button.addEventListener("click",()=>cambiarEstado(row,action)); actions.append(button); });
   tr.append(name,info,date,actions); tbody.append(tr);
  });
 }
@@ -167,11 +171,11 @@ function inferCourseTitle(json, fallbackId) {
    ============================================================ */
 
 async function seleccionarCurso(courseId) {
- if (writingCourse) { document.getElementById("course-selector").value = currentCourseId || ""; return; }
+ if (writingCourse) return;
  const preserveDraft = currentCourseId === courseId && uncertainCourses.has(courseId) && borradorPendiente();
  const retainedText = preserveDraft ? document.getElementById("json-editor").value : null;
- if (currentCourseId && borradorPendiente() && !preserveDraft && !confirm("Hay cambios pendientes. ¿Descartarlos para consultar otro curso?")) { document.getElementById("course-selector").value = currentCourseId; return; }
- if (!courseId) { document.getElementById("course-selector").value = currentCourseId || ""; return; }
+ if (currentCourseId && borradorPendiente() && !preserveDraft && !confirm("Hay cambios pendientes. ¿Descartarlos para consultar otro curso?")) return;
+ if (!courseId) return;
  const revision = ++selectionRevision; requestedCourseId = courseId; habilitarCurso(false);
  if (!validCourseId(courseId)) { document.getElementById("courses-status").textContent = "Identificador de curso inválido."; return; }
  const status = document.getElementById("courses-status"); status.textContent = "Consultando curso...";
@@ -189,9 +193,11 @@ async function seleccionarCurso(courseId) {
  document.getElementById("server-version").hidden = !preserveDraft;
  document.getElementById("server-version-json").textContent = preserveDraft ? JSON.stringify(data.json_data, null, 2) : "";
  document.getElementById("btn-guardar-json").textContent = "Guardar cambios";
- document.getElementById("curso-seleccionado-label").textContent = "Curso seleccionado: " + inferCourseTitle(currentJsonOriginal, courseId) + " (" + courseId + ")";
+ document.getElementById("curso-seleccionado-label").textContent = "Curso: " + inferCourseTitle(currentJsonOriginal, courseId) + " (" + courseId + ") · " + statusLabels[courseStatus(currentJsonOriginal)];
  document.getElementById("json-editor").value = preserveDraft ? retainedText : JSON.stringify(currentJsonOriginal, null, 2);
- document.getElementById("course-selector").value = courseId;
+ document.getElementById("courses-list-view").hidden = true;
+ document.getElementById("course-editor-view").hidden = false;
+ document.getElementById("new-course").hidden = true;
  expandedCurriculum.clear(); habilitarCurso(true); renderizarBorrador(); status.textContent = preserveDraft ? "Se conservó el borrador. Revise la versión consultada antes de volver a guardar." : ""; mostrarResultadosValidacion(validarEstructuraCurso(currentJsonOriginal));
 }
 
@@ -258,6 +264,9 @@ async function registrarCurso() {
   }
   uncertainCourses.delete(courseId);
  } else { ++selectionRevision; requestedCourseId = courseId; }
+ document.getElementById("courses-list-view").hidden = true;
+ document.getElementById("course-editor-view").hidden = false;
+ document.getElementById("new-course").hidden = true;
  courseMode = "create"; currentCourseId = courseId; currentCourseVersion = null;
  currentJsonOriginal = {id:courseId, titulo:title, estructura:[{id:"inicio",titulo:"Inicio",archivo:"index.html"}]};
  if (!preserve) document.getElementById("json-editor").value = JSON.stringify(currentJsonOriginal,null,2);
@@ -510,7 +519,7 @@ async function guardarCambiosJson() {
 }
 
 function revertirCambiosJson() {
-    if (!currentJsonOriginal) return;
+    if (!currentJsonOriginal || !confirm("¿Descartar los cambios pendientes?")) return;
     const editor = document.getElementById("json-editor");
     editor.value = JSON.stringify(currentJsonOriginal, null, 2);
     reviewServerVersion = false; document.getElementById("server-version").hidden = true;

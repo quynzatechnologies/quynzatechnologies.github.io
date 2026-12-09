@@ -63,9 +63,9 @@ Con las dependencias y la caché ya preparadas según las instrucciones anterior
 bash scripts/run_local.sh --scenario admin-local
 ```
 
-El lanzador abre el ingreso administrativo sin sesión. Usar **`admin-demo` / `admin-local`**, credenciales exclusivamente ficticias. El escenario conserva por separado la sesión de estudiante, inicialmente ausente. Permite probar el ingreso, cierre, listado y edición local de estructuras de cursos, lectura y eliminación de mensajes ficticios y la página de estadísticas con respuestas vacías. Todo cambio vive en memoria y se descarta al cerrar el lanzador. Los cursos parten de los JSON locales; abrir un curso sigue requiriendo una sesión de estudiante.
+El lanzador abre el ingreso administrativo sin sesión. Usar **`admin-demo` / `admin-local`**, credenciales exclusivamente ficticias. El escenario conserva por separado la sesión de estudiante, inicialmente ausente. Permite probar el ingreso, cierre, listado y edición local de estructuras de cursos, lectura y eliminación de mensajes ficticios y la página de analítica con agregados académicos ficticios. Todo cambio vive en memoria y se descarta al cerrar el lanzador. Los cursos parten de los JSON locales; abrir un curso sigue requiriendo una sesión de estudiante.
 
-El escenario no representa datos reales ni implementa Estudiantes o Códigos. Las estadísticas vacías corresponden solo a la fixture: el controlador existente puede mostrar ceros para el conjunto vacío. Chart.js, Bootstrap y otras bibliotecas externas fuera de la caché verificada se bloquean, por lo que la revisión de gráficas y estilos dependientes de CDN es limitada. El bloqueo por defecto, el proxy de rechazo y la interceptación siguen activos; no abrir la URL en otro navegador ni usar el modo `--static` para esta revisión.
+El escenario no representa datos reales ni implementa Estudiantes o Códigos. La analítica usa barras HTML y tablas sin dependencia de Chart.js; Bootstrap y otras bibliotecas externas fuera de la caché verificada se bloquean. El bloqueo por defecto, el proxy de rechazo y la interceptación siguen activos; no abrir la URL en otro navegador ni usar el modo `--static` para esta revisión.
 
 ## Credenciales y códigos de activación ficticios
 
@@ -118,3 +118,9 @@ El backend actual envía `Retry-After` pero no lo expone explícitamente en CORS
 El escenario `disponibilidad-curricular` modifica exclusivamente estructuras ficticias en memoria: deshabilita `inicio` y un módulo, conserva un hijo individualmente habilitado y conserva progreso histórico. Los cambios se pierden al reiniciar. El escenario administrativo usa versiones simuladas y valida el currículo antes de guardarlo.
 
 `admin-curriculo` ofrece ese árbol en el editor; `admin-curriculo-error-lectura`, `admin-curriculo-error-guardado` y `curriculo-error-lectura` simulan fallos aislados de las operaciones indicadas.
+
+### Analítica GEN-04.F
+
+Con la preparación local ya instalada, iniciar `bash scripts/run_local.sh --scenario admin-local`, ingresar con las credenciales ficticias indicadas y abrir Analítica. Los agregados en memoria incluyen los tres cursos, cuatro estudiantes únicos con cinco matrículas, avance desigual, una matrícula sin iniciar y otra completada, lecciones con diferente alcance, una finalización sin visita y un curso sin lecciones habilitadas con una matrícula no evaluable. Las fechas relativas permiten observar cero estudiantes activos en 7 días, uno en 30 y dos en 90. Cambiar curso y periodo, actualizar, buscar y ordenar lecciones y alternar módulos; las cifras son ficticias y no dependen de datos productivos ni de cambios en el editor.
+
+Para revisar el error certificado, iniciar `bash scripts/run_local.sh --scenario admin-analitica-error`; devuelve `503 ACADEMIC_ANALYTICS_UNAVAILABLE` solo en la consulta académica. El aislamiento de red y de sesiones es el mismo de `admin-local`. El simulador representa el contrato, no acredita consultas, permisos ni consistencia del backend; las lecturas paginadas reales no son una instantánea transaccional única.

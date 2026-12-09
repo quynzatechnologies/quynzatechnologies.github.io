@@ -467,3 +467,8 @@ Se ampliaron las pruebas focalizadas de códigos para formato, campos prohibidos
 `tests/gen-04i-admin-overview.cjs` cubre presentación de cero, no evaluable y error parcial, deduplicación, pérdida de sesión, validación del contrato y mutaciones en `admin-local`. La suite de backend `tests/gen-04i-admin-overview.test.js` cubre agregados, guardas, productos dinámicos, consistencia con GEN-04.E, vacíos y fallos parciales. No se ejecutaron durante esta intervención. En el cierre integrado ejecutar las pruebas focalizadas y revisar posibles expectativas históricas de la pantalla previa.
 
 Compatibilidad histórica pendiente: `tests/int-03.5a-admin-auth.cjs`, caso P23, construye un DOM mínimo para el antiguo saludo del dashboard y no incluye los controles ni el contenedor requeridos por el nuevo controlador. Deberá actualizarse su doble durante estabilización. La aserción GEN-04.A que prohibía indicadores en el HTML describe la etapa anterior y debe revisarse cuando se consoliden las expectativas; no se ejecutaron estas pruebas para confirmar otros efectos.
+
+
+## GEN-04.J.1
+
+La revisión de estabilización y sus verificaciones pendientes se recogen en [el informe consolidado](gen-04j1-estabilizacion.md). La solución preparada no ha sido validada mediante SQL ni pruebas; las notas anteriores describen el estado previo.

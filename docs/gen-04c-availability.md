@@ -9,3 +9,8 @@ Las aulas filtran una copia de la última estructura autoritativa antes de const
 La disponibilidad solo se verifica al consultar el backend. Si este falla no se utilizan ni la caché de sesión ni el JSON estático para presentar el aula: una copia anterior no demuestra el estado actual. La interfaz es una instantánea y no recibe invalidaciones durante una sesión abierta; una modificación posterior se refleja al recargar. El backend vuelve a consultar antes de cada escritura, pero la consulta y la transacción de progreso son operaciones separadas: una deshabilitación concurrente entre ambas puede permitir una escritura. Una garantía estricta requiere coordinación transaccional en el servidor de datos, fuera de esta intervención sin SQL.
 
 Los indicadores históricos administrativos basados en vistas `vw_progreso_*` no filtran por disponibilidad y requieren adaptación en GEN-04.E; no son equivalentes a los indicadores académicos actuales.
+
+
+## GEN-04.J.1
+
+La revisión de estabilización y sus verificaciones pendientes se recogen en [el informe consolidado](gen-04j1-estabilizacion.md). La solución preparada no ha sido validada mediante SQL ni pruebas; las notas anteriores describen el estado previo.

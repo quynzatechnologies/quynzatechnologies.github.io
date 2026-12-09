@@ -70,3 +70,9 @@ La analítica incorpora distribución por estado, comparaciones de cursos y barr
 ## GEN-04.H — Códigos
 
 La sección permite filtrar y paginar códigos enmascarados, consultar totales globales y registrar códigos previamente asignados o generados. El formulario presenta las asociaciones académicas verificadas por el backend; no modifica los cursos ni incorpora QET-010. Un código generado solo se muestra en la confirmación y puede copiarse. La fecha de venta es opcional e informativa. “Disponible” identifica el estado no utilizado y no garantiza que el canje sea posible. Un resultado incierto requiere buscar el equipo antes de repetir. GEN-04.G y la migración de GEN-04.H están pendientes de aplicación y validación productiva.
+
+### GEN-04.H.R1 — edición administrativa de fechas
+
+Cada código permite editar o retirar la fecha informativa de venta. En códigos utilizados se puede registrar o retirar una fecha de utilización corregida, indicando el motivo; el listado muestra la fecha efectiva y conserva visible la fecha original cuando hay corrección. Las fechas no condicionan el canje ni cambian derechos o progreso. Una fecha no puede ser futura, la venta no puede ser posterior al uso efectivo y la corrección no puede ser anterior a la creación. El servidor evalúa el día actual y las fechas de creación y uso en Colombia; la venta se conserva como día civil UTC por compatibilidad con GEN-04.H. Si el registro cambió, se recarga el listado; ante resultado incierto, debe consultarse antes de reintentar.
+
+GEN-04.I será la siguiente intervención: transformar Resumen en un dashboard general de estudiantes, cursos, códigos, mensajes y actividad académica, reutilizando contratos existentes cuando corresponda. GEN-04.D.R2 continúa pendiente como mejora visual del editor curricular.

@@ -10,7 +10,7 @@ function createMockAdmin(structures, scenario = {}, session, rowsFor) {
   const courses = new Map(Object.entries(structures).map(([course_id, json_data]) => [course_id, { course_id, json_data, updated_at: null }]));
   const lifecycleKey = '_quynza_course_lifecycle';
   const statusOf = data => data[lifecycleKey]?.status || 'active';
-  const codes = session ? createMockCodes(session) : null;
+  const codes = session ? createMockCodes(session,scenario) : null;
   const students = session && rowsFor ? createMockStudents(structures, session, rowsFor) : null;
   const demo = id => ({id,titulo:id,estructura:[{id:'inicio',titulo:'Inicio',archivo:'index.html'}]});
   for (const [id,status] of [['ejemplo-borrador','draft'],['ejemplo-archivado','archived']]) {

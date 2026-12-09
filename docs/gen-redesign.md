@@ -182,3 +182,7 @@ Las consultas paginadas del motor son lecturas separadas y **no constituyen una 
 # GEN-04.F.R1
 
 La administración de cursos separa listado y editor, con estados, búsqueda, navegación y acciones explícitas. Se mantiene el JSON avanzado y la protección de versiones. El resumen administrativo evita el estiramiento vertical provocado por la regla global de `main` como cuadrícula. La analítica usa HTML accesible sin dependencias gráficas adicionales y conserva `academic-v1`.
+
+### Siguiente intervención: GEN-04.I
+
+Transformar la pantalla Resumen en un dashboard general con indicadores de estudiantes, cursos, códigos, mensajes y actividad académica, reutilizando los contratos existentes cuando resulte apropiado. GEN-04.D.R2 sigue pendiente como mejora visual del editor curricular.

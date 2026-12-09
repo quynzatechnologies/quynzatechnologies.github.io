@@ -7,6 +7,8 @@ const products = Object.freeze({
 });
 const activationCodes = Object.freeze({ QZDEMA2345: 'QLT-010', QZDEMB2345: 'QMT-020', QZDEMC2345: 'QMT-020' });
 const scenarios = Object.freeze({
+  'admin-codigos-error': { courseIds: [], signedOut: true, admin: true, codeDatesError: true },
+  'admin-codigos-conflicto': { courseIds: [], signedOut: true, admin: true, codeDatesConflict: true },
   'admin-local': { courseIds: [], signedOut: true, admin: true, availability: true },
   'admin-analitica-error': { courseIds: [], signedOut: true, admin: true, analyticsError: true },
   'admin-curriculo': { courseIds: [], signedOut: true, admin: true, availability: true },

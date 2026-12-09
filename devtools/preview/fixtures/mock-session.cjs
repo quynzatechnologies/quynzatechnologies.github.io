@@ -33,7 +33,7 @@ function createMockSession(scenario) {
       const account = { user: { id: scenario.admin ? String(100 + nextId++) : `preview-student-${String(nextId++).padStart(3, '0')}-new`, username },
         password, courseIds: [...productCourses], enabled: true, registeredAt: new Date().toISOString() };
       accounts.set(username, account);
-      Object.assign(codes.get(code),{used:true,used_at:new Date().toISOString(),kind:'registration'});
+      Object.assign(codes.get(code),{used:true,used_at:new Date().toISOString(),version:String(BigInt(codes.get(code).version||'0')+1n),kind:'registration'});
       return { status: 200, data: { message: 'Usuario registrado con éxito' } };
     },
     activate(code, outcome) {
@@ -43,7 +43,7 @@ function createMockSession(scenario) {
       if (!missing.length) return { status: 409, data: { error: 'La cuenta no recibe nuevos accesos', code: 'NO_NEW_ACCESS' } };
       if (outcome !== 'unconfirmed-no-change') {
         current.courseIds.push(...missing);
-        Object.assign(codes.get(code),{used:true,used_at:new Date().toISOString(),kind:'activation'});
+        Object.assign(codes.get(code),{used:true,used_at:new Date().toISOString(),version:String(BigInt(codes.get(code).version||'0')+1n),kind:'activation'});
       }
       if (outcome === 'unconfirmed-granted' || outcome === 'unconfirmed-no-change')
         return { status: 503, data: { error: 'No se pudo confirmar la activación', code: 'ACTIVATION_UNCONFIRMED' } };

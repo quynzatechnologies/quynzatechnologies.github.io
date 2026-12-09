@@ -132,3 +132,7 @@ En `admin-local`, abrir Estudiantes tras ingresar como `admin-demo` / `admin-loc
 ## GEN-04.H — simulación de códigos
 
 Con `bash scripts/run_local.sh --scenario admin-local`, ingresar como `admin-demo` / `admin-local` y abrir **Códigos**. Verificar indicadores, filtros por equipo, producto y estado, fechas opcionales, paginación y actualización. Crear un código asignado y confirmar; repetir el equipo o código para observar conflictos. Crear otro con generación automática y copiarlo desde la confirmación. Registrar una cuenta académica con uno de los códigos y después iniciar sesión y activar el otro: el listado debe reflejar el consumo y los cursos concedidos deben conservarse. Los códigos y derechos comparten estado en memoria y se pierden al cerrar el lanzador. No usar códigos reales. La simulación no acredita las transacciones, permisos ni concurrencia PostgreSQL.
+
+### GEN-04.H.R1 — fechas
+
+En admin-local use «Editar fechas» sobre códigos disponibles y utilizados; pruebe asignar y retirar venta, corregir o restaurar utilización con motivo y comprobar la fecha original. Los cambios son solo en memoria y comparten estado con registro y activación. Para simular respuesta incierta use el escenario admin-codigos-error y para conflicto admin-codigos-conflicto; ambos conservan el aislamiento local. También se puede provocar un conflicto con una versión anterior mediante el contrato del simulador. Ninguno valida transacciones ni permisos de PostgreSQL.

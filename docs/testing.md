@@ -451,3 +451,7 @@ GEN-03.I.4.R2 mantiene las comparaciones completas y admite mediante sustitucion
 Esta intervención no modifica código productivo ni backend y no identificó una nueva regresión productiva durante la inspección. Por instrucción solo se verifican sintaxis y `git diff --check`; no se ejecutan suites ni navegador. Por tanto, la preparación de las cinco adaptaciones no acredita que las pruebas o la integración aprueben; quedan pendientes de ejecución autorizada. Esta sección actualiza el estado de las cinco incompatibilidades descritas en las secciones anteriores, sin atribuir resultados nuevos a otras suites.
 
 GEN-04.H prepara `tests/gen-04h-codes.cjs` para protección, filtros, duplicados, generación, integración académica, y confirmación del controlador. No se ejecutaron suites en esta intervención. Revisar en el próximo punto de control las suites históricas que esperan Códigos deshabilitado o fixtures independientes; no se adaptaron de forma indiscriminada.
+
+### GEN-04.H.R1 — edición de fechas
+
+Se ampliaron las pruebas focalizadas de códigos para formato, campos prohibidos, identidad, conflictos, resultados inciertos, corrección y restauración de la fecha original, y simulación. No se ejecutaron suites, SQL ni navegador. Quedan pendientes la ejecución de las pruebas focalizadas, revisión de teclado y móvil, y en PostgreSQL aislado: permisos efectivos, auditoría y rollback, carrera con registro/activación, zona horaria, migración y compatibilidad PostgREST. Revisar además conservación de derechos y progreso y resultados inciertos tras fallos de red.
